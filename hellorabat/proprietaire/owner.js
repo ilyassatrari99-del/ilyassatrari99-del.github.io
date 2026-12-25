@@ -25,25 +25,25 @@
       const p = document.createElement("p"); p.className = "empty"; p.textContent = "Aucune demande. Faites-en une depuis le site, elle arrivera ici."; box.append(p); return;
     }
     for (const r of Store.requests) {
-      const a = Store.apt(r.apt); if (!a) continue;
+      const a = Store.apt(r.apt); if (!a && r.apt) continue;
       const el = document.createElement("article"), info = document.createElement("div"), acts = document.createElement("div");
       el.className = `req ${r.status}`; acts.className = "acts";
       /* Visitor text goes in as text only, never as HTML */
       const add = (tag, text) => { const x = document.createElement(tag); x.textContent = text; info.append(x); };
-      add("b", `${r.name}, ${name(a)}`);
-      add("p", `Du ${fmt(r.from, { day: "numeric", month: "long" })} au ${fmt(r.to, { day: "numeric", month: "long" })}, ${r.guests} pers., ${r.total} DH`);
+      add("b", a ? `${r.name}, ${name(a)}` : `${r.name}, message`);
+      if (a) add("p", `Du ${fmt(r.from, { day: "numeric", month: "long" })} au ${fmt(r.to, { day: "numeric", month: "long" })}, ${r.guests} pers., ${r.total} DH`);
       add("p", r.phone); if (r.note) add("p", r.note);
       if (r.status === "new") {
-        for (const [status, text, cls] of [["accepted", "Accepter", "btn"], ["refused", "Refuser", "btn no"]]) {
+        for (const [status, text, cls] of a ? [["accepted", "Accepter", "btn"], ["refused", "Refuser", "btn no"]] : [["done", "Marquer comme lu", "btn no"]]) {
           const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text;
           b.onclick = () => {
-            const free = status === "refused" || Store.isFree(r.apt, r.from, r.to), saved = Store.answer(r.key, status);
-            say(!free ? "Ces nuits ne sont plus libres. Rouvrez-les ou refusez la demande." : !saved ? FAIL : status === "accepted" ? `Accepté. La fenêtre ${name(a)} est éteinte à ces dates.` : "Demande refusée.");
+            const free = status !== "accepted" || Store.isFree(r.apt, r.from, r.to), saved = Store.answer(r.key, status);
+            say(!free ? "Ces nuits ne sont plus libres. Rouvrez-les ou refusez la demande." : !saved ? FAIL : status === "accepted" ? `Accepté. La fenêtre ${name(a)} est éteinte à ces dates.` : status === "done" ? "Message lu." : "Demande refusée.");
             requests(); grid();
           };
           acts.append(b);
         }
-      } else acts.textContent = r.status === "accepted" ? "Acceptée" : "Refusée";
+      } else acts.textContent = { accepted: "Acceptée", refused: "Refusée", done: "Lu" }[r.status];
       el.append(info, acts); box.append(el);
     }
   }
