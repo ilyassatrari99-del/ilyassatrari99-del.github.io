@@ -13,7 +13,9 @@
   const pickLang = list => list[LANGS.indexOf(lang)];
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
   const t = (key, v = {}) => fill(pickLang(TEXT[key]), v);
-  const many = (key, n) => fill(pickLang(TEXT[key])[Math.min(n, 2)], { n });
+  /* Arabic has its own plurals: one, two, 3 to 10, 11 and more */
+  const arabic = new Intl.PluralRules("ar");
+  const many = (key, n) => { const w = pickLang(TEXT[key]); return fill(Array.isArray(w) ? w[Math.min(n, 2)] : w[arabic.select(n)] ?? w.many, { n }); };
   const locale = () => ({ fr: "fr-FR", en: "en-GB", es: "es-ES", ar: "ar-MA-u-nu-latn" })[lang];
   const day = (n, opts = { day: "numeric", month: "short" }) => new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...opts }).format(Store.date(n));
   const money = n => `<bdi>${new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n)} ${pickLang(CONFIG.currency)}</bdi>`;
@@ -38,34 +40,41 @@
   const isLit = a => { const p = period(); return fits(a) && (!p || Store.isFree(a.id, p.from, p.to)); };
 
   /* ---------- Header and footer ---------- */
+  const LANG_NAMES = [["fr", "Français", "FR"], ["en", "English", "EN"], ["es", "Español", "ES"], ["ar", "العربية", "عربي"]];
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === lang) return;
+    const from = b.closest(".foot") ? ".foot" : ".top", part = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    lang = b.dataset.lang;
+    try { localStorage.setItem("hellorabat-lang", lang); } catch { /* private mode: keep it for this visit only */ }
+    chrome(); route(true);
+    /* Stay at the same place of the page in the new language */
+    scrollTo(0, part * (document.documentElement.scrollHeight - innerHeight));
+    $(`${from} [data-lang=${lang}]`).focus({ preventScroll: true });
+  });
   function chrome() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     $("[data-t=skip]").textContent = t("skip");
     $("#strip").hidden = !CONFIG.demo; $("#strip").textContent = t("proposal");
-    const links = [["apts", "navApts"], ["prices", "navPrices"], ["area", "navArea"], ["faq", "navFaq"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("") + `<button type="button" data-contact>${t("contact")}</button>`;
+    document.documentElement.style.setProperty("--strip", `${$("#strip").offsetHeight}px`);
+    const links = [["apts", "navApts"], ["services", "navServices"], ["area", "navCity"], ["galerie", "navGallery"], ["prices", "navPrices"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("") + `<button type="button" data-contact>${t("contact")}</button>`;
     $("#top").innerHTML = `
-      <a class="logo" href="#/">${esc(brand())}</a>
+      <a class="logo" href="#/"><img src="images/icon.svg" alt="" width="30" height="30">${esc(brand())}</a>
       <nav class="links" aria-label="${t("menu")}">${links}</nav>
-      <label class="lang"><span class="sr">${t("language")}</span><select id="lang">
-        ${[["fr", "Français"], ["en", "English"], ["es", "Español"], ["ar", "العربية"]].map(([v, n]) => `<option value="${v}"${v === lang ? " selected" : ""}>${n}</option>`).join("")}
-      </select></label>
+      <div class="lang" role="group" aria-label="${t("language")}">${LANG_NAMES.map(([v, n, s]) => `<button type="button" data-lang="${v}" lang="${v}" aria-label="${n}" title="${n}"${v === lang ? ' aria-current="true"' : ""}>${s}</button>`).join("")}</div>
       <button type="button" class="cta" id="cta">${t("book")}</button>
       <details class="menu"><summary>${t("menu")}</summary><nav>${links}</nav></details>`;
-    $("#lang").onchange = e => {
-      lang = e.target.value;
-      try { localStorage.setItem("hellorabat-lang", lang); } catch { /* private mode: keep it for this visit only */ }
-      chrome(); route(true); $("#lang").focus();
-    };
     $("#cta").onclick = () => {
       if (page === "flat") { const b = $("#book"); b.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); return $("#ask, [data-cal]", b).focus({ preventScroll: true }); }
-      scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); $("#panel [data-cal]").click();
+      if (!$("#panel")) { location.hash = "#/building"; return; }
+      $("#panel [data-cal]").click();
     };
     $(".menu nav").onclick = () => $(".menu").removeAttribute("open");
     $("#foot").innerHTML = `
-      <p class="foot-name">${esc(brand())}</p>
-      <p>${esc(pickLang(CONFIG.address))}</p>
-      <nav>${links}<a href="proprietaire/">${t("owner")}</a></nav>
+      <div class="foot-top"><div><p class="foot-name"><img src="images/icon.svg" alt="" width="52" height="52">${esc(brand())}</p><p>${t("tagline")}</p></div>
+        <nav aria-label="${t("menu")}">${links}<a href="#/faq">${t("navFaq")}</a></nav>
+        <nav aria-label="${t("owner")}"><a href="proprietaire/">${t("owner")}</a><a href="#/credits">${t("credits")}</a></nav></div>
+      <div class="foot-langs" role="group" aria-label="${t("language")}">${LANG_NAMES.map(([v, n]) => `<button type="button" data-lang="${v}" lang="${v}"${v === lang ? ' aria-current="true"' : ""}>${n}</button>`).join("")}</div>
       ${CONFIG.demo ? `<p class="foot-note">${t("demoNote")}</p>` : ""}`;
   }
 
@@ -157,13 +166,74 @@
   }
 
   /* ---------- Home ---------- */
-  let dusk = false; // The evening falls once per visit
+  /* The opening: sunset over the Kasbah, night falls with the scroll, the camera flies to our building */
+  let city = null, unwatch = null, greeted = false;
+  const ARRIVED = .84; // Part of the opening after which the building is there and its windows can be clicked
+  const ramp = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  function leaveOpening() { unwatch?.(); unwatch = null; city?.stop(); city = null; }
+  function opening(hero, stage) {
+    leaveOpening();
+    const pin = $(".pin", hero), wrap = $(".arrive", hero), line = $(".opening", hero), canvas = $("#city", hero);
+    const order = [4, 0, 5, 2, 3, 1];
+    APTS.forEach(a => $(`#win-${a.id}`).style.setProperty("--wait", `${100 + order[a.window] * 150}ms`));
+    const still = calm.matches;
+    const fail = () => { hero.classList.add("nogl"); city?.stop(); city = null; };
+    let rise = greeted || still ? 1 : 0;
+    city = City(canvas, { folder: "images/ville/", lines: CONFIG.brandLines, font: "Alexandria", onReady: () => {
+      hero.classList.add("seen");
+      if (rise === 1) return;
+      const t0 = performance.now(), mine = city;
+      const up = now => {
+        const k = Math.min(1, (now - t0) / 1900); rise = 1 - Math.pow(1 - k, 4); greeted = true;
+        mine?.set({ rise }); if (k < 1 && city === mine) requestAnimationFrame(up);
+      };
+      requestAnimationFrame(up);
+    } });
+    if (city) canvas.addEventListener("cityfail", fail); else fail();
+    let inside = null;
+    const enter = $("#enter"), room = $(".enter-pin", enter);
+    const read = () => {
+      const p = still ? 1 : Math.max(0, Math.min(1, scrollY / Math.max(1, hero.offsetHeight - pin.offsetHeight)));
+      city?.set({ night: still ? 0 : ramp(p, .04, .46), dolly: still ? 0 : .97 * Math.pow(ramp(p, .02, .86), 1.15), rise });
+      const near = ramp(p, .54, .68);
+      if (!still) {
+        wrap.style.opacity = near; wrap.style.visibility = near ? "visible" : "hidden";
+        wrap.style.transform = p < ARRIVED ? `scale(${(.42 + .58 * ramp(p, .46, ARRIVED)).toFixed(4)})` : "none";
+        line.style.opacity = 1 - ramp(p, .02, .14); canvas.style.visibility = near === 1 ? "hidden" : "visible";
+      }
+      const now = p > .66; if (now !== inside) { inside = now; hero.classList.toggle("dusk", now); wrap.inert = !now && !still; }
+      hero.classList.toggle("ready", p > .97);
+      /* The window of Le Secret opens, the visitor goes in, evening comes */
+      const w = still ? 1 : Math.max(0, Math.min(1, (scrollY - enter.offsetTop) / Math.max(1, enter.offsetHeight - room.offsetHeight)));
+      room.style.setProperty("--swing", ramp(w, .02, .3).toFixed(4)); room.style.setProperty("--open", ramp(w, .12, .46).toFixed(4));
+      room.style.setProperty("--late", still ? 0 : ramp(w, .62, .9).toFixed(4)); room.classList.toggle("in", w > .42); $(".told", room).inert = w <= .42;
+      const end = hero.offsetTop + hero.offsetHeight - pin.offsetHeight, deep = scrollY >= enter.offsetTop - 70 && scrollY < enter.offsetTop + enter.offsetHeight - 70;
+      document.body.classList.toggle("over", scrollY < end + 20 || deep);
+    };
+    addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
+    unwatch = () => { removeEventListener("scroll", read); removeEventListener("resize", read); document.body.classList.remove("over"); };
+    read();
+  }
+  /* Bring the visitor to the lit building */
+  function toBuilding(now) {
+    const hero = $(".hero"); if (!hero) return;
+    const end = calm.matches ? $("#building").getBoundingClientRect().top + scrollY - 60 : hero.offsetTop + hero.offsetHeight - $(".pin").offsetHeight;
+    scrollTo({ top: end, behavior: now || calm.matches ? "auto" : "smooth" });
+  }
+  const atBuilding = () => { const h = $(".hero"); return h && (calm.matches || scrollY > (h.offsetHeight - $(".pin").offsetHeight) * .8); };
   function home() {
+    const real = APTS.find(a => a.id === "secret");
     document.title = `${brand()}, ${t("title", { city: pickLang(CONFIG.city) })}`;
     $("#main").innerHTML = `
       <section class="hero" aria-labelledby="sign">
+        <div class="pin">
+          <canvas id="city" aria-hidden="true"></canvas>
+          <h1 class="sr" id="sign">${esc(document.title)}</h1>
+          <p class="fallname" aria-hidden="true" dir="ltr">${CONFIG.brandLines.map(l => `<i>${esc(l)}</i>`).join(" ")}</p>
+          <p class="opening">${t("opening")}</p>
+          <div class="arrive" id="building">
         <div class="stage" id="stage">
-          <img class="facade" src="images/facade.webp" srcset="images/facade-s.webp 1900w, images/facade.webp 3400w" sizes="(min-width: 1100px) 200vh, 200vw" width="3400" height="1718" alt="" fetchpriority="high">
+          <img class="facade" src="images/facade.webp" srcset="images/facade-s.webp 1900w, images/facade.webp 3400w" sizes="(min-width: 1100px) 200vh, 200vw" width="3400" height="1718" alt="" loading="lazy">
           ${APTS.map(a => {
             const w = WINDOWS[a.window], css = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
             const [fx, fy, fw, fh] = w.frame, [gx, gy, gw, gh] = w.glass;
@@ -173,15 +243,32 @@
               <span class="glow" aria-hidden="true"></span>
               <span class="plate"><b>${esc(nameOf(a))}</b><small></small></span></a>`;
           }).join("")}
-          <img class="facade day" src="images/facade-day-s.webp" srcset="images/facade-day-s.webp 1500w, images/facade-day.webp 2600w" sizes="(min-width: 1100px) 200vh, 200vw" alt="">
         </div>
-        <div class="intro">
-          <h1 class="sign" id="sign"><span aria-hidden="true" dir="ltr">${CONFIG.brandLines.map(l => `<i>${esc(l)}</i>`).join("")}</span><span class="sr">${esc(document.title)}</span></h1>
-          <p class="tagline">${t("tagline")}</p>
+            <div class="say"><h2>${t("sayTitle")}</h2></div>
+          </div>
           <div class="panel" id="panel"></div>
         </div>
       </section>
+      <section class="enter" id="enter">
+        <div class="enter-pin">
+          <p class="enter-line">${t("enterLine")}</p>
+          <div class="opened"><img src="images/apt/secret-room.webp" alt="${esc(t("enterAlt"))}" loading="lazy"><img class="late" src="images/apt/secret-room-night.webp" alt="" loading="lazy"></div>
+          <div class="leaves" aria-hidden="true"><i></i><i></i></div>
+          <div class="told"><h2>${esc(nameOf(real))}</h2><p>${esc([real.district, real.sleeps, real.floor].map(pickLang).join(". "))}.</p><a class="btn" href="#/a/secret">${t("enterCta")}</a></div>
+          <p class="hour" aria-hidden="true"><b>${t("enterDay")}</b><b>${t("enterNight")}</b></p>
+        </div>
+      </section>
       <section class="block" id="apts"><div class="head"><h2>${t("behind")}</h2><p id="state"></p></div><div id="floors"></div></section>
+      <section class="services" id="services"><h2>${t("servicesTitle")}</h2>
+        <div class="panes">${pickLang(TEXT.services).map(([h, p], i) => `<button type="button" class="pane" aria-expanded="${!i}"><img src="${photo(real, CONFIG.servicePhotos[i])}" srcset="${photo(real, CONFIG.servicePhotos[i], true)} 600w, ${photo(real, CONFIG.servicePhotos[i])} 1080w" sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" alt=""><span><b>${h}</b><em>${p}</em></span></button>`).join("")}</div></section>
+      <section class="city" id="area">
+        <div class="city-photos">${CONFIG.places.map((p, i) => `<img src="images/quartier/${p.photo}.webp" srcset="images/quartier/${p.photo}-s.webp 900w, images/quartier/${p.photo}.webp 2000w" sizes="100vw" loading="lazy" alt="${esc(pickLang(p.name))}" data-i="${i}" style="object-position:${p.focus || "50% 50%"}">`).join("")}</div>
+        <div class="city-text">
+          <h2>${t("cityTitle")}</h2>
+          <ol>${CONFIG.places.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(pickLang(p.name))}</b><em>${esc(pickLang(p.text))} <span>${p.min ? t("onFoot", { n: p.min }) : t("byRide")}</span></em></button></li>`).join("")}</ol>
+          <p>${t("walkLabel")}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Hassan, Rabat")}">${t("map")}</a></p>
+        </div>
+      </section>
       <section class="block longer" id="prices">
         <div class="head"><h2>${t("longerTitle")}</h2><p>${t("longerText")}</p></div>
         <div class="longer-box">
@@ -191,14 +278,6 @@
           <div class="ticks" aria-hidden="true"><span style="--p:${5 / 88}">7</span><span style="--p:${26 / 88}">28</span><span style="--p:1">90</span></div>
         </div>
       </section>
-      <section class="walk" id="area">
-        <div class="walk-photos">${CONFIG.places.map((p, i) => `<img src="images/quartier/${p.photo}.webp" srcset="images/quartier/${p.photo}-s.webp 600w, images/quartier/${p.photo}.webp 1200w" sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" alt="${esc(pickLang(p.name))}" data-i="${i}">`).join("")}</div>
-        <div class="walk-text">
-          <h2>${t("walkTitle")}</h2><p>${t("walkLabel")}</p>
-          <ol>${CONFIG.places.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span><em>${esc(pickLang(p.text))}</em></button></li>`).join("")}</ol>
-          <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Hassan, Rabat")}">${t("map")}</a>
-        </div>
-      </section>
       <section class="block how"><h2>${t("howTitle")}</h2><ol>${pickLang(TEXT.how).map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join("")}</ol></section>
       <section class="block faq" id="faq"><h2>${t("faqTitle")}</h2><div>${pickLang(TEXT.faq).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
       <section class="end"><h2>${t("endTitle")}</h2><div><button type="button" class="btn" id="end-cta">${t("endCta")}</button><button type="button" class="btn ghost" data-contact>${t("contactTitle")}</button></div></section>`;
@@ -206,8 +285,9 @@
     const hero = $(".hero"), stage = $("#stage"), panel = $("#panel");
     const refresh = sel => {
       const list = APTS.filter(isLit), p = period();
-      panel.innerHTML = `${controls("home", Math.max(...APTS.map(a => a.guests)))}<div class="panel-foot"><p role="status" class="${list.length ? "" : "none"}">${many("litN", list.length)}</p><button type="button" class="btn" id="see">${t("see")}</button></div>`;
-      $("#see").onclick = () => goTo("apts");
+      panel.innerHTML = `${controls("home", Math.max(...APTS.map(a => a.guests)))}<div class="panel-foot"><p role="status" class="${list.length ? "" : "none"}">${many("litN", list.length)}</p><button type="button" class="btn" id="see"><span class="full">${t("see")}</span><span class="brief">${t("seeBrief")}</span></button></div>`;
+      $("#see").onclick = () => (atBuilding() ? goTo("apts") : toBuilding());
+      if (sel === "[data-cal]" && period() && !atBuilding()) setTimeout(toBuilding, 60);
       APTS.forEach(a => {
         const el = $(`#win-${a.id}`), on = isLit(a);
         el.classList.toggle("on", on);
@@ -220,19 +300,12 @@
     wireControls(panel, null, refresh);
     refresh();
 
-    /* Evening falls, then the free windows light up one after the other */
-    if (dusk || calm.matches) hero.classList.add("dusk", "ready");
-    else {
-      const order = [4, 0, 5, 2, 3, 1];
-      APTS.forEach(a => $(`#win-${a.id}`).style.setProperty("--wait", `${1500 + order[a.window] * 230}ms`));
-      const start = () => { hero.classList.add("dusk"); dusk = true; setTimeout(() => { hero.classList.add("ready"); }, 3600); };
-      const img = $(".facade", stage);
-      Promise.race([img.decode?.().catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(start, 500));
-    }
+    opening(hero, stage);
     /* The rooms move a little behind the glass, as they do in a real window */
     if (matchMedia("(hover: hover)").matches && !calm.matches) hero.onpointermove = e => {
       stage.style.setProperty("--mx", (e.clientX / innerWidth - .5).toFixed(3));
       stage.style.setProperty("--my", (e.clientY / innerHeight - .5).toFixed(3));
+      city?.look(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5);
     };
     stage.onclick = e => {
       const w = e.target.closest(".win"); if (!w || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -250,14 +323,17 @@
 
     /* Walk */
     const show = i => {
-      $$(".walk-photos img").forEach(x => { x.classList.toggle("on", +x.dataset.i === i); if (+x.dataset.i === i) x.loading = "eager"; });
-      $$(".walk li button").forEach(x => { x.setAttribute("aria-pressed", +x.dataset.i === i); });
+      $$(".city-photos img").forEach(x => { x.classList.toggle("on", +x.dataset.i === i); if (+x.dataset.i === i) x.loading = "eager"; });
+      $$(".city li button").forEach(x => { x.setAttribute("aria-pressed", +x.dataset.i === i); });
     };
-    $$(".walk li button").forEach(b => { b.onclick = b.onfocus = () => show(+b.dataset.i); b.onpointerenter = e => { if (e.pointerType === "mouse") show(+b.dataset.i); }; });
+    $$(".city li button").forEach(b => { b.onfocus = () => show(+b.dataset.i); b.onclick = () => { show(+b.dataset.i); b.parentElement.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); }; b.onpointerenter = e => { if (e.pointerType === "mouse") show(+b.dataset.i); }; });
     show(0);
-    $("#end-cta").onclick = () => { scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); $("[data-cal]", panel).focus({ preventScroll: true }); };
+    const panes = $$(".pane"), unfold = b => panes.forEach(x => x.setAttribute("aria-expanded", x === b));
+    panes.forEach(b => { b.onclick = b.onfocus = () => unfold(b); b.onpointerenter = e => { if (e.pointerType === "mouse") unfold(b); }; });
+    $("#end-cta").onclick = () => { toBuilding(); $("[data-cal]", panel).focus({ preventScroll: true }); };
   }
 
+  let kind = "";
   function drawFloors(p) {
     $("#state").innerHTML = p ? `${day(p.from)} – ${day(p.to)}, ${many("people", search.guests)}. <button type="button" class="under" data-dates>${t("change")}</button>` : `${t("allDates")} <button type="button" class="under" data-dates>${t("pick")}</button>`;
     $("[data-dates]").onclick = () => openCalendar(null, () => { home(); goTo("apts", true); });
@@ -276,9 +352,12 @@
         <span class="shots" style="--n:${a.rooms.length}">${a.rooms.map((r, i) => `<img src="${photo(a, r, true)}"${a.real ? ` srcset="${photo(a, r, true)} 600w, ${photo(a, r)} 1080w" sizes="(min-width: 900px) 62vw, 78vw"` : ""} loading="lazy" width="800" height="533" alt="${i ? "" : esc(`${nameOf(a)}, ${pickLang(TEXT.rooms[r])}`)}" class="${i ? "" : "on"}">`).join("")}<span class="room">${pickLang(TEXT.rooms[a.rooms[0]])}</span></span>
         <h4>${esc(nameOf(a))}${pickLang(a.meaning) ? `<small>${esc(pickLang(a.meaning))}</small>` : ""}</h4></a>
         <p class="facts">${esc(area(a))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}${sizeOf(a)}${sample(a) ? `. ${t("samplePhotos")}` : ""}</p>
+        <p class="facts">${esc(pickLang(a.sleeps))}</p>
         <p class="price">${price}</p>${extra}</article>`;
     };
-    $("#floors").innerHTML = `<div class="row">${ORDER.map(card).join("")}</div>`;
+    const sizes = [...new Set(APTS.map(a => a.beds))].sort();
+    $("#floors").innerHTML = `<div class="chips" role="group" aria-label="${t("filter")}">${["", ...sizes].map(k => `<button type="button" data-kind="${k}" aria-pressed="${String(k) === String(kind)}">${k === "" ? t("all") : many("bedrooms", k)}</button>`).join("")}</div><div class="row${kind === "" ? "" : " few"}">${ORDER.filter(a => kind === "" || a.beds === kind).map(card).join("")}</div>`;
+    $$("[data-kind]").forEach(b => { b.onclick = () => { kind = b.dataset.kind === "" ? "" : +b.dataset.kind; drawFloors(p); $(`[data-kind="${kind}"]`).focus({ preventScroll: true }); }; });
     $$("[data-use]").forEach(b => b.onclick = () => {
       const n = p.to - p.from; search.from = +b.dataset.use; if (search.mode === "short") search.to = search.from + n;
       home(); goTo("apts", true);
@@ -323,6 +402,7 @@
     return `<div class="film-box"><div class="film" tabindex="0" role="group" aria-label="${esc(nameOf(a))}">${a.gallery.map((g, i) => `<span class="${g.wide ? "wide" : ""}">${pic(g, g.photo, "by-day", i)}${g.night ? pic(g, g.night, "by-night", i) : ""}</span>`).join("")}</div>
       <div class="film-bar"><p aria-live="polite"></p>
         <div class="lamp" role="radiogroup" aria-label="${t("light")}">${["dayLight", "nightLight"].map((k, i) => `<label><input type="radio" name="lamp" value="${i}"${i ? "" : " checked"}><span>${t(k)}</span></label>`).join("")}</div>
+        <button type="button" class="under see-all">${t("photosN", { n: a.gallery.length + a.gallery.filter(g => g.night).length })}</button>
         <div class="film-nav"><button type="button" data-by="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" data-by="1" aria-label="${t("nextPhoto")}">›</button></div></div></div>`;
   };
   function wireFilm(a) {
@@ -383,6 +463,7 @@
       if (!zoom.open) { zoom.showModal(); $("[data-close]", zoom).focus(); }
     };
     shots.forEach((s, i) => { s.onclick = () => big(i); });
+    $(".see-all", box).onclick = () => { location.hash = `#/galerie/${a.id}`; };
     strip.onkeydown = e => { if (e.key === "Enter") big(current); };
     mark(0);
   }
@@ -391,11 +472,11 @@
     search.guests = Math.min(search.guests, a.guests);
     const label = r => pickLang(TEXT.rooms[r]);
     $("#main").innerHTML = `<article class="flat">
-      <a class="under back" href="#/">${t("back")}</a>
+      <a class="under back" href="#/building">${t("back")}</a>
       <div class="flat-head"><h1>${esc(nameOf(a))}</h1><p>${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}${sizeOf(a)}</p></div>
       <div class="visit">
         ${a.gallery ? film(a) : `<figure class="view">${a.rooms.map((r, i) => `<img src="${photo(a, r)}" srcset="${photo(a, r, true)} 800w, ${photo(a, r)} 1800w" sizes="(min-width: 1100px) 64vw, 100vw" width="1800" height="1200" alt="${esc(`${nameOf(a)}, ${label(r)}`)}" class="${i ? "" : "on"}" ${i ? 'loading="lazy"' : ""}>`).join("")}<figcaption aria-live="polite">${label(a.rooms[0])}</figcaption>${sample(a) ? `<span class="sample">${t("samplePhotos")}</span>` : ""}</figure>`}
-        <div class="plan"><div><p class="lead">${esc(pickLang(a.text))}</p>${a.sleeps ? `<ul class="key-facts">${[a.sleeps, a.floor, a.address].map(x => `<li>${esc(pickLang(x))}</li>`).join("")}</ul>` : ""}</div><svg viewBox="-1 -1 102 66" role="group" aria-label="${t("planOf", { n: esc(nameOf(a)) })}">
+        <div class="plan"><div><p class="lead">${esc(pickLang(a.text))}</p>${a.sleeps ? `<ul class="key-facts">${[a.sleeps, a.floor, a.address].filter(Boolean).map(x => `<li>${esc(pickLang(x))}</li>`).join("")}</ul>` : ""}</div><svg viewBox="-1 -1 102 66" role="group" aria-label="${t("planOf", { n: esc(nameOf(a)) })}">
           ${a.plan.map(([r, x, y, w, h]) => {
             const has = a.gallery ? a.gallery.some(g => g.room === r) : a.rooms.includes(r), words = label(r).split(" "), lines = w < 38 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [label(r)];
             return `<g ${has ? `class="r" data-room="${r}" role="button" tabindex="0" aria-label="${label(r)}"` : 'class="r-no"'}><rect x="${x}" y="${y}" width="${w}" height="${h}"/>${lines.map((l, i) => `<text x="${x + w / 2}" y="${y + h / 2 + 1.4 + (i - (lines.length - 1) / 2) * 4.6}">${l}</text>`).join("")}</g>`;
@@ -407,7 +488,7 @@
           ${a.address ? `<section class="place"><h2>${t("whereTitle")}</h2><p class="address">${esc(pickLang(a.address))}</p>
             <iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(a.map)}&hl=${lang}&z=15&output=embed"></iframe>
             <a class="btn" target="_blank" rel="noopener" href="${a.mapLink}">${t("route")}</a>
-            <ul>${[CONFIG.station, ...CONFIG.places].map(p => `<li><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}</p></section>` : `<p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>`}
+            <ul>${[CONFIG.station, ...CONFIG.places.filter(p => p.min)].map(p => `<li><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}</p></section>` : `<p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>`}
         </div>
         <aside class="book" id="book"></aside>
       </div>
@@ -450,7 +531,7 @@
         const iso = n => Store.date(n).toISOString().slice(0, 10);
         return a.airbnb + (p ? `?check_in=${iso(p.from)}&check_out=${iso(p.to)}&adults=${search.guests}` : "");
       };
-      book.innerHTML = controls("flat", a.guests) + body + (CONFIG.demo ? `<p class="fine">${t("samplePrice")}</p>` : "") + (a.airbnb ? `<a class="under" target="_blank" rel="noopener" href="${airbnb()}">${t("airbnb")}</a>` : "");
+      book.innerHTML = controls("flat", a.guests) + `<p class="fine most">${t("tooSmall", { n: a.guests })}</p>` + body + (CONFIG.demo ? `<p class="fine">${t("samplePrice")}</p>` : "") + (a.airbnb ? `<a class="under" target="_blank" rel="noopener" href="${airbnb()}">${t("airbnb")}</a>` : "");
       /* On a phone the price and the next step stay in reach of the thumb */
       const dock = $("#dock"), q = ok ? Store.quote(a.id, p.to - p.from) : null;
       dock.innerHTML = `<p><b>${money(q ? q.total : Store.price(a.id))}</b> ${q ? t("total") : t("perNight")}</p><button type="button" class="btn">${q ? t("book") : t("pick")}</button>`;
@@ -497,14 +578,14 @@
     const head = title => `<header><h2 id="req-title">${title}</h2><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>`;
     box.innerHTML = `${head(t("contactTitle"))}<p>${t("contactText")}</p><form novalidate>
       <label>${t("name")}<input name="name" autocomplete="name" maxlength="80" aria-describedby="e1"></label><p class="err" id="e1" role="alert"></p>
-      <label>${t("phone")}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" dir="ltr" aria-describedby="e2"></label><p class="err" id="e2" role="alert"></p>
+      <label>${t("reach")}<input name="phone" type="text" maxlength="80" dir="ltr" aria-describedby="e2"></label><p class="err" id="e2" role="alert"></p>
       <label>${t("message")}<textarea name="note" rows="4" maxlength="800" aria-describedby="e3"></textarea></label><p class="err" id="e3" role="alert"></p>
       <button class="btn wide">${t("sendMsg")}</button></form>`;
     box.onclick = e => { if (e.target === box || e.target.closest("[data-close]")) box.close(); };
     $("form", box).onsubmit = e => {
       e.preventDefault();
       const f = e.target, name = f.name.value.trim(), phone = f.phone.value.trim(), note = f.note.value.trim();
-      const bad = [[f.name, "#e1", name.length < 2, "errName"], [f.phone, "#e2", phone.replace(/\D/g, "").length < 8, "errPhone"], [f.note, "#e3", note.length < 3, "errMsg"]];
+      const bad = [[f.name, "#e1", name.length < 2, "errName"], [f.phone, "#e2", phone.replace(/\D/g, "").length < 8 && !/^\S+@\S+\.\S+$/.test(phone), "errReach"], [f.note, "#e3", note.length < 3, "errMsg"]];
       bad.forEach(([el, err, no, key]) => { $(err, box).textContent = no ? t(key) : ""; el.setAttribute("aria-invalid", no); });
       const first = bad.find(b => b[2]); if (first) return first[0].focus();
       const saved = Store.addRequest({ apt: "", name, phone, note });
@@ -516,15 +597,54 @@
   }
   document.addEventListener("click", e => { if (e.target.closest("[data-contact]")) contact(); });
 
+  /* ---------- Gallery and photo credits ---------- */
+  function gallery(id) {
+    const apt = Store.apt(id);
+    document.title = `${t("galleryTitle")}, ${brand()} ${pickLang(CONFIG.city)}`;
+    const items = ORDER.filter(a => !apt || a === apt).flatMap(a => a.gallery
+      ? a.gallery.flatMap(g => [[g.photo, t("dayLight")], ...(g.night ? [[g.night, t("nightLight")]] : [])].map(([p, when]) => ({ a, p, wide: g.wide, text: pickLang(g.label) + (g.night ? `, ${when}` : "") })))
+      : a.rooms.map(r => ({ a, p: r, wide: true, text: pickLang(TEXT.rooms[r]) })));
+    $("#main").innerHTML = `<article class="flat album"><a class="under back" href="#/">${t("home")}</a><h1>${apt ? esc(nameOf(apt)) : t("galleryTitle")}</h1>
+      <nav class="chips" aria-label="${t("filter")}"><a href="#/galerie"${apt ? "" : ' aria-current="page"'}>${t("all")}</a>${ORDER.map(a => `<a href="#/galerie/${a.id}"${a === apt ? ' aria-current="page"' : ""}>${esc(nameOf(a))}</a>`).join("")}</nav>
+      <div class="album-grid">${items.map((x, i) => `<button type="button" data-i="${i}" style="--r:${x.wide ? (x.a.gallery ? "4/3" : "3/2") : "3/4"}"><img src="${photo(x.a, x.p, true)}" srcset="${photo(x.a, x.p, true)} 700w, ${photo(x.a, x.p)} 1400w" sizes="(min-width: 900px) 31vw, 46vw" loading="lazy" alt=""><span><b>${esc(nameOf(x.a))}</b> ${esc(x.text)}${sample(x.a) ? `. ${t("samplePhotos")}` : ""}</span></button>`).join("")}</div></article>`;
+    const zoom = $("#zoom"), rtl = () => document.documentElement.dir === "rtl" ? -1 : 1;
+    const show = i => {
+      const x = items[i];
+      zoom.innerHTML = `<img src="${photo(x.a, x.p)}" alt="${esc(x.text)}"><header><h2 id="zoom-t">${esc(nameOf(x.a))}, ${esc(x.text)} <bdi>${i + 1}/${items.length}</bdi></h2><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>
+        <button type="button" class="z prev" data-z="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="z next" data-z="1" aria-label="${t("nextPhoto")}">›</button><a class="btn visit-it" href="#/a/${x.a.id}">${t("open", { n: esc(nameOf(x.a)) })}</a>`;
+      const move = by => show((i + by + items.length) % items.length);
+      let x0 = null; zoom.onpointerdown = e => { x0 = e.clientX; };
+      zoom.onclick = e => {
+        const b = e.target.closest("[data-z]"), dx = x0 === null ? 0 : e.clientX - x0;
+        if (e.target.closest("[data-close]")) { zoom.close(); return $(`[data-i="${i}"]`).focus(); }
+        if (b) { move(+b.dataset.z); return $(`[data-z="${b.dataset.z}"]`, zoom).focus(); }
+        if (Math.abs(dx) > 40) move((dx < 0 ? 1 : -1) * rtl());
+      };
+      zoom.onkeydown = e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); move(by * rtl()); $("[data-close]", zoom).focus(); } };
+      if (!zoom.open) { zoom.showModal(); $("[data-close]", zoom).focus(); }
+    };
+    $$("[data-i]").forEach(b => { b.onclick = () => show(+b.dataset.i); });
+  }
+  function credits() {
+    document.title = `${t("credits")}, ${brand()}`;
+    $("#main").innerHTML = `<article class="flat album"><a class="under back" href="#/">${t("home")}</a><h1>${t("credits")}</h1><p class="lead">${t("creditsText")}</p>
+      <dl class="credit-list">${CONFIG.credits.map(([name, ids]) => `<div><dt>${esc(pickLang(name))}</dt><dd>${ids.map(n => `<a class="under" target="_blank" rel="noopener" href="https://www.pexels.com/photo/${n}/">Pexels ${n}</a>`).join(" ")}</dd></div>`).join("")}</dl></article>`;
+  }
+
   /* ---------- Navigation ---------- */
-  function goTo(id, now) { document.getElementById(id)?.scrollIntoView({ behavior: now || calm.matches ? "auto" : "smooth" }); }
+  function goTo(id, now) { if (id === "building") return toBuilding(now); document.getElementById(id)?.scrollIntoView({ behavior: now || calm.matches ? "auto" : "smooth" }); }
   let page = "";
   function route(force) {
     const [, a, b] = location.hash.split("/");
     $$("dialog[open]").forEach(d => d.close());
     if (a === "a" && Store.apt(b)) {
-      document.body.dataset.page = "flat"; page = "flat"; $("#dock").hidden = false;
+      leaveOpening(); document.body.dataset.page = "flat"; page = "flat"; $("#dock").hidden = false;
       apartment(Store.apt(b)); if (force !== true) { scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
+      return;
+    }
+    if (a === "galerie" || a === "credits") {
+      leaveOpening(); document.body.dataset.page = page = "album"; $("#dock").hidden = true;
+      a === "galerie" ? gallery(b) : credits(); if (force !== true) { scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
       return;
     }
     document.body.dataset.page = "home"; $("#dock").hidden = true;
