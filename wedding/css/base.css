@@ -1,0 +1,71 @@
+/* Shared mechanics: reset, full-screen photo story, forms and request window. The look of each site lives in style.css. */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body),system-ui,sans-serif}
+h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0;padding:0}
+h1,h2,h3{font-family:var(--display),serif;font-weight:var(--display-weight,400);line-height:1.08;text-wrap:balance}
+ol,ul{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus,#1c5fd6);outline-offset:3px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:fixed;z-index:30;top:8px;left:8px;background:#fff;color:#000;padding:12px}
+.demo{position:relative;z-index:6;background:var(--deep);color:#fff;font-size:14px;line-height:1.4;text-align:center;padding:8px 16px}
+
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border:0;border-radius:var(--round,99px);background:var(--accent);color:var(--on-accent,#fff);font-weight:600;text-decoration:none;line-height:1.2}
+.button:hover{background:var(--accent-down)}
+.button.quiet{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.button.quiet:hover{background:#8883}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;height:72px;margin-bottom:-72px;padding:0 max(20px,calc(50vw - 600px))}
+.bar .brand{margin-right:auto;text-decoration:none;white-space:nowrap}
+.bar nav{display:flex;gap:26px}
+.bar nav a{text-decoration:none;font-weight:500;padding:10px 0}
+.bar nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.bar .button{min-height:46px;padding:8px 20px;white-space:nowrap}
+
+/* Full-screen photos. --ratio: photo width/height, --fx/--fy: part to keep in view, --pan: vertical travel, --t: 0 to 1, set by core.js */
+.story{position:relative;background:var(--deep);color:#fff}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.scene{position:absolute;inset:0;overflow:hidden;container-type:size;--t:0}
+.shot{--w:max(100cqw,100cqh*(var(--ratio)));--h:calc(var(--w)/(var(--ratio)));position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform:translate3d(calc((100cqw - var(--w))*var(--fx,.5)),calc((100cqh - var(--h))*(var(--fy,.4) + var(--t)*var(--pan,.15))),0) scale(calc(1 + var(--t)*.08))}
+.shot img{width:100%;height:100%;object-fit:cover}
+.scene::after{content:"";position:absolute;inset:0;background:var(--shade,linear-gradient(0deg,#000c 0,#0006 45%,#0000 75%))}
+.credit{position:absolute;z-index:2;right:20px;bottom:16px;font-size:13px;text-shadow:0 1px 4px #000}
+.chapter{position:relative;height:170vh;padding-inline:max(20px,calc(50vw - 600px));pointer-events:none}
+.stage+.chapter{height:140vh;margin-top:-100vh;margin-top:-100svh}
+.chapter a,.chapter button{pointer-events:auto}
+.say{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:100px 0 clamp(56px,9vh,96px)}
+.say h2{font-size:clamp(38px,6vw,80px);max-width:14ch}
+.say p{font-size:clamp(17px,1.5vw,20px);max-width:44ch;margin-top:16px}
+
+label,legend{font-weight:600}
+fieldset{border:0;margin:0;padding:0}
+input:not([type=radio],[type=checkbox],[type=range]),select,textarea{display:block;width:100%;min-height:50px;margin-top:6px;padding:10px 14px;border:2px solid var(--line);border-radius:var(--field,10px);background:#fff;color:#1a1a1a;font-weight:400}
+input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent)}
+.count{display:flex;align-items:center;gap:6px}
+.count button{width:48px;height:48px;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:24px;line-height:1}
+.count button:hover{background:var(--accent-down)}
+.count button:disabled{opacity:.35;cursor:default}
+.count output{min-width:3ch;text-align:center;font-size:24px;font-weight:600}
+.problem{color:var(--error,#b3141e);font-weight:600}
+
+dialog{border:0;width:min(520px,100% - 24px);max-height:calc(100dvh - 24px);padding:28px;background:#fff;color:#1a1a1a;border-radius:var(--field,10px);overflow-y:auto}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:30px}
+dialog pre{white-space:pre-wrap;font:inherit;background:var(--tint);padding:16px;border-radius:var(--field,10px);margin:16px 0;overflow-wrap:anywhere}
+dialog .acts{margin-top:16px}
+dialog .status{margin-top:12px;min-height:1.5em}
+
+.hours{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 28px}
+.facts{display:grid;gap:18px}.facts dt{font-weight:600}
+footer{padding:36px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+
+@media(max-width:760px){.bar{height:64px;margin-bottom:-64px;gap:12px}.bar nav{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

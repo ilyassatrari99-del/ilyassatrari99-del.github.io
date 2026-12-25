@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant marocain, exemple de site par ilyas codes</title>
+<meta name="description" content="Restaurant marocain : exemple de site réalisé par ilyas codes.">
+<meta name="robots" content="noindex"><!-- Remove this line once the business approves the site -->
+<meta name="theme-color" content="#1d1b52">
+<meta property="og:title" content="Restaurant marocain, exemple de site par ilyas codes">
+<meta property="og:description" content="Restaurant marocain, exemple de site par ilyas codes">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1b52'/%3E%3Cpath d='M16 3l3 6c5 2 8 7 9 13H4c1-6 4-11 9-13z' fill='%23f0a81c'/%3E%3Crect x='2' y='23' width='28' height='5' rx='2.5' fill='%23f0a81c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}</style>
+</head>
+<body>
+<p class="demo" data-demo>Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</p>
+<a class="skip" href="#table">Aller à la réservation</a>
+<header class="bar">
+  <a class="brand" href="#top">Restaurant marocain</a>
+  <nav aria-label="Principal"><a href="#table">Les plats</a><a href="#venir">Horaires et accès</a></nav>
+  <a class="button" href="#table">Réserver</a>
+</header>
+
+<main id="top">
+  <section class="story" aria-label="Présentation">
+    <div class="stage">
+      <div class="scene" style="--ratio:2200/1467;--fx:.68;--fy:.5;--pan:.2"><div class="shot"><img src="images/tajine.webp" srcset="images/tajine-m.webp 1000w, images/tajine.webp 2200w" sizes="(max-width:760px) 150vw, 100vw" width="2200" height="1467" alt="Une main soulève le couvercle d’un tajine bleu rempli de légumes" fetchpriority="high"></div></div>
+      <div class="scene" style="--ratio:2200/3300;--fy:.62;--pan:.3"><div class="shot"><img src="images/table.webp" srcset="images/table-m.webp 1000w, images/table.webp 2200w" sizes="100vw" width="2200" height="3300" alt="Table garnie de plusieurs tajines en terre cuite" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/1467;--fx:.35"><div class="shot"><img src="images/salon.webp" srcset="images/salon-m.webp 1000w, images/salon.webp 2200w" sizes="(max-width:760px) 150vw, 100vw" width="2200" height="1467" alt="Salon marocain avec banquettes et tables dressées" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/1467;--fx:.35"><div class="shot"><img src="images/the.webp" srcset="images/the-m.webp 1000w, images/the.webp 2200w" sizes="(max-width:760px) 150vw, 100vw" width="2200" height="1467" alt="Théière en argent et verres de thé sur un plateau" loading="lazy"></div></div>
+      <p class="credit">Photos d’ambiance</p>
+    </div>
+    <div class="chapter"><div class="say">
+      <h1 aria-label="Restaurant marocain">Restaurant<br>marocain</h1>
+      <p>Cuisine marocaine au Maroc.</p>
+      <p class="acts"><a class="button" href="#table">Composer ma table</a></p>
+    </div></div>
+    <div class="chapter"><div class="say"><h2>Votre plat se choisit avant de venir</h2><p>Les plats les plus demandés partent vite. Indiquez les vôtres en réservant la table.</p></div></div>
+    <div class="chapter"><div class="say"><h2>Trois salles et de la musique en direct</h2><p>En famille, entre amis ou pour une fête, dans un décor traditionnel.</p></div></div>
+    <div class="chapter"><div class="say"><h2>À table de 12&nbsp;h&nbsp;30 à 23&nbsp;h&nbsp;30</h2><p>Tous les jours, sauf le vendredi.</p><p class="acts"><a class="button" href="#table">Composer ma table</a></p></div></div>
+  </section>
+
+  <section class="compose" id="table">
+    <div class="wrap">
+      <h2>Composez votre table</h2>
+      <p class="lead">Touchez un plat pour le poser sur la table. Touchez-le sur la table pour le retirer.</p>
+      <div class="split">
+        <div class="left">
+          <ul class="dishes" id="dishes"></ul>
+          <p class="small" data-demo>Exemples de plats et photos d’ambiance. La vraie carte et les prix viendront du restaurant.</p>
+        </div>
+        <div class="right">
+          <div class="round" id="round" role="group" aria-label="Votre table vue de dessus"><div class="chairs" id="chairs" aria-hidden="true"></div><div class="top"><div id="plates"></div><p id="hint">Votre table est prête, il manque les plats</p></div></div>
+          <form id="book">
+            <div class="row people"><strong>Personnes</strong><div class="count" data-count="people" data-min="1" data-max="12" data-value="4" data-label="personnes"></div></div>
+            <div class="row"><label>Jour<input type="date" id="day" required></label><label>Heure<select id="time"></select></label></div>
+            <p class="problem" id="problem" role="alert" hidden></p>
+            <label>Votre nom<input id="cname" autocomplete="name" required></label>
+            <button class="button" type="submit">Préparer ma réservation</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="venir">
+    <div class="wrap split">
+      <h2>Venez comme vous êtes</h2>
+      <div>
+        <ol class="week" aria-label="Horaires"><li><b>Lun</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li><li><b>Mar</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li><li><b>Mer</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li><li><b>Jeu</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li><li class="off"><b>Ven</b>Fermé</li><li><b>Sam</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li><li><b>Dim</b>12&nbsp;h&nbsp;30<br>23&nbsp;h&nbsp;30</li></ol>
+        
+        
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span id="footBrand">Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</span></div></footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

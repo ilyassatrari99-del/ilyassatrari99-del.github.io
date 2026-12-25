@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Noon, burgers from twelve sharp</title>
+<meta name="claude:search" content="Demo site for Big Noon, an invented burger restaurant. Scrolling lifts the burger apart into nine floating layers and drops it back together. Visitors stack their own burger, see a countdown to noon and order. Teal, cream and ketchup red, bold playful photoreal 3D restaurant site.">
+<meta name="description" content="Watch the burger come apart layer by layer, then stack your own.">
+<meta name="theme-color" content="#12a594">
+<meta property="og:title" content="Big Noon, burgers from twelve sharp">
+<meta property="og:description" content="Watch the burger come apart layer by layer, then stack your own.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#stack">Skip to the order</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Big Noon</a>
+  <a href="#stack">Stack yours</a>
+  <a href="#clock">Opening</a>
+  <button type="button" data-open-bag>Order <span class="dot" data-count>0</span></button>
+</nav>
+<main id="top">
+  <section class="film" id="film" aria-label="A burger coming apart">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="open" data-from="0" data-to=".1"><h1>Lunch starts at twelve sharp.</h1><p>Scroll to take it apart</p></div>
+      <p class="line r" data-from=".34" data-to=".44">Nine layers.</p>
+      <p class="line l" data-from=".46" data-to=".56">Cheese that lets go slowly.</p>
+      <p class="line r" data-from=".59" data-to=".69">Lettuce that makes a noise.</p>
+      <div class="end" data-from=".92" data-to="1"><a class="btn" href="#stack">Stack your own</a></div>
+    </div>
+  </section>
+
+  <section class="stack" id="stack" aria-labelledby="stack-h">
+    <div class="plate"><div class="pile" id="pile" role="img" aria-label="Your burger"></div></div>
+    <div class="side">
+      <h2 id="stack-h">Stack your own</h2>
+      <p>Two buns are on us. What goes between them is your problem.</p>
+      <ul class="layers" id="layers"></ul>
+      <p class="total"><span id="tall" aria-live="polite"></span><strong id="price"></strong></p>
+      <button class="btn" type="button" id="buy">Add to my order</button>
+    </div>
+  </section>
+
+  <section class="clock" id="clock" aria-labelledby="clock-h">
+    <h2 id="clock-h">Next noon in</h2>
+    <p class="time" id="time" role="timer"></p>
+    <p class="after">We open at 12:00, every day, and close when the buns run out. That is usually around nine.</p>
+  </section>
+
+  <section class="spinny" aria-labelledby="spin-h">
+    <h2 id="spin-h">Good from every side</h2>
+    <div class="turn" id="turn" aria-label="Turn the burger"><canvas></canvas><span class="hint">Give it a turn</span></div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Big Noon</p>
+  <p>Big Noon is an invented restaurant. This site is a design demo by ilyas codes, and nothing on it can be eaten.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your order</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing yet. Your stomach will tell you when.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

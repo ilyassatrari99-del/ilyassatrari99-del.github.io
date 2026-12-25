@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lintelle, houses to rent by the front door</title>
+<meta name="claude:search" content="Demo holiday house rental site for Lintelle, an invented brand, made with real photographs. Scrolling walks along a 3D street of six real front doors from Cartagena, Marrakech, London, Hampshire, Paros and Vermont. Each door swings open and the camera goes through into the rooms, which have depth from depth maps. Includes nights, guests and price, and doors that shut when your group is too big for the house.">
+<meta name="description" content="Six houses on one street that doesn't exist. Open a door and walk in before you book.">
+<meta name="theme-color" content="#f6aa03">
+<meta property="og:title" content="Lintelle, houses to rent by the front door">
+<meta property="og:description" content="Six houses on one street that doesn't exist. Open a door and walk in before you book.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#who">Skip the street</a>
+<main id="top">
+  <section class="walk" id="street" aria-label="The street">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <img class="flat" id="flat" alt="" hidden>
+      <div class="band" id="band">
+        <nav class="nav" aria-label="Main">
+          <a class="mark" href="#top">Lintelle</a>
+          <a href="#who">Who’s coming?</a>
+          <a href="#keys">How it works</a>
+        </nav>
+        <div class="sign">
+          <h1 class="big" id="big">Open a door.</h1>
+          <div class="facts">
+            <p id="facts"></p>
+            <button class="btn" type="button" id="open">Open the door</button>
+          </div>
+        </div>
+      </div>
+      <aside class="card" id="card" aria-label="Book this house" hidden>
+        <div class="who">
+          <h2 id="home"></h2>
+          <p id="line"></p>
+        </div>
+        <form class="book" id="book">
+          <label>Arrive<input type="date" id="date" required></label>
+          <div class="step" role="group" aria-label="Nights"><button type="button" data-step="nights" data-d="-1" aria-label="One night less">−</button><output data-out="nights"></output><button type="button" data-step="nights" data-d="1" aria-label="One night more">+</button></div>
+          <div class="step" role="group" aria-label="People"><button type="button" data-step="people" data-d="-1" aria-label="One person less">−</button><output data-out="people"></output><button type="button" data-step="people" data-d="1" aria-label="One person more">+</button></div>
+          <button class="btn" type="submit" id="ask"></button>
+        </form>
+        <p class="note" id="note" role="status"></p>
+      </aside>
+      <div class="inside" id="inside" hidden>
+        <button type="button" id="leave">Step outside</button>
+        <p id="room"></p>
+        <button type="button" id="next">Next room</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="people" id="who" aria-labelledby="who-h">
+    <div class="ask">
+      <h2 id="who-h">Who’s coming?</h2>
+      <p>Add people until a door shuts. The ones still open have a bed for everybody.</p>
+      <div class="steps">
+        <div class="step" role="group" aria-label="People"><button type="button" data-step="people" data-d="-1" aria-label="One person less">−</button><output data-out="people"></output><button type="button" data-step="people" data-d="1" aria-label="One person more">+</button></div>
+        <div class="step" role="group" aria-label="Nights"><button type="button" data-step="nights" data-d="-1" aria-label="One night less">−</button><output data-out="nights"></output><button type="button" data-step="nights" data-d="1" aria-label="One night more">+</button></div>
+      </div>
+    </div>
+    <ul class="doors" id="doors"></ul>
+  </section>
+
+  <section class="keys" id="keys" aria-labelledby="keys-h">
+    <h2 id="keys-h">Then it’s your door for a while</h2>
+    <dl>
+      <div><dt>Ask for your dates</dt><dd>We answer the same day. You pay nothing until the house is yours.</dd></div>
+      <div><dt>Get the code</dt><dd>It opens the lock from 3 in the afternoon. Beds are made and there’s bread, butter and coffee in the kitchen.</dd></div>
+      <div><dt>Change your mind</dt><dd>Cancel up to 14 days before and you get everything back. After that, half.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Lintelle</p>
+  <p>Lintelle and its six houses are invented. This site is a design demo by ilyas codes, and nothing on it can be booked. The doors and rooms are real photographs from Pexels, and a door and the rooms behind it were not taken in the same place.</p>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/depth.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orvane, the automatic watch you can step inside</title>
+<meta name="claude:search" content="Demo shop for Orvane, an invented automatic watch. Scrolling flies through the dial and in among the gears, then opens the watch into seven layers. Visitors turn the watch by dragging, choose a dial, check the size on their wrist and add it to a bag. Emerald and brass, photoreal 3D, luxury product landing page.">
+<meta name="description" content="Scroll through the dial of the Orvane 39, watch its gears turn, then pick your dial and turn the watch in your hand.">
+<meta name="theme-color" content="#052b22">
+<meta property="og:title" content="Orvane, the automatic watch you can step inside">
+<meta property="og:description" content="Scroll through the dial and in among the gears.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#choose">Skip to the watch</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Orvane</a>
+  <a href="#choose">The watch</a>
+  <a href="#fit">Size</a>
+  <a href="#facts">Details</a>
+  <button type="button" data-open-bag>Bag (<span data-count>0</span>)</button>
+</nav>
+<main id="top">
+  <section class="film" id="film" aria-label="A journey through the watch">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="open" data-from="0" data-to=".13">
+        <h1>A watch you can step inside</h1>
+        <p>The Orvane 39, automatic.</p>
+      </div>
+      <p class="cue" data-from="0" data-to=".13">Scroll to enter</p>
+      <p class="line low" data-from=".25" data-to=".36">Through the opening at six o’clock.</p>
+      <p class="line high" data-from=".42" data-to=".53">Eight beats, every second.</p>
+      <p class="line low" data-from=".57" data-to=".68">Your wrist moves. The gears do the rest.</p>
+      <div class="end" data-from=".88" data-to="1">
+        <h2>One watch, seven layers</h2>
+        <p>Every part can be taken out, cleaned and put back. That is how a watch lasts longer than its owner.</p>
+      </div>
+      <ul class="tags" data-from=".9" data-to="1" aria-label="Layers of the watch"></ul>
+    </div>
+  </section>
+
+  <section class="choose" id="choose" aria-labelledby="choose-h">
+    <div class="turn" id="turn" aria-label="Turn the watch"><canvas></canvas><span class="hint">Drag to turn it over</span></div>
+    <div class="pick">
+      <h2 id="choose-h">Orvane 39</h2>
+      <p class="chosen" aria-live="polite"><span id="dial-name"></span><span id="strap-name"></span></p>
+      <fieldset><legend>Choose a dial</legend><div class="dials" id="dials"></div></fieldset>
+      <p class="price" id="price"></p>
+      <button class="buy" type="button" id="buy">Add to bag</button>
+      <p class="small">Free shipping. Thirty days to change your mind.</p>
+    </div>
+  </section>
+
+  <section class="fit" id="fit" aria-labelledby="fit-h">
+    <div class="fit-text">
+      <h2 id="fit-h">Will it suit your wrist?</h2>
+      <p>Wrap a string around your wrist, measure it, and set it here. The watch and the wrist are drawn to the same scale.</p>
+      <label for="wrist">Wrist size <output id="wrist-out" for="wrist"></output></label>
+      <input type="range" id="wrist" min="140" max="210" value="172" step="1">
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+    <div class="scale" aria-hidden="true"><div class="arm" id="arm"></div><img src="spin/emerald/00.webp" alt="" id="arm-watch" width="720" height="720"></div>
+  </section>
+
+  <section class="facts" id="facts" aria-labelledby="facts-h">
+    <h2 id="facts-h">Details</h2>
+    <dl>
+      <div><dt>Case</dt><dd>Polished steel, 39 mm across, 46.5 mm from lug to lug</dd></div>
+      <div><dt>Movement</dt><dd>Automatic, 28,800 beats per hour, runs 42 hours off the wrist</dd></div>
+      <div><dt>Crystal</dt><dd>Domed sapphire, clear coating on the inside</dd></div>
+      <div><dt>Water</dt><dd>Safe to 50 metres. Swim with it, do not dive with it.</dd></div>
+      <div><dt>Service</dt><dd>Five years included, collected from your door</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Orvane</p>
+  <p>Orvane is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing here yet. Pick a dial to start.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="buy" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

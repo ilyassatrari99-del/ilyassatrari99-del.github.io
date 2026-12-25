@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camp Oumlil, a night in the Merzouga dunes</title>
+<meta name="claude:search" content="Website for a fictional desert camp in Merzouga, Morocco. Scrolling plays one night in a live 3D dune landscape, from afternoon to sunset, campfire, stars and sunrise. Visitors compare tent floor plans and book from a calendar that shows the real moon phase and dark hours of every night. Hotel, glamping and travel landing page demo.">
+<meta name="description" content="Seven tents in the dunes of Erg Chebbi, Merzouga. Choose your night by the moon, compare the tents and send a booking request.">
+<meta name="theme-color" content="#1b1838">
+<meta property="og:title" content="Camp Oumlil, a night in the Merzouga dunes">
+<meta property="og:description" content="Choose your night by the moon, compare the tents and send a booking request.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1838'/%3E%3Cpath d='M4 23 16 9l12 14z' fill='%23f3b36b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Reem+Kufi:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Campground","name":"Camp Oumlil","description":"Seven tents in the dunes of Erg Chebbi, Merzouga.","address":{"@type":"PostalAddress","addressLocality":"Merzouga","addressCountry":"MA"},"geo":{"@type":"GeoCoordinates","latitude":31.1457,"longitude":-3.9763},"priceRange":"€110-€290"}
+</script>
+</head>
+<body>
+<a class="skip" href="#book">Skip to booking</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Camp Oumlil, back to top">
+    <svg viewBox="0 0 44 30" aria-hidden="true"><path d="M2 28 C12 24 17 14 22 3 C27 14 32 24 42 28 Z"/><path class="door" d="M17 28 L22 16 L27 28 Z"/></svg>
+    <span>Camp Oumlil</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="#tents">Tents</a><a href="#route">Getting here</a><a href="#questions">Questions</a>
+  </nav>
+  <a class="button small" href="#book">Pick your night</a>
+</header>
+
+<main id="top">
+  <section class="story" id="story" aria-label="One night at the camp">
+    <div class="chapter first">
+      <h1>One night in the dunes, hour by hour</h1>
+      <p>Seven tents, one fire and no road. Scroll to spend tonight at the camp.</p>
+      <p class="actions"><a class="button" href="#book">Pick your night</a><a class="plain" href="#tents">See the tents</a></p>
+    </div>
+    <div class="chapter">
+      <h2>The camels reach the ridge as the sun does</h2>
+      <p>You leave the edge of Merzouga on foot or by camel. It takes about an hour, and we time it so you are up high for sunset.</p>
+    </div>
+    <div class="chapter">
+      <h2>Dinner is cooked in the sand</h2>
+      <p>Bread baked under the embers, tagine from the fire and tea for as long as you want it. Everyone eats together or on their own rug.</p>
+    </div>
+    <div class="chapter">
+      <h2>Then we put out the lanterns</h2>
+      <p id="moonLine">At one o’clock the camp is dark, and the sky is the only light.</p>
+    </div>
+    <div class="chapter last">
+      <h2>Somebody will wake you for this</h2>
+      <p>Coffee is on the east dune ten minutes before sunrise. Go back to bed afterwards if you like. Breakfast waits.</p>
+    </div>
+    <div class="clock" aria-hidden="true">
+      <svg viewBox="0 0 200 74"><path class="arc" d="M6 62 Q100 -34 194 62"/><path class="ground" d="M0 62H200"/><circle id="clockDot" r="7"/></svg>
+      <strong id="clockTime">15:20</strong><span id="clockLabel">Tonight at the camp</span>
+    </div>
+  </section>
+
+  <section class="tents" id="tents">
+    <div class="wrap">
+      <h2>Three tents, drawn to the same scale</h2>
+      <p class="lead">All of them have real beds, wool blankets and a door you can tie open to the sky.</p>
+      <div class="plans" id="plans"></div>
+      <div class="included">
+        <h3>Every night includes</h3>
+        <ul>
+          <li>Dinner, breakfast, water and tea</li><li>Parking in Merzouga and the ride in by 4x4</li><li>Sandboards and headscarves to borrow</li>
+          <li>Music round the fire</li><li>Hot showers until 22:00</li><li>The sunrise walk, with coffee</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="book" id="book">
+    <div class="wrap">
+      <h2>Pick your night by the moon</h2>
+      <p class="lead">New moon is best for the Milky Way. Full moon lights the dunes well enough to walk without a torch. The calendar works out both for our exact spot.</p>
+      <div class="desk">
+        <div class="calendar">
+          <div class="month">
+            <button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <h3 id="monthName" aria-live="polite"></h3>
+            <button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="days" id="days"></div>
+          <p class="key"><span class="keybar"></span> A longer bar means more hours of moonless dark. Struck-out nights are full (sample availability).</p>
+          <button type="button" class="plain" id="darkest">Find the next moonless night</button>
+        </div>
+        <form class="request" id="request" novalidate>
+          <div class="night" id="night" aria-live="polite"></div>
+          <fieldset class="choices" id="tentChoice"><legend>Tent</legend></fieldset>
+          <div class="pair">
+            <div class="stepper"><span id="gLabel">Guests</span><div role="group" aria-labelledby="gLabel"><button type="button" data-step="guests" data-by="-1" aria-label="One guest fewer">−</button><output id="guests">2</output><button type="button" data-step="guests" data-by="1" aria-label="One guest more">+</button></div></div>
+            <div class="stepper"><span id="nLabel">Nights</span><div role="group" aria-labelledby="nLabel"><button type="button" data-step="nights" data-by="-1" aria-label="One night fewer">−</button><output id="nights">1</output><button type="button" data-step="nights" data-by="1" aria-label="One night more">+</button></div></div>
+          </div>
+          <fieldset class="extras" id="extras"><legend>Add to your stay</legend></fieldset>
+          <label class="field" for="guestName">Your name<input id="guestName" name="name" autocomplete="name"></label>
+          <p class="error" id="error" role="alert"></p>
+          <div class="total">
+            <p><span id="sum"></span><button type="button" id="currency" aria-pressed="false">Show in dirham</button></p>
+            <strong id="total"></strong>
+          </div>
+          <button class="button wide" type="submit">Request this night</button>
+          <p class="small">You pay nothing now. We confirm by message, usually the same day.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="route" id="route">
+    <div class="wrap">
+      <h2>It is a long drive, and a good one</h2>
+      <p class="lead">Most guests break the journey. Tell us where you start and we will suggest a stop.</p>
+      <ol class="roads" id="roads"></ol>
+      <p class="small">Driving times are approximate, without stops. The last 6 km to the camp are sand, so you leave your car with us in Merzouga.</p>
+    </div>
+  </section>
+
+  <section class="questions" id="questions">
+    <div class="wrap two">
+      <h2>Before you pack</h2>
+      <div>
+        <details open><summary>How cold does it get?</summary><p id="coldLine"></p></details>
+        <details><summary>Is there electricity or signal?</summary><p>Solar lamps and a USB socket in every tent. Phone signal is weak in the camp and fine on top of the ridge.</p></details>
+        <details><summary>Can we come with small children?</summary><p>Yes. The Famille tent sleeps five, children eat early if they want to, and the 4x4 brings anyone who would rather not ride a camel.</p></details>
+        <details><summary>What if there is wind?</summary><p>If a sandstorm is forecast we call you the day before. You can move your night or cancel at no cost.</p></details>
+        <details><summary>What should I bring?</summary><p>A warm layer, closed shoes, sunglasses and a small bag. Leave the suitcase in your car.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="end" id="end">
+  <div>
+    <h2>The tea is already on</h2>
+    <a class="button" href="#book">Pick your night</a>
+    <p>Camp Oumlil, Erg Chebbi, 52202 Merzouga, Morocco. <span id="phone"></span></p>
+    <p class="small">Demo website. Camp Oumlil is a fictional business, and prices and availability are samples.</p>
+  </div>
+</footer>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle">Your request is ready</h2>
+  <p>Send it on WhatsApp, or copy the text and send it any way you like.</p>
+  <textarea id="message" rows="9" readonly aria-label="Booking request text"></textarea>
+  <div class="actions"><a class="button" id="whatsapp" target="_blank" rel="noopener">Open WhatsApp</a><button type="button" class="plain" id="copy">Copy text</button><button type="button" class="plain" id="close">Close</button></div>
+</dialog>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

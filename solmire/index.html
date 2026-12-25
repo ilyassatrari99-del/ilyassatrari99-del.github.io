@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solmire, perfumes for the end of the day</title>
+<meta name="claude:search" content="Demo shop for Solmire, an invented perfume house. Scrolling goes through the glass and into the scent, past drifting petals, to three bottles at sunset. Visitors turn a bottle, choose a scent and size, and move the sun to see how the perfume changes hour by hour. Dusk pink and plum, photoreal 3D.">
+<meta name="description" content="Three perfumes made for dusk. Scroll through the glass, follow each scent hour by hour, and turn the bottle in your hand.">
+<meta name="theme-color" content="#5b1a46">
+<meta property="og:title" content="Solmire, perfumes for the end of the day">
+<meta property="og:description" content="Scroll through the glass and into the scent.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#bottle">Skip to the perfumes</a>
+<nav class="nav" aria-label="Main">
+  <a href="#bottle">Perfumes</a>
+  <a href="#evening">Hour by hour</a>
+  <a class="mark" href="#top">Solmire</a>
+  <a href="#sample">Samples</a>
+  <button type="button" data-open-bag>Bag (<span data-count>0</span>)</button>
+</nav>
+<main id="top">
+  <section class="film" id="film" aria-label="A journey into the bottle">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="open" data-from="0" data-to=".12"><h1>Perfumes for the end of the day</h1><p>Scroll to go inside the glass</p></div>
+      <p class="line" data-from=".38" data-to=".49">Four thousand petals for one bottle.</p>
+      <p class="line" data-from=".53" data-to=".64">They rest in the dark for ninety days.</p>
+      <p class="line up" data-from=".67" data-to=".76">Then the sun goes down.</p>
+      <div class="end" data-from=".9" data-to="1"><h2>Three evenings to wear</h2><a class="btn" href="#bottle">Choose yours</a></div>
+    </div>
+  </section>
+
+  <section class="bottle" id="bottle" aria-labelledby="scent-name">
+    <div class="names" id="names" role="radiogroup" aria-label="Choose a perfume"></div>
+    <div class="turn" id="turn" aria-label="Turn the bottle"><canvas></canvas><span class="hint">Drag to turn</span></div>
+    <div class="buybox">
+      <h2 id="scent-name"></h2>
+      <p id="scent-line" aria-live="polite"></p>
+      <fieldset><legend>Size</legend><div class="sizes" id="sizes"></div></fieldset>
+      <button class="btn" type="button" id="buy"></button>
+    </div>
+  </section>
+
+  <section class="evening" id="evening" aria-labelledby="evening-h">
+    <h2 id="evening-h">How it wears, hour by hour</h2>
+    <p class="intro">Perfume changes on skin. Move the sun to see what is left of <strong id="ev-name"></strong> later in the evening.</p>
+    <div class="sky" id="sky">
+      <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path d="M0 420V330C160 270 300 330 460 318S760 250 1000 322V420Z"/></svg>
+      <div class="sun" id="sun"></div>
+      <p class="note" id="note" aria-live="polite"></p>
+      <p class="hour" id="hour"></p>
+    </div>
+    <input type="range" id="time" min="0" max="10" step="0.1" value="0.4" aria-label="Hours since you put it on">
+  </section>
+
+  <section class="sample" id="sample" aria-labelledby="sample-h">
+    <div><h2 id="sample-h">Try all three at home</h2><p>Three 2 ml glass vials, enough for about ten evenings. The price comes off your first bottle.</p></div>
+    <button class="btn" type="button" id="kit">Add samples, $12</button>
+  </section>
+</main>
+<footer>
+  <p>Solmire is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing here yet. Choose a perfume to start.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

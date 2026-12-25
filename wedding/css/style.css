@@ -1,0 +1,51 @@
+/* Garnet and pearl from the bridal caftan, the light of cut crystal, gold only for what is lit */
+:root{--paper:#fff;--ink:#3a0612;--deep:#3a0612;--accent:#8f1230;--accent-down:#b01a3f;--line:#d3a4ae;--tint:#fbeef0;--gold:#ffd98a;--display:'Aref Ruqaa';--display-weight:700;--body:'Figtree';--field:14px}
+.bar{color:#fff;background:linear-gradient(#2a040dcc,#2a040d00)}
+.bar.past{background:var(--deep)}
+h1+p,h2+p{margin-top:.9em!important}
+.brand{font:700 28px/1 var(--display)}
+.story{--shade:linear-gradient(0deg,#2a040df2 0,#2a040d8c 42%,#2a040d1a 78%)}
+.hall{--shade:radial-gradient(closest-side at 50% 58%,#2a040dd9,#2a040d99 70%,#2a040d66)}
+.stage+.chapter .say{justify-content:center;align-items:center;text-align:center}
+.stage+.chapter .acts{justify-content:center}
+h1{font-size:clamp(64px,13vw,196px);line-height:.95;letter-spacing:-.02em;text-shadow:0 0 60px #ffd98a80}
+.say h2{font-size:clamp(46px,7.5vw,108px);line-height:1.05;padding-bottom:.12em}
+h1{padding-bottom:.14em}
+.say .quiet{color:#fff}
+.plan h2,.evening h2,.visit h2{font-size:clamp(42px,5.4vw,76px)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.plan{background:var(--deep);color:#fff;padding:clamp(56px,8vw,110px) 0}
+.ask{display:grid;gap:18px}
+.guests{font-size:24px}.guests output{font:700 clamp(90px,11vw,150px)/.9 var(--display);color:var(--gold);margin-right:8px}
+.plan input[type=range]{accent-color:var(--gold)}
+.pick{display:flex;gap:8px;margin-top:10px}.pick input{position:absolute;opacity:0}
+.pick span{display:grid;place-items:center;width:64px;height:52px;border-radius:14px;background:#5c1424;font-size:20px;font-weight:600;cursor:pointer}
+.pick :checked+span{background:var(--gold);color:var(--ink)}.pick :focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.result{font-size:21px}.small{font-size:15px;opacity:.85}
+#floor{width:100%;height:auto}
+#floor text{font:600 15px var(--body);text-anchor:middle}
+#floor .t{animation:light .4s backwards}
+@keyframes light{from{opacity:0}}
+.evening{background:var(--tint);padding:clamp(64px,9vw,120px) 0}
+.lead{font-size:20px;margin:12px 0 40px}
+.moments{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:clamp(56px,7vw,96px)}
+.moments label{position:relative;display:block;height:100%;padding:0 18px 0 0;cursor:pointer}
+.moments input{position:absolute;opacity:0}
+.moments .time{display:block;font:700 44px/1 var(--display);color:var(--accent);padding-bottom:22px;margin-right:-18px;border-bottom:3px solid var(--accent);margin-bottom:26px;position:relative}
+.moments .time::after{content:"";position:absolute;left:0;bottom:-13px;width:23px;height:23px;rotate:45deg;background:var(--accent)}
+.moments strong{display:block;font-size:19px;line-height:1.3}.moments small{font-size:16px;font-weight:400}
+.moments input:not(:checked)+.time{opacity:.4}.moments input:not(:checked)+.time::after{background:var(--tint);box-shadow:inset 0 0 0 3px var(--accent)}
+.moments input:not(:checked)~strong,.moments input:not(:checked)~small{text-decoration:line-through;opacity:.65}
+.moments :focus-visible~strong{outline:3px solid var(--focus,#1c5fd6);outline-offset:4px}
+.evening figure img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50% 50% 14px 14px}
+figcaption{font-size:14px;margin-top:10px}
+#ask{display:grid;gap:18px;max-width:480px}#ask h3{font-size:38px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}.check input{width:22px;height:22px;accent-color:var(--accent)}
+.visit{display:grid;grid-template-columns:1fr 1fr;background:var(--deep);color:#fff}
+.visit>img{width:100%;height:clamp(380px,48vw,680px);object-fit:cover;object-position:50% 62%}
+.visit>div{padding:clamp(40px,6vw,96px);align-self:center}.visit .facts{margin-top:28px}
+.visit .button:not(.quiet){background:var(--gold);color:var(--ink)}
+footer{background:#2a040d;color:#fff}
+@media(max-width:860px){.split,.visit{grid-template-columns:minmax(0,1fr)}
+.moments{grid-template-columns:1fr}.moments label{display:grid;grid-template-columns:84px 1fr;padding:0 0 26px 0;column-gap:22px}.moments .time{grid-row:1/3;font-size:32px;border:0;border-right:3px solid var(--accent);margin:0 0 -26px;padding:0}.moments li:last-child .time{margin-bottom:0}.moments .time::after{left:auto;right:-10px;top:6px;width:16px;height:16px}.moments strong{padding-top:2px}}
+@media(max-width:480px){.brand{font-size:23px}.bar .button{padding-inline:15px;font-size:15px}.brand{font-size:21px}}

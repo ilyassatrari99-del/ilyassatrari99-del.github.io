@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktak One, the keyboard you can try right here</title>
+<meta name="claude:search" content="Online store for a fictional mechanical keyboard, the Taktak One. A live 3D keyboard fills the page: type on your own keyboard or tap the keys and it moves and sounds. Includes a typing race, three key feels to hear, an exploded view, and a configurator to paint every key and order. Product configurator and e-commerce landing page demo.">
+<meta name="description" content="Type on your own keyboard and hear ours. Choose the sound, paint every key and order a Taktak One.">
+<meta name="theme-color" content="#ffb3c4">
+<meta property="og:title" content="Taktak One, the keyboard you can try right here">
+<meta property="og:description" content="Choose the sound, paint every key and order yours.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%23d3213a'/%3E%3Crect x='6' y='4' width='20' height='19' rx='5' fill='%23fff4ea'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Taktak One","description":"67-key mechanical keyboard with a volume knob, three key feels and caps in any colour.","brand":{"@type":"Brand","name":"Taktak"},"offers":{"@type":"Offer","priceCurrency":"EUR","price":"149"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#build">Skip to the builder</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top">Taktak</a>
+  <nav aria-label="Main"><a href="#race">Race</a><a href="#sound">Sound</a><a href="#inside">Inside</a><a href="#details">Details</a></nav>
+  <button type="button" class="round" id="mute" aria-pressed="false" aria-label="Mute key sounds">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9c1.5 1.8 1.5 4.2 0 6M18.5 6.5c3 3.300 3 7.700 0 11"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
+  </button>
+  <button type="button" class="button small" id="openBag">Bag <span id="bagCount">0</span></button>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <h1 id="headline">Go on, type something</h1>
+    <p class="typed" id="typed" aria-hidden="true"></p>
+    <div class="intro">
+      <p id="introText">This is the Taktak One. Use your own keyboard and hear ours.</p>
+      <p class="actions"><a class="button" href="#build">Build yours, from €149</a></p>
+    </div>
+  </section>
+
+  <section class="race" id="race">
+    <div class="panel">
+      <h2>Race the kettle</h2>
+      <p>Type the line before the water boils. You have 20 seconds.</p>
+      <div class="kettle" id="kettle" aria-hidden="true"><i></i></div>
+      <p class="line" id="line"></p>
+      <label class="hidden" for="raceInput">Type the line here</label>
+      <input id="raceInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Start typing here">
+      <p class="result" id="result" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sound" id="sound">
+    <h2>Three feels, named after things that crack, slide and crunch</h2>
+    <div class="feels" id="feels"></div>
+    <p class="note">The curves show how hard you press, in grams, over 4 mm of travel. Turn your sound on to hear them.</p>
+  </section>
+
+  <section class="inside" id="inside">
+    <div class="sticky">
+      <h2>Five layers, twelve screws, no glue</h2>
+      <div class="labels" id="labels">
+        <p data-layer="caps"><b>Caps</b>Thick PBT that never goes shiny</p>
+        <p data-layer="switches"><b>Switches</b>Pull one out, push another in</p>
+        <p data-layer="plate"><b>Brass plate</b>Where the deep sound comes from</p>
+        <p data-layer="pcb"><b>Board</b>Remap any key in the browser</p>
+        <p data-layer="case"><b>Case</b>Milled from one block of aluminium</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="build" id="build">
+    <form class="builder" id="builder">
+      <h2>Make it yours</h2>
+      <fieldset><legend>Colours</legend><div class="swatches" id="ways"></div></fieldset>
+      <fieldset><legend>Paint single keys <span id="paintHint">Pick a colour first</span></legend>
+        <div class="paints" id="paints"></div>
+        <button type="button" class="plain" id="clearPaint" hidden>Remove my paint</button>
+      </fieldset>
+      <fieldset><legend>Case</legend><div class="pills" id="cases"></div></fieldset>
+      <fieldset><legend>Feel</legend><div class="pills" id="switches"></div></fieldset>
+      <fieldset><legend>Letters</legend><div class="pills" id="letters"></div></fieldset>
+      <div class="buy"><strong id="price"></strong><button class="button" type="submit">Add to bag</button></div>
+    </form>
+  </section>
+
+  <section class="details" id="details">
+    <div class="wrap">
+      <h2>The small print, in large print</h2>
+      <dl class="facts">
+        <div><dt>Size</dt><dd>326 × 116 mm</dd></div><div><dt>Weight</dt><dd>1.4 kg</dd></div><div><dt>Keys</dt><dd>67 and a knob</dd></div>
+        <div><dt>Connects by</dt><dd>USB-C</dd></div><div><dt>Works with</dt><dd>Mac, Windows, Linux</dd></div><div><dt>Guarantee</dt><dd>3 years</dd></div>
+      </dl>
+      <div class="ask">
+        <details><summary>How long until it arrives?</summary><p>We build each one to order in Casablanca. Allow 10 working days in Morocco and 15 in Europe.</p></details>
+        <details><summary>Can I change the feel later?</summary><p>Yes. The switches pull out with the tool in the box. No soldering.</p></details>
+        <details><summary>Can I return a painted keyboard?</summary><p>You have 30 days to return any keyboard, painted or not. We take the caps back too.</p></details>
+        <details><summary>What is in the box?</summary><p>The keyboard, a coiled cable in your colour, a switch and cap puller, and five spare switches.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="huge" href="#top" aria-label="Back to the keyboard">taktaktaktak</a>
+  <p>Demo website. Taktak is a fictional brand, and specifications and prices are samples.</p>
+</footer>
+
+<dialog id="bag" aria-labelledby="bagTitle">
+  <div class="bagHead"><h2 id="bagTitle">Your bag</h2><button type="button" class="round" id="closeBag" aria-label="Close bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ul id="items"></ul>
+  <div id="bagEmpty"><p>Nothing here yet. Your keyboard is one section away.</p><a class="button" href="#build" data-close>Build yours</a></div>
+  <div id="bagFoot">
+    <p class="sum"><span>Total, shipping included</span><strong id="bagTotal"></strong></p>
+    <label for="buyer">Your name<input id="buyer" autocomplete="name"></label>
+    <label for="city">City and country<input id="city" autocomplete="address-level2"></label>
+    <p class="error" id="bagError" role="alert"></p>
+    <a class="button wide" id="order" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+    <button type="button" class="plain" id="copyOrder">Copy the order instead</button>
+  </div>
+</dialog>
+<p class="toast" id="toast" role="status"></p>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/keyboard3d.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

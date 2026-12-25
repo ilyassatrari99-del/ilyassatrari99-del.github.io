@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marbre et granit, exemple de site par ilyas codes</title>
+<meta name="description" content="Marbre et granit : exemple de site réalisé par ilyas codes.">
+<meta name="robots" content="noindex"><!-- Remove this line once the business approves the site -->
+<meta name="theme-color" content="#141414">
+<meta property="og:title" content="Marbre et granit, exemple de site par ilyas codes">
+<meta property="og:description" content="Marbre et granit, exemple de site par ilyas codes">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141414'/%3E%3Cpath d='M16 7L29 18h-4l-9-7-9 7H3z' fill='%23fff'/%3E%3Cpath d='M16 14l8 7H8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}h1{font-size:clamp(66px,11.8vw,190px)!important;line-height:.95!important;letter-spacing:-.05em;width:auto!important;max-width:none!important;text-align:center;font-weight:800}@media(max-width:700px){.brand{font-size:17px!important}}</style>
+</head>
+<body>
+<p class="demo" data-demo>Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</p>
+<a class="skip" href="#mesure">Aller au calcul de surface</a>
+<header class="bar" id="bar">
+  <a class="brand" href="#top">Marbre et granit</a>
+  <nav aria-label="Principal"><a href="#mesure">Mon projet</a><a href="#realisations">Où le poser</a><a href="#venir">Nous trouver</a></nav>
+  <a class="button" href="#mesure">Demander un devis</a>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Choix de la pierre">
+    <div class="slabs" id="slabs" aria-hidden="true"></div>
+    <h1 aria-label="Marbre et granit">Marbre<br>et granit</h1>
+    <div class="base">
+      <p>Marbre et granit au Maroc. Touchez une pierre, la page change avec elle.</p>
+      <div class="stones" id="stones" role="group" aria-label="Pierres"></div>
+    </div>
+  </section>
+
+  <section class="project" id="mesure">
+    <div class="wrap">
+      <h2>Voyez votre pierre avant de la couper</h2>
+      <div class="split">
+        <div class="view" id="view" role="img" aria-label="Aperçu en volume de votre projet"><div class="spin" id="spin"></div><p>Faites glisser pour tourner</p></div>
+        <form id="quote">
+          <div class="kinds" role="group" aria-label="Type de projet"><button type="button" data-kind="island" aria-pressed="true">Îlot de cuisine</button><button type="button" data-kind="stairs" aria-pressed="false">Escalier</button></div>
+          <div id="sliders"></div>
+          <label class="check" id="sidesRow"><input type="checkbox" id="sides" checked> Habiller aussi les deux côtés</label>
+          <p class="area"><strong id="area"></strong><span>de pierre visible, sans compter les chutes</span></p>
+          <p class="chosen">Pierre choisie : <strong id="stoneName"></strong></p>
+          <label>Votre nom<input id="cname" autocomplete="name" required></label>
+          <button class="button" type="submit">Préparer ma demande de devis</button>
+        </form>
+      </div>
+      <p class="small" data-demo>Pierres et photos données en exemple. Le stock réel et les prix viendront de Marbre et granit.</p>
+    </div>
+  </section>
+
+  <section class="story" id="realisations" aria-label="Où poser le marbre">
+    <div class="stage">
+      <div class="scene" style="--ratio:2200/1236;--fx:.42"><div class="shot"><img src="images/cuisine.webp" srcset="images/cuisine-m.webp 1000w, images/cuisine.webp 2200w" sizes="(max-width:760px) 180vw, 100vw" width="2200" height="1236" alt="Grand îlot de cuisine en marbre blanc veiné" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/3282;--fy:.75;--pan:.2"><div class="shot"><img src="images/escalier.webp" srcset="images/escalier-m.webp 1000w, images/escalier.webp 2200w" sizes="100vw" width="2200" height="3282" alt="Escalier en marbre avec rampe noire et dorée" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/1468;--fx:.3"><div class="shot"><img src="images/bain.webp" srcset="images/bain-m.webp 1000w, images/bain.webp 2200w" sizes="(max-width:760px) 150vw, 100vw" width="2200" height="1468" alt="Salle de bain habillée de marbre blanc à veines sombres" loading="lazy"></div></div>
+      <p class="credit">Photos d’ambiance</p>
+    </div>
+    <div class="chapter"><div class="say"><h2>La cuisine</h2><p>Plan de travail, îlot, crédence. Une seule pièce de pierre au centre de la maison.</p></div></div>
+    <div class="chapter"><div class="say"><h2>L’escalier</h2><p>Marches et contremarches taillées dans la même pierre, pour que la veine suive la montée.</p></div></div>
+    <div class="chapter"><div class="say"><h2>La salle de bain</h2><p>Murs, tablier de baignoire et plan de vasque dans un même marbre.</p></div></div>
+  </section>
+
+  <section class="visit" id="venir">
+    <div class="wrap split">
+      <h2>Venez toucher les pierres</h2>
+      <dl class="facts">
+        
+        <div><dt>Horaires</dt><dd class="hours"><span>Lundi à vendredi</span><span>8&nbsp;h à 18&nbsp;h</span><span>Samedi</span><span>8&nbsp;h à 16&nbsp;h</span><span>Dimanche</span><span>Fermé</span></dd></div>
+        
+        
+        <div class="acts"></div>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span id="footBrand">Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</span></div></footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

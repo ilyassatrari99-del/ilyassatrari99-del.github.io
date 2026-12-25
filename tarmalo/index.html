@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarmalo, old cars for hire</title>
+<meta name="claude:search" content="Demo car rental site for Tarmalo, an invented company, made with real photographs. Five old cars drive with spinning wheels across four real roads as you scroll, any car can take any road, and Get in puts you behind the steering wheel to drive down the same road with a working speedometer and horn. Includes a mileage counter that works out the price from kilometres and days, and a rental request form.">
+<meta name="description" content="Five old cars, four real roads. Pick one, get in, and see how it drives.">
+<meta name="theme-color" content="#26262b">
+<meta property="og:title" content="Tarmalo, old cars for hire">
+<meta property="og:description" content="Five old cars, four real roads. Pick one, get in, and see how it drives.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#trip">Skip the drive</a>
+<main id="top">
+  <section class="drive" id="drive" aria-label="The cars">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <img class="flat" id="flat" alt="" hidden>
+      <div class="world" id="world" aria-hidden="true"></div>
+
+      <nav class="nav" id="nav" aria-label="Main">
+        <a class="mark" href="#top">Tarmalo</a>
+        <a href="#trip">Prices</a>
+        <a href="#rent">Rent one</a>
+      </nav>
+
+      <div class="plate" id="plate">
+        <h1 id="hello">Old cars for the long way round</h1>
+        <div aria-live="polite"><h2 id="who"></h2><p id="line"></p></div>
+        <div class="does">
+          <button class="btn" type="button" id="in">Get in</button>
+          <a class="btn plain" href="#trip" id="take"></a>
+        </div>
+      </div>
+      <fieldset class="roads" id="roads"><legend>Try another road</legend></fieldset>
+
+      <div class="cabin" id="cabin" hidden>
+        <div class="dash" id="dash">
+          <img src="images/dash.webp" alt="" width="3000" height="2259">
+          <svg class="dial" id="dial" viewBox="0 0 640 250" aria-hidden="true"></svg>
+          <img class="wheel" id="wheel" src="images/wheel.webp" alt="" draggable="false">
+          <button class="horn" type="button" id="horn" aria-label="Sound the horn"></button>
+        </div>
+        <div class="pedals">
+          <button class="btn plain" type="button" id="out">Get out</button>
+          <p id="tale" role="status"></p>
+          <button class="btn go" type="button" id="gas">Hold to drive</button>
+        </div>
+      </div>
+      <div class="blink" id="blink" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="trip" id="trip" aria-labelledby="trip-h">
+    <h2 id="trip-h">How far are you going?</h2>
+    <fieldset class="garage" id="garage"><legend class="hush">Which car</legend></fieldset>
+    <div class="sum">
+      <div class="counter" id="counter" aria-hidden="true"></div>
+      <div class="dials">
+        <label for="km">Kilometres, there and back <output id="km-out" for="km"></output></label>
+        <input type="range" id="km" min="20" max="3000" step="20" value="340">
+        <div class="there" id="there" role="group" aria-label="Distances to our four roads"></div>
+        <label for="days">Days <output id="days-out" for="days"></output></label>
+        <input type="range" id="days" min="1" max="21" value="3">
+      </div>
+      <div class="total" role="status">
+        <p class="big" id="total"></p>
+        <p id="how"></p>
+        <button class="tip" type="button" id="tip" hidden></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rent" id="rent" aria-labelledby="rent-h">
+    <form id="ask">
+      <h2 id="rent-h">Ask for the keys</h2>
+      <p class="pick" id="pick"></p>
+      <label>First day<input type="date" id="date" required></label>
+      <label>Your name<input type="text" id="name" autocomplete="name" required maxlength="60"></label>
+      <button class="btn" type="submit">Ask if it’s free</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+    <dl class="terms">
+      <div><dt>Who can drive</dt><dd>Anyone over 25 with three years on their licence. We show you the choke, the gears and the trick with the door.</dd></div>
+      <div><dt>Deposit</dt><dd>$400, held on your card and released the day the car is back.</dd></div>
+      <div><dt>If it stops</dt><dd>Old cars sometimes do. Call us and we come with tools, or with another car.</dd></div>
+      <div><dt>If you change your mind</dt><dd>Free until seven days before. After that we keep one day.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer id="foot">
+  <p class="foot-mark" id="foot-mark" aria-hidden="true">Tarmal<img src="images/cars/camper-0.webp" alt="" id="roll"></p>
+  <p>Tarmalo is invented. This site is a design demo by ilyas codes, and none of these cars can be rented here. The cars, the roads and the driver’s seat are real photographs from Pexels, taken in different places. Every car shares the same driver’s seat.</p>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/road.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

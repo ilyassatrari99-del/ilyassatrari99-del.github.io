@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salle de mariage, exemple de site par ilyas codes</title>
+<meta name="description" content="Salle de mariage : exemple de site réalisé par ilyas codes.">
+<meta name="robots" content="noindex"><!-- Remove this line once the business approves the site -->
+<meta name="theme-color" content="#5c0b1d">
+<meta property="og:title" content="Salle de mariage, exemple de site par ilyas codes">
+<meta property="og:description" content="Salle de mariage, exemple de site par ilyas codes">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235c0b1d'/%3E%3Cpath d='M9 6h14l5 7-12 14L4 13z' fill='%23f3cfd2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}</style>
+</head>
+<body>
+<p class="demo" data-demo>Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</p>
+<a class="skip" href="#plan">Aller au plan de salle</a>
+<header class="bar">
+  <a class="brand" href="#top">Salle de mariage</a>
+  <nav aria-label="Principal"><a href="#plan">Plan de salle</a><a href="#soiree">La soirée</a><a href="#venir">Visiter</a></nav>
+  <a class="button" href="#ask">Ma date</a>
+</header>
+
+<main id="top">
+  <section class="story" aria-label="Présentation">
+    <div class="stage">
+      <div class="scene hall" style="--ratio:2200/1467;--fx:.5;--fy:.3"><div class="shot"><img src="images/salle.webp" srcset="images/salle-m.webp 1000w, images/salle.webp 2200w" sizes="(max-width:760px) 180vw, 100vw" width="2200" height="1467" alt="Salle de réception dorée, lustres de cristal et tables fleuries" fetchpriority="high"></div></div>
+      <div class="scene" style="--ratio:2200/2750;--fy:.55;--pan:.35"><div class="shot"><img src="images/caftan.webp" srcset="images/caftan-m.webp 1000w, images/caftan.webp 2200w" sizes="100vw" width="2200" height="2750" alt="Caftan rouge brodé d’or, ceinture et colliers de perles" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/3911;--fy:.62;--pan:.2"><div class="shot"><img src="images/table.webp" srcset="images/table-m.webp 1000w, images/table.webp 2200w" sizes="100vw" width="2200" height="3911" alt="Table dressée le soir avec bougies et fleurs claires" loading="lazy"></div></div>
+      <p class="credit">Photos d’ambiance</p>
+    </div>
+    <div class="chapter"><div class="say">
+      <h1 aria-label="Salle de mariage">Salle de<br>mariage</h1>
+      <p>La salle de votre mariage au Maroc.</p>
+      <p class="acts"><a class="button" href="#plan">Dessiner ma salle</a></p>
+    </div></div>
+    <div class="chapter"><div class="say"><h2>Une entrée que personne n’oublie</h2><p>L’amariya, les chants, la première tenue. La salle s’organise autour de ce moment.</p></div></div>
+    <div class="chapter"><div class="say"><h2>Chaque table a sa place</h2><p>Dites combien vous serez, le plan de salle se dessine tout seul.</p><p class="acts"><a class="button" href="#plan">Dessiner ma salle</a></p></div></div>
+  </section>
+
+  <section class="plan" id="plan">
+    <div class="wrap split">
+      <div class="ask">
+        <h2>Combien serez-vous&nbsp;?</h2>
+        <p class="guests"><output id="guests" for="guestRange"></output> invités</p>
+        <label class="sr" for="guestRange">Nombre d’invités</label><input type="range" id="guestRange">
+        <fieldset><legend>Personnes par table</legend><div class="pick"><label><input type="radio" name="per" value="8"><span>8</span></label><label><input type="radio" name="per" value="10" checked><span>10</span></label><label><input type="radio" name="per" value="12"><span>12</span></label></div></fieldset>
+        <p class="result"><strong id="tables"></strong> autour de la piste</p>
+        <p class="small" data-demo>Plan indicatif. La capacité et la forme exactes de la salle sont à confirmer avec Salle de mariage.</p>
+      </div>
+      <svg id="floor" viewBox="0 0 600 460" role="img" aria-label="Plan de salle"></svg>
+    </div>
+  </section>
+
+  <section class="evening" id="soiree">
+    <div class="wrap">
+      <h2>Votre soirée, heure par heure</h2>
+      <p class="lead">Gardez les moments que vous voulez, enlevez les autres.</p>
+      <ol class="moments" id="moments"></ol>
+      <div class="split">
+        <figure><img src="images/table.webp" width="1440" height="1440" loading="lazy" style="aspect-ratio:1;object-fit:cover" alt="Table de fête dressée avec des fleurs"></figure>
+        <form id="ask">
+          <h3>Votre date est&#8209;elle libre&nbsp;?</h3>
+          <label>Date souhaitée<input type="date" id="day" required></label>
+          <label class="check"><input type="checkbox" id="flexible"> Ma date peut bouger de quelques jours</label>
+          <label>Votre nom<input id="cname" autocomplete="name" required></label>
+          <p class="problem" id="problem" role="alert" hidden></p>
+          <button class="button" type="submit">Préparer ma demande</button>
+          <p class="small" id="recap"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="venir">
+    <img src="images/lustre.webp" srcset="images/lustre-m.webp 1000w, images/lustre.webp 2200w" sizes="(max-width:860px) 100vw, 50vw" width="2200" height="3300" loading="lazy" alt="Grand lustre de cristal allumé">
+    <div>
+      <h2>Venez voir la salle allumée</h2>
+      <dl class="facts"></dl>
+      
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span id="footBrand">Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</span></div></footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

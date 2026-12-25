@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison d’hôtes, exemple de site par ilyas codes</title>
+<meta name="description" content="Maison d’hôtes : exemple de site réalisé par ilyas codes.">
+<meta name="robots" content="noindex"><!-- Remove this line once the business approves the site -->
+<meta name="theme-color" content="#17345c">
+<meta property="og:title" content="Maison d’hôtes, exemple de site par ilyas codes">
+<meta property="og:description" content="Maison d’hôtes, exemple de site par ilyas codes">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff'/%3E%3Cpath d='M8 28V14a8 8 0 0116 0v14z' fill='%23c22a35'/%3E%3Cpath d='M16 6a8 8 0 018 8v14h-8z' fill='%231f9c93'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}</style>
+</head>
+<body>
+<p class="demo" data-demo>Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</p>
+<a class="skip" href="#sejour">Aller à la réservation</a>
+<header class="bar">
+  <a class="brand" href="#top">Maison d’hôtes</a>
+  <nav aria-label="Principal"><a href="#maison">La maison</a><a href="#chambres">Les chambres</a><a href="#venir">Venir</a></nav>
+  <a class="button" href="#sejour">Réserver</a>
+</header>
+
+<main id="top">
+  <section class="story" aria-label="Présentation">
+    <div class="stage">
+      <div class="scene door" id="door" style="--ratio:2200/1467;--fx:.62;--fy:.5"><div class="shot"><img src="images/piscine.webp" srcset="images/piscine-m.webp 1000w, images/piscine.webp 2200w" sizes="(max-width:760px) 180vw, 100vw" width="2200" height="1467" alt="Cour blanche d’un riad avec piscine bleue et arcades" fetchpriority="high"></div></div>
+      <svg id="glass" aria-hidden="true"></svg>
+      <div class="scene" style="--ratio:2200/1429;--fx:.5"><div class="shot"><img src="images/patio.webp" srcset="images/patio-m.webp 1000w, images/patio.webp 2200w" sizes="(max-width:760px) 180vw, 100vw" width="2200" height="1429" alt="Patio à arcades avec tables en mosaïque au bord de l’eau" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/3300;--fy:.75;--pan:.2"><div class="shot"><img src="images/the.webp" srcset="images/the-m.webp 1000w, images/the.webp 2200w" sizes="100vw" width="2200" height="3300" alt="Théière dorée, verres et gâteaux près d’une piscine" loading="lazy"></div></div>
+      <div class="scene" style="--ratio:2200/1467;--fx:.6"><div class="shot"><img src="images/chambre.webp" srcset="images/chambre-m.webp 1000w, images/chambre.webp 2200w" sizes="(max-width:760px) 180vw, 100vw" width="2200" height="1467" alt="Chambre claire avec voilages, miroir et meubles incrustés de nacre" loading="lazy"></div></div>
+      <p class="credit">Photos d’ambiance</p>
+    </div>
+    <div class="chapter"><div class="say">
+      <h1 aria-label="Maison d’hôtes">Maison<br>d’hôtes</h1>
+      <p>Une maison d’hôtes au Maroc. Poussez la porte.</p>
+      <p class="acts"><a class="button" href="#sejour">Choisir mes dates</a></p>
+    </div></div>
+    <div class="chapter"><div class="say"><h2>La ville reste dehors</h2><p>Derrière la porte, un patio, de l’eau et du calme.</p></div></div>
+    <div class="chapter"><div class="say"><h2>Le petit déjeuner est compris</h2><p>Servi chaque matin à la maison.</p></div></div>
+    <div class="chapter"><div class="say"><h2>Sept chambres, pas une de plus</h2><p>Une petite maison, pas un grand hôtel.</p><p class="acts"><a class="button" href="#sejour">Choisir mes dates</a></p></div></div>
+  </section>
+
+  <section class="house" id="maison">
+    <div class="wrap">
+      <h2>Ouvrez les fenêtres de la maison</h2>
+      <div class="windows" id="windows"></div>
+      
+    </div>
+  </section>
+
+  <section class="stay" id="chambres">
+    <div class="wrap">
+      <h2>Choisissez votre chambre</h2>
+      <form id="book">
+        <fieldset class="rooms"><legend class="sr">Chambre</legend>
+          <label><input type="radio" name="room" value="Suite confort" checked><img src="images/suite.webp" srcset="images/suite-m.webp 1000w, images/suite.webp 2200w" sizes="(max-width:860px) 100vw, 600px" width="2200" height="3300" loading="lazy" alt="Lit blanc devant une niche en arc couleur terre"><span>Suite confort</span></label>
+          <label><input type="radio" name="room" value="Chambre à deux lits"><img src="images/chambre.webp" srcset="images/chambre-m.webp 1000w, images/chambre.webp 2200w" sizes="(max-width:860px) 100vw, 600px" width="2200" height="1467" loading="lazy" alt="Chambre claire avec tapis rayé bleu et blanc"><span>Chambre à deux lits</span></label>
+        </fieldset>
+        <div class="dates" id="sejour">
+          <h3>Vos dates</h3>
+          <div class="two"><label>Arrivée<input type="date" id="from" required></label><label>Départ<input type="date" id="to" required></label></div>
+          <div class="who"><strong>Voyageurs</strong><div class="count" data-count="guests" data-min="1" data-max="6" data-value="2" data-label="voyageurs"></div></div>
+          <label>Votre nom<input id="cname" autocomplete="name" required></label>
+          <p class="nights" id="nights" aria-live="polite"></p>
+          <p class="problem" id="problem" role="alert" hidden></p>
+          <button class="button" type="submit">Préparer ma demande</button>
+          <p class="small">Vous écrivez directement au riad. Il confirme la chambre et le prix.</p>
+        </div>
+      </form>
+      <p class="small" data-demo>Chambres en exemple, photos d’ambiance. Les vraies photos et les prix viendront du riad.</p>
+    </div>
+  </section>
+
+  <section class="come" id="venir">
+    <div class="wrap">
+      <h2>Arriver et repartir</h2>
+      <dl class="facts"><div><dt>Arrivée</dt><dd>De 15&nbsp;h à 23&nbsp;h&nbsp;30</dd></div><div><dt>Départ</dt><dd>De 8&nbsp;h à midi</dd></div></dl>
+      
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span id="footBrand">Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</span></div></footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

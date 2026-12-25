@@ -1,0 +1,43 @@
+/* The page has no colour of its own: the chosen stone supplies it. Black and white come from the logo. */
+:root{--paper:#fff;--ink:#141414;--deep:#141414;--accent:#141414;--accent-down:#3d3d3d;--line:#9a9a9a;--tint:#eee;--display:'Schibsted Grotesk';--display-weight:800;--body:'Schibsted Grotesk';--round:4px;--field:4px;--stone:url(../images/s-noir-blanc.webp)}
+h2{font-size:clamp(38px,5.6vw,76px);letter-spacing:-.035em;line-height:1}
+.bar{background:#fff}
+.brand img{height:50px;width:auto}
+.hero{position:relative;height:100vh;height:calc(100svh - 38px);min-height:600px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#111}
+.slabs,.slabs i{position:absolute;inset:0}
+.slabs{z-index:0;isolation:isolate}
+.slabs i{background-size:cover;background-position:center;clip-path:inset(0 0 0 100%);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.slabs .on{clip-path:inset(0)}.slabs .under{clip-path:inset(0);transition:none}
+.hero h1{position:absolute;inset:72px 0 210px;display:grid;place-items:center}
+.hero h1 img{width:min(760px,84vw);height:auto;transition:filter .5s .2s}
+.light h1 img{filter:invert(1)}
+.base{position:relative;display:grid;gap:18px;padding:22px max(20px,calc(50vw - 600px)) 28px;background:#fff;color:#141414}
+.base p{font-size:18px;max-width:60ch}
+.stones{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:start}
+.stones button{border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:500;line-height:1.3}
+.stones i{display:block;height:74px;margin-bottom:8px;background-size:260%;background-position:center;transition:height .3s,margin .3s}
+.stones [aria-pressed=true]{font-weight:800}.stones [aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6px #141414}
+.stones button:hover i{filter:brightness(1.08)}
+.project{padding:clamp(72px,10vw,140px) 0}
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:start}
+.project .split{margin-top:44px}
+.view{position:relative;height:clamp(340px,46vw,580px);background:linear-gradient(#e4e4e2 0 58%,#c9c8c5 58%);perspective:1500px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
+.view:active{cursor:grabbing}
+.view p{position:absolute;left:16px;bottom:12px;font-size:15px}
+.spin{position:absolute;left:50%;top:52%;transform-style:preserve-3d}
+.box,.box i{position:absolute;transform-style:preserve-3d}
+.box i{background-image:var(--stone);background-size:560px auto;background-position:0 -180px;backface-visibility:hidden}
+.box i::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dark,0)}
+.box .wood{background:repeating-linear-gradient(90deg,#6d5441 0 58px,#4c392b 58px 60px)}
+.kinds{display:grid;grid-template-columns:1fr 1fr;border:2px solid #141414}
+.kinds button{min-height:50px;border:0;background:#fff;font-weight:600}.kinds [aria-pressed=true]{background:#141414;color:#fff}
+#quote{display:grid;gap:18px}
+#sliders{display:grid;gap:6px}
+#sliders label{display:block}#sliders label span{display:flex;justify-content:space-between}
+.check{display:flex;align-items:center;gap:10px;font-weight:500}.check input{width:22px;height:22px;accent-color:#141414}
+.area strong{display:block;font-size:clamp(48px,5vw,68px);font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.small{margin-top:32px;font-size:15px}
+.say h2{font-size:clamp(56px,10vw,150px);letter-spacing:-.05em}
+.visit{position:relative;padding:clamp(72px,10vw,140px) 0;background:var(--stone) center/cover}
+.visit .split{background:#fff;padding:clamp(28px,5vw,64px);align-items:start;grid-template-columns:1fr 1fr}
+@media(max-width:860px){.split,.visit .split{grid-template-columns:minmax(0,1fr)}.stones{grid-template-columns:repeat(3,1fr);gap:12px 10px}.hero{height:calc(100svh - 56px)}.stones i{height:36px;margin-bottom:6px}.stones button{font-size:13px}.base{padding-block:16px 18px}.base p{font-size:16px}.hero h1{inset:64px 0 250px}.brand img{height:40px}}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoupla, fruit soda with real juice</title>
+<meta name="claude:search" content="Demo shop for Zoupla, an invented fruit soda. Scrolling dives into the can, through bubbles and orange slices, to three flavours. Visitors spin a can, switch flavour and fill a box of twelve. Yellow, red and cream, playful photoreal 3D product site.">
+<meta name="description" content="Dive into the can, meet the three flavours and fill your own box of twelve.">
+<meta name="theme-color" content="#ffb910">
+<meta property="og:title" content="Zoupla, fruit soda with real juice">
+<meta property="og:description" content="Dive into the can and fill your own box of twelve.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#box">Skip to the shop</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Zoupla</a>
+  <a href="#flavours">Flavours</a>
+  <a href="#box">Fill a box</a>
+  <button type="button" data-open-bag>Bag <span class="dot" data-count>0</span></button>
+</nav>
+<main id="top">
+  <section class="film" id="film" aria-label="A dive into the can">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="open" data-from="0" data-to=".1"><h1>Real fruit. Loud bubbles.</h1><p>Scroll to dive in</p></div>
+      <p class="line" data-from=".36" data-to=".45">One orange in every can</p>
+      <p class="line" data-from=".48" data-to=".58">and nothing you can’t spell.</p>
+      <div class="end" data-from=".9" data-to="1"><a class="btn" href="#flavours">Pick a flavour</a></div>
+    </div>
+  </section>
+
+  <section class="flavours" id="flavours" aria-labelledby="fl-name">
+    <p class="huge" id="huge" aria-hidden="true"></p>
+    <div class="turn" id="turn" aria-label="Turn the can"><canvas></canvas><span class="hint">Give it a spin</span></div>
+    <div class="info">
+      <h2 id="fl-name"></h2>
+      <p id="fl-line" aria-live="polite"></p>
+      <dl><div><dt>Juice</dt><dd id="juice"></dd></div><div><dt>Sugar per 100 ml</dt><dd id="sugar"></dd></div><div><dt>Calories per can</dt><dd id="kcal"></dd></div></dl>
+      <button class="btn" type="button" id="one"></button>
+    </div>
+    <div class="tabs" id="tabs" role="radiogroup" aria-label="Choose a flavour"></div>
+  </section>
+
+  <section class="box" id="box" aria-labelledby="box-h">
+    <div class="box-text">
+      <h2 id="box-h">Fill your own box</h2>
+      <p>Tap a flavour to drop a can in. Tap a can to take it out.</p>
+      <div class="adders" id="adders"></div>
+      <button class="link" type="button" id="surprise">Fill the rest for me</button>
+      <p class="count" id="count" aria-live="polite"></p>
+      <button class="btn" type="button" id="buy" disabled></button>
+    </div>
+    <div class="crate" id="crate"></div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Zoupla</p>
+  <p>Zoupla is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Empty and thirsty. Fill a box to start.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

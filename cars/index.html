@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Location de voitures, exemple de site par ilyas codes</title>
+<meta name="description" content="Location de voitures : exemple de site réalisé par ilyas codes.">
+<meta name="robots" content="noindex"><!-- Remove this line when the agency approves the site -->
+<meta name="theme-color" content="#1c1c1e">
+<meta property="og:title" content="Location de voitures, exemple de site par ilyas codes">
+<meta property="og:description" content="Location de voitures, exemple de site par ilyas codes">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231c1c1e'/%3E%3Cpath d='M9 7h18l-2 5h-6l-5 14H9l5-14H7z' fill='%23fff'/%3E%3Cpath d='M22 20h5l-2 6h-5z' fill='%23e5141f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:ital,wght@1,800;1,900&family=Sofia+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}</style>
+</head>
+<body>
+<a class="skip" href="#voitures">Aller aux voitures</a>
+<p class="demo" data-demo hidden>Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</p>
+
+<header class="bar">
+  <a class="logo" href="#top">Location de voitures</a>
+  <nav aria-label="Principal"><a href="#voitures">Voitures</a><a href="#arrivee">Arrivée</a><a href="#agence">Agence</a></nav>
+  
+</header>
+
+<main id="top">
+  <section class="showroom" aria-label="Choisir une voiture">
+    <div class="panel">
+      <h1>Votre voiture vous attend au Maroc</h1>
+      <div class="current" aria-live="polite">
+        <p class="brand" id="brand"></p>
+        <p class="model" id="model"></p>
+        <p class="rate"><span data-rate></span><span class="sample" data-demo hidden>prix d’exemple</span></p>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="slits" aria-hidden="true"><i></i><i></i></div>
+    <div class="picker" id="picker" role="group" aria-label="Voitures"></div>
+  </section>
+
+  <section class="dates" aria-label="Vos dates">
+    <label>Départ<input type="date" data-from></label>
+    <label>Retour<input type="date" data-to></label>
+    <label class="place">Prise en charge<select data-place></select></label>
+    <p class="total"><span data-days></span><strong data-total></strong></p>
+    <button type="button" class="button" data-book>Réserver cette voiture</button>
+  </section>
+
+  <section class="fleet" id="voitures">
+    <div class="fleet-head">
+      <h2>Le prix de votre séjour, voiture par voiture</h2>
+      <div class="currency" role="group" aria-label="Devise">
+        <button type="button" data-currency="DH">Dirham</button><button type="button" data-currency="EUR">Euro</button>
+      </div>
+    </div>
+    <p class="lead">Changez vos dates, les totaux suivent. <span data-demo hidden>Les voitures et les prix sont des exemples, l’agence mettra les siens.</span></p>
+    <ul id="list"></ul>
+  </section>
+
+  <section class="arrival" id="arrivee">
+    <img src="images/cles.jpg" srcset="images/cles-m.jpg 700w, images/cles.jpg 1400w" sizes="(max-width:820px) 100vw, 50vw" width="1400" height="933" alt="Une main tend des clés de voiture" loading="lazy">
+    <div class="arrival-text">
+      <h2>Réservez avant de partir, prenez les clés en arrivant</h2>
+      <ol>
+        <li><strong>Choisissez</strong> la voiture, les dates et le lieu. Le total s’affiche tout de suite.</li>
+        <li><strong>Envoyez</strong> la demande sur WhatsApp, avec votre numéro de vol si vous arrivez à l’aéroport.</li>
+        <li><strong>L’agence confirme</strong> et vous remet les clés à l’heure prévue.</li>
+      </ol>
+      <button type="button" class="button dark" data-book>Commencer ma réservation</button>
+    </div>
+  </section>
+
+  <section class="agency" id="agence">
+    <div>
+      <h2>L’agence</h2>
+      <p>Adresse, plan et horaires du commerce.</p>
+    </div>
+    <dl>
+      <div><dt>Lundi à samedi</dt><dd>24 h sur 24</dd></div>
+      <div><dt>Dimanche</dt><dd>9 h à 17 h</dd></div>
+      
+      
+    </dl>
+    <div class="lease">
+      <h3>Besoin d’une voiture pour plusieurs mois ?</h3>
+      <p>L’agence propose aussi le leasing. Demandez un tarif pour votre durée.</p>
+      <a class="button" id="lease" target="_blank" rel="noopener" href="#">Demander un tarif sur WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span id="footBrand">Exemple réalisé par ilyas codes. Ce n’est pas le site d’un commerce réel.</span></div></footer>
+
+<dialog id="book" aria-labelledby="book-title">
+  <form novalidate>
+    <div class="dialog-head">
+      <h2 id="book-title">Votre réservation</h2>
+      <button type="button" class="close" data-close aria-label="Fermer la réservation">×</button>
+    </div>
+    <div class="fields">
+      <label class="full">Voiture<select name="car" data-car-select></select></label>
+      <label>Départ<input type="date" name="from" data-from></label>
+      <label>Retour<input type="date" name="to" data-to></label>
+      <label>Heure de départ<input type="time" name="time" value="10:00" aria-describedby="time-error">
+        <span class="error" id="time-error" hidden></span></label>
+      <label>Prise en charge<select name="place" data-place></select></label>
+      <p class="hint full" data-hours-hint hidden>Le dimanche, l’agence est ouverte de 9 h à 17 h. Vous pouvez quand même demander cette heure.</p>
+      <label class="full" data-extra="flight">Numéro de vol (facultatif)<input name="flight" autocomplete="off"></label>
+      <label class="full" data-extra="address" hidden>Adresse<input name="address" autocomplete="street-address" aria-describedby="address-error" disabled>
+        <span class="error" id="address-error" hidden></span></label>
+      <label>Nom<input name="name" autocomplete="name" aria-describedby="name-error">
+        <span class="error" id="name-error" hidden></span></label>
+      <label>Téléphone<input name="phone" type="tel" autocomplete="tel" aria-describedby="phone-error">
+        <span class="error" id="phone-error" hidden></span></label>
+      <label class="full">Remarque (facultatif)<input name="note" autocomplete="off" placeholder="Siège bébé, deuxième conducteur…"></label>
+    </div>
+    <div class="sum"><span><span data-days></span>, <span data-rate></span></span><strong data-total></strong></div>
+    <button class="button send" type="submit">Envoyer sur WhatsApp</button>
+    <div class="result" data-result role="status" hidden><p>Votre message est prêt. Si WhatsApp ne s’est pas ouvert, utilisez ce lien.</p><a target="_blank" rel="noopener">Ouvrir WhatsApp</a></div>
+    <p class="demo-note" data-demo hidden>Démo : le message s’ouvre sans destinataire, l’agence ne reçoit rien. Voitures et prix d’exemple.</p>
+  </form>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nivale, a winter hotel inside a snow globe</title>
+<meta name="claude:search" content="Demo site for Nivale, an invented mountain hotel shown inside a snow globe. Scrolling passes through the glass into a snowy village at night, up to the lit chalet windows. Visitors shake the globe, change the light, choose a room and dates. Cranberry red and night blue, cosy photoreal 3D hotel booking site.">
+<meta name="description" content="Go through the glass and into the village, shake the snow and pick your nights.">
+<meta name="theme-color" content="#8e0f2a">
+<meta property="og:title" content="Nivale, a winter hotel inside a snow globe">
+<meta property="og:description" content="Go through the glass and into the village, shake the snow and pick your nights.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#nights">Skip to booking</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Nivale</a>
+  <a href="#shake">The globe</a>
+  <a href="#rooms">Rooms</a>
+  <a class="go" href="#nights">Book nights</a>
+</nav>
+<main id="top">
+  <section class="film" id="film" aria-label="A walk through the glass of a snow globe">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <div class="open" data-from="0" data-to=".1"><h1>It snows here every night.</h1><p>Scroll through the glass</p></div>
+      <p class="line" data-from=".36" data-to=".46">The lights are already on.</p>
+      <p class="line" data-from=".55" data-to=".67">Your key is under the snowman.</p>
+      <div class="end" data-from=".92" data-to="1"><a class="btn" href="#nights">Book your nights</a></div>
+    </div>
+  </section>
+
+  <section class="shake" id="shake" data-light="night" aria-labelledby="shake-h">
+    <div class="shake-text">
+      <h2 id="shake-h">Go on, shake it</h2>
+      <p id="light-line" aria-live="polite"></p>
+      <div class="lights" id="lights" role="radiogroup" aria-label="Choose the light"></div>
+      <button class="btn" type="button" id="shaker">Shake the globe</button>
+    </div>
+    <div class="globe" id="globe"><div class="turn" id="turn" aria-label="Turn the globe"><canvas></canvas><span class="hint">Drag to turn</span></div><canvas class="flakes" id="flakes" width="640" height="640" aria-hidden="true"></canvas></div>
+  </section>
+
+  <section class="rooms" id="rooms" aria-labelledby="rooms-h">
+    <h2 id="rooms-h">Three rooms, one fireplace</h2>
+    <div class="doors" id="doors" role="radiogroup" aria-label="Choose a room"></div>
+  </section>
+
+  <section class="nights" id="nights" aria-labelledby="nights-h">
+    <div class="cal" id="cal"></div>
+    <div>
+      <h2 id="nights-h">How many nights?</h2>
+      <p class="sumup" id="sumup" aria-live="polite"></p>
+      <button class="btn" type="button" id="ask" disabled>Ask for these nights</button>
+      <p id="note" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Nivale</p>
+  <p>Nivale is an invented hotel. This site is a design demo by ilyas codes, and there are no real rooms to book.</p>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/stay.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

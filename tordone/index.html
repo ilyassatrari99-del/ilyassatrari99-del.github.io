@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tordone, shoes by the height of the heel</title>
+<meta name="claude:search" content="Demo shoe shop for Tordone, an invented brand, made with real product photographs. The seven letters of the name are a staircase and a real shoe stands on each one, lowest heel to highest. Scrolling climbs letter by letter while the sky goes from morning to night with a moon at the top. Includes a tool that finds the heel that puts two people eye to eye.">
+<meta name="description" content="Seven shoes on seven steps, from a 2.5 cm heel to 10.5. Climb until it feels right.">
+<meta name="theme-color" content="#c9b8ff">
+<meta property="og:title" content="Tordone, shoes by the height of the heel">
+<meta property="og:description" content="Seven shoes on seven steps, from a 2.5 cm heel to 10.5. Climb until it feels right.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#eye">Skip the stairs</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Tordone</a>
+  <a href="#stairs" data-climb>The stairs</a>
+  <a href="#eye">Eye to eye</a>
+  <button type="button" data-open-bag>Bag <span class="dot" data-count>0</span></button>
+</nav>
+<main id="top">
+  <section class="walk" id="stairs" aria-label="The stairs">
+    <div class="room" id="room">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div class="lead" id="lead">
+        <h1 class="hidden">Tordone</h1>
+        <p>Seven shoes, seven heels. Scroll to climb, and stop where it still feels easy.</p>
+      </div>
+      <div class="card" id="card">
+        <div class="steps" id="steps" role="group" aria-label="Heel height in centimetres"></div>
+        <p class="heel" id="heel"></p>
+        <h2 id="name"></h2>
+        <p id="line"></p>
+        <div class="cols" id="cols" role="group" aria-label="Colour"></div>
+        <fieldset class="sizes" id="sizes"><legend>EU size</legend></fieldset>
+        <div class="do"><button class="btn" type="button" id="buy"></button><button class="turn" type="button" id="turn"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="eye" id="eye" aria-labelledby="eye-h">
+    <div class="say">
+      <h2 id="eye-h">Meet them eye to eye</h2>
+      <p>Drag the two blocks to your heights. We’ll find the heel that closes the gap.</p>
+      <label>You, barefoot <output id="you-out"></output><input type="range" id="you" min="145" max="195" value="164"></label>
+      <label>Them <output id="them-out"></output><input type="range" id="them" min="145" max="205" value="174"></label>
+      <p class="answer" id="answer" aria-live="polite"></p>
+      <button class="btn" type="button" id="see"></button>
+    </div>
+    <div class="posts" id="posts" aria-hidden="true">
+      <div class="post" id="post-you"><img alt="" id="post-shoe"><i></i><span>You</span></div>
+      <div class="post" id="post-them"><span>Them</span></div>
+      <b class="level" id="level"></b>
+    </div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Tordone</p>
+  <p>Tordone is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale. The shoes and the moon are real photographs from Pexels.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing in it yet. Go up a step.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

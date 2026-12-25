@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hotel Verrick, take the lift</title>
+<meta name="claude:search" content="Demo hotel site for Hotel Verrick, an invented hotel, made with real photographs. You stand in the lift: a real brass button panel is the menu, the steel doors slide open on ten floors, and the camera steps out into rooms that have depth from depth maps. Includes room dates, nights and price, a key card you tap on the reader, and a cross-section of the building that shows which floors are open at any hour.">
+<meta name="description" content="Ten floors, one lift. Press a button and see what the doors open on.">
+<meta name="theme-color" content="#4a0f16">
+<meta property="og:title" content="Hotel Verrick, take the lift">
+<meta property="og:description" content="Ten floors, one lift. Press a button and see what the doors open on.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/steel.webp" as="image">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#key">Skip the lift</a>
+<main id="top">
+  <section class="ride" id="ride" aria-label="The lift">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <img class="flat" id="flat" alt="" hidden>
+      <div class="wall" id="wall">
+        <div class="door" id="door">
+          <div class="leaves back" aria-hidden="true"><i class="leaf"></i><i class="leaf right"></i></div>
+          <div class="leaves front" aria-hidden="true"><i class="leaf"><b>Verrick</b></i><i class="leaf right"><b>Verrick</b></i></div>
+          <div class="crack" id="crack" aria-hidden="true"></div>
+        </div>
+        <div class="lintel" id="lintel">
+          <div class="dial" aria-hidden="true"><span class="way" id="way"></span><div class="window"><div class="reel" id="reel"></div></div></div>
+        </div>
+        <div class="jamb" id="jamb-l"></div>
+        <div class="jamb" id="jamb-r"></div>
+        <div class="panel" id="panel" role="group" aria-label="Lift buttons"><div class="plate" id="plate"></div></div>
+      </div>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a class="mark" href="#top">Hotel Verrick</a>
+        <a href="#key">Rooms and keys</a>
+        <a href="#hours">What’s open</a>
+      </nav>
+      <div class="pass" id="pass" aria-hidden="true" hidden><b></b></div>
+      <div class="mat" id="mat">
+        <div class="where" aria-live="polite">
+          <h1 id="floor">The lobby</h1>
+          <p id="line"></p>
+        </div>
+        <div class="does">
+          <p class="fact" id="fact"></p>
+          <button class="btn" type="button" id="step">Step out</button>
+          <button class="btn" type="button" id="keep" hidden>Get this key</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="key" id="key" aria-labelledby="key-h">
+    <div class="holder">
+      <div class="card" id="card">
+        <span class="card-name">Hotel Verrick</span>
+        <b class="numeral" id="numeral" aria-hidden="true">4</b>
+        <span class="card-stay" id="stay"></span>
+      </div>
+    </div>
+    <form class="book" id="book">
+      <h2 id="key-h">Cut your key</h2>
+      <fieldset class="rooms" id="rooms"><legend>Four floors of rooms</legend></fieldset>
+      <div class="when">
+        <label>Arrive<input type="date" id="date" required></label>
+        <div class="step" role="group" aria-label="Nights"><button type="button" data-step="nights" data-d="-1" aria-label="One night less">−</button><output data-out="nights"></output><button type="button" data-step="nights" data-d="1" aria-label="One night more">+</button></div>
+        <div class="step" role="group" aria-label="Guests"><button type="button" data-step="guests" data-d="-1" aria-label="One guest less">−</button><output data-out="guests"></output><button type="button" data-step="guests" data-d="1" aria-label="One guest more">+</button></div>
+      </div>
+      <div class="go">
+        <button class="btn" type="submit" id="ask"></button>
+        <button class="btn plain" type="button" id="tap">Try it in the lift</button>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </section>
+
+  <section class="hours" id="hours" aria-labelledby="hours-h">
+    <div class="clock">
+      <h2 id="hours-h">What’s open at <output id="time" for="hour"></output>?</h2>
+      <input type="range" id="hour" min="0" max="23.5" step="0.5" value="18" aria-label="Time of day">
+      <p id="awake" role="status"></p>
+    </div>
+    <ul class="tower" id="tower"></ul>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Going down</p>
+  <p>Hotel Verrick is invented. This site is a design demo by ilyas codes, and no room on it can be booked. The lift and every floor are real photographs from Pexels, taken in different places around the world.</p>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/depth.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

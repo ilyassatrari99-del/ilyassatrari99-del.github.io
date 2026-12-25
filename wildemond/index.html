@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildemond, arrange your own flowers</title>
+<meta name="claude:search" content="Demo flower shop for Wildemond, an invented brand, made with real photographs of single stems. Scrolling flies through the flowers, then they drop one by one into a painted ceramic bowl. Visitors build a bouquet: add stems, lean them by dragging, change the vase, write the card and see the price. Dark green, like a Dutch still life.">
+<meta name="description" content="Pick real stems one by one, lean them where you want them, and send the vase.">
+<meta name="theme-color" content="#123a2c">
+<meta property="og:title" content="Wildemond, arrange your own flowers">
+<meta property="og:description" content="Pick real stems one by one, lean them where you want them, and send the vase.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#bunches">Skip to ready-made bunches</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Wildemond</a>
+  <a href="#arrange" data-to-table>Arrange</a>
+  <a href="#bunches">Ready-made</a>
+  <button type="button" data-open-bag>Bag <span class="dot" data-count>0</span></button>
+</nav>
+<main id="top">
+  <section class="walk" id="arrange" aria-label="Arrange your flowers">
+    <div class="room">
+      <div class="field" id="field" aria-hidden="true"></div>
+      <h1 class="title" id="title">Wildemond</h1>
+      <p class="lead" id="lead">Every flower here is a real one, photographed on its own. Scroll in and take what you like.</p>
+
+      <div class="table" id="table" aria-hidden="true"></div>
+      <div class="side" data-late>
+        <h2>Arrange it yourself</h2>
+        <p id="hint">Pick stems below. Drag one to lean it, tap it to take it out.</p>
+        <div class="pots" id="pots" role="group" aria-label="Vase"></div>
+      </div>
+      <div class="pay" data-late>
+        <label for="card">Card</label>
+        <textarea id="card" rows="3" maxlength="90" placeholder="Say something nice"></textarea>
+        <p id="sum" aria-live="polite"></p>
+        <button class="btn" type="button" id="buy"></button>
+      </div>
+      <ul class="shelf" id="shelf" data-late aria-label="Flowers"></ul>
+    </div>
+  </section>
+
+  <section class="bunches" id="bunches" aria-labelledby="bunches-h">
+    <h2 id="bunches-h">Or start from one of ours</h2>
+    <div class="trio" id="trio"></div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Wildemond</p>
+  <p>Wildemond is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale. The flowers and vases are real photographs from Pexels.</p>
+</footer>
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing yet. The flowers are getting impatient.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

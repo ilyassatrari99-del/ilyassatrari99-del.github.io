@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odalie, handbags you walk into</title>
+<meta name="claude:search" content="Demo handbag shop for Odalie, an invented brand, made with real product photographs. Scrolling zooms through the gap under a bag’s handle into a room where bags hang and swing on a brass rail; the wall changes colour with each bag. Visitors pick what they carry and bags too small lift away. Bold colour-block fashion store.">
+<meta name="description" content="Go in through the handle, walk along the rail, and take away the bags your laptop won’t fit in.">
+<meta name="theme-color" content="#d8341c">
+<meta property="og:title" content="Odalie, handbags you walk into">
+<meta property="og:description" content="Go in through the handle, walk along the rail, and take away the bags your laptop won’t fit in.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/bags/22432983.webp" as="image">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#shoulder">Skip the rail</a>
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Odalie</a>
+  <a href="#rail" data-to-rail>The rail</a>
+  <a href="#shoulder">On the shoulder</a>
+  <button type="button" data-open-bag>Bag <span class="dot" data-count>0</span></button>
+</nav>
+<main id="top">
+  <section class="walk" id="rail" aria-label="The rail">
+    <div class="room">
+      <div class="bar" aria-hidden="true"></div>
+      <ul class="hang" id="hang"></ul>
+      <form class="fit" id="fit">
+        <fieldset>
+          <legend>What has to fit in it?</legend>
+          <div id="carry"></div>
+        </fieldset>
+        <p id="fit-line" aria-live="polite"></p>
+      </form>
+      <div class="door" id="door">
+        <canvas aria-hidden="true"></canvas>
+        <h1 class="hidden">Odalie</h1>
+        <p>Handbags with room to walk into. Scroll, and go in through the handle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="shoulder" id="shoulder" aria-labelledby="shoulder-h">
+    <h2 id="shoulder-h">Three that leave your hands free</h2>
+    <div class="blocks" id="blocks"></div>
+  </section>
+</main>
+<footer>
+  <p class="foot-mark" aria-hidden="true">Odalie</p>
+  <p>Odalie is an invented brand. This site is a design demo by ilyas codes, and nothing on it is for sale. The bags are real photographs from Pexels.</p>
+</footer>
+
+<dialog class="view" id="view" aria-labelledby="view-h">
+  <button class="shut" type="button" data-shut>Back to the rail</button>
+  <div class="look" id="look"><img class="cast" alt=""><img class="pic" id="pic" alt=""><i class="loupe" aria-hidden="true"></i></div>
+  <div class="info">
+    <h2 id="view-h"></h2>
+    <p id="view-line"></p>
+    <div class="cols" id="cols" role="group" aria-label="Colour"></div>
+    <div class="angles" id="angles" role="group" aria-label="Photo"></div>
+    <dl><div><dt>Size</dt><dd id="size"></dd></div><div><dt>Takes</dt><dd id="takes"></dd></div></dl>
+    <button class="btn" type="button" id="buy"></button>
+  </div>
+</dialog>
+
+<dialog class="bag" id="bag" aria-labelledby="bag-h">
+  <header><h2 id="bag-h">Your bag</h2><button type="button" data-close-bag>Close</button></header>
+  <p class="empty">Nothing in it yet. Bags in a bag, we know.</p>
+  <ul></ul>
+  <p class="sum"><span>Total</span><span data-total></span></p>
+  <p data-note role="status"></p>
+  <button class="btn" type="button" data-order>Send order</button>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

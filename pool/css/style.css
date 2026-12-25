@@ -1,0 +1,36 @@
+/* Pool water by day, string lights by night. The planner's sky follows the chosen hour. */
+:root{--paper:#fff;--ink:#04313c;--deep:#04313c;--accent:#ffb224;--accent-down:#ffc65c;--on-accent:#04313c;--line:#8fbcc6;--tint:#e4f6f8;--pool:#30c4d6;--display:'Lalezar';--body:'Rubik';--field:16px}
+.bar{color:#fff;background:linear-gradient(#04313cd9,#04313c00)}
+.bar.past{background:var(--deep)}
+.brand{font:400 27px/1 var(--display)}
+.story{--shade:linear-gradient(0deg,#02222bf0 0,#02222b85 42%,#02222b1f 78%)}
+h1{font-size:clamp(66px,12.5vw,190px);line-height:.82;max-width:8ch}
+.say h2{font-size:clamp(52px,8.6vw,130px);line-height:.88}
+.clock{position:absolute;z-index:2;top:96px;right:max(20px,calc(50vw - 600px));width:min(300px,25vw);text-align:center;font:400 clamp(44px,4.6vw,68px)/1 var(--display)}
+.clock svg{display:block;width:100%;overflow:visible;margin-bottom:-42px}
+.clock path{fill:none;stroke:#fff9;stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.clock circle{fill:var(--orb,#ffb224)}
+.outing{--k:0;padding:clamp(72px,9vw,120px) 0;background:var(--sky);color:var(--text);transition:color .3s}
+.outing .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,90px);align-items:center}
+.outing h2,.come h2{font-size:clamp(44px,5.6vw,82px);line-height:.95}
+.hour{font:400 clamp(100px,11.5vw,172px)/.95 var(--display);margin-top:20px;white-space:nowrap}
+.outing input[type=range]{accent-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-weight:500}
+.when h3{font-size:34px;margin-top:24px}.when h3+p{font-size:19px;margin-top:6px;min-height:3.2em;max-width:40ch}
+#book{display:grid;gap:18px;background:#fff;color:var(--ink);padding:clamp(22px,3vw,38px);border-radius:24px}
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.places label{position:relative;cursor:pointer;text-align:center}
+.places input{position:absolute;opacity:0}
+.places img,.places i{display:block;width:100%;height:92px;object-fit:cover;border-radius:16px 16px 0 0;background:repeating-linear-gradient(90deg,#0d5563 0 14px,#04313c 14px 28px)}
+.places span{display:block;padding:9px 4px;border-radius:0 0 16px 16px;background:var(--tint)}
+.places :checked~span{background:var(--accent)}
+.places :focus-visible~span{outline:3px solid var(--focus,#1c5fd6);outline-offset:2px}
+.who{display:flex;justify-content:space-between;align-items:center}
+.check{display:flex;gap:10px;align-items:center;font-weight:500}.check input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+.small{font-size:15px}
+.come{padding:clamp(72px,9vw,120px) 0}
+.come .facts{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:28px;margin:32px 0 12px}
+footer{background:var(--deep);color:#fff}
+@media(max-width:860px){.outing .wrap{grid-template-columns:minmax(0,1fr)}.come .facts{grid-template-columns:1fr}
+.clock{width:170px;top:84px;font-size:44px}.clock svg{margin-bottom:-26px}.when h3+p{min-height:0}}
+@media(max-width:480px){.brand{font-size:21px}.bar .button{padding-inline:15px}#book{padding:22px 18px}}
