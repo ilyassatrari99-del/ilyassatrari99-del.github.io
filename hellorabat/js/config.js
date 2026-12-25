@@ -18,7 +18,7 @@ const CONFIG = {
      busy: sample bookings as [days from today, nights]. Remove them for the real site.
      plan: rooms drawn on a 100 x 64 grid as [room, x, y, width, height]. */
   apartments: [
-    { id: "naanaa", window: 2, district: ["Médina", "Medina", "Medina", "المدينة العتيقة"], map: "Medina, Rabat", price: 850, guests: 3, beds: 1, size: 78, focus: "72% 50%",
+    { id: "naanaa", sleeps: ["1 lit double, 1 canapé-lit", "1 double bed, 1 sofa bed", "1 cama doble, 1 sofá cama", "سرير مزدوج وأريكة سرير"], window: 2, district: ["Médina", "Medina", "Medina", "المدينة العتيقة"], map: "Medina, Rabat", price: 850, guests: 3, beds: 1, size: 78, focus: "72% 50%",
       name: ["Naânaâ", "Naânaâ", "Naânaâ", "نعناع"],
       meaning: ["menthe", "mint", "menta", ""],
       text: ["Une cuisine bleu canard, un îlot en bois et un salon ouvert sous un haut plafond. C’est l’appartement de ceux qui cuisinent en vacances.",
@@ -27,7 +27,7 @@ const CONFIG = {
         "مطبخ أزرق مخضر، طاولة خشبية كبيرة وصالون مفتوح بسقف عال. شقة لمن يحب الطبخ في العطلة."],
       rooms: ["living", "kitchen", "bedroom", "dressing"], busy: [[4, 5], [16, 3], [41, 6]],
       plan: [["living", 0, 0, 44, 40], ["kitchen", 44, 0, 32, 40], ["bathroom", 76, 0, 24, 26], ["hall", 0, 40, 56, 24], ["dressing", 76, 26, 24, 38], ["bedroom", 56, 40, 20, 24]] },
-    { id: "louz", window: 1, district: ["Les Orangers", "Les Orangers", "Les Orangers", "الليمون"], map: "Les Orangers, Rabat", price: 1100, guests: 5, beds: 2, size: 104, focus: "18% 50%",
+    { id: "louz", sleeps: ["1 lit double, 2 lits simples, 1 canapé-lit", "1 double bed, 2 single beds, 1 sofa bed", "1 cama doble, 2 camas individuales, 1 sofá cama", "سرير مزدوج وسريران فرديان وأريكة سرير"], window: 1, district: ["Les Orangers", "Les Orangers", "Les Orangers", "الليمون"], map: "Les Orangers, Rabat", price: 1100, guests: 5, beds: 2, size: 104, focus: "18% 50%",
       name: ["Louz", "Louz", "Louz", "لوز"],
       meaning: ["amande", "almond", "almendra", ""],
       text: ["Deux chambres, un grand canapé couleur amande et une table pour six. Les enfants ont leurs deux lits, les parents ont leur porte.",
@@ -36,7 +36,7 @@ const CONFIG = {
         "غرفتا نوم، أريكة كبيرة بلون اللوز وطاولة لستة أشخاص. سريران للأطفال وغرفة مستقلة للوالدين."],
       rooms: ["living", "dining", "kitchen", "bedroom", "twin"], busy: [[1, 4], [24, 4], [52, 7]],
       plan: [["living", 0, 0, 38, 38], ["dining", 38, 0, 26, 38], ["kitchen", 64, 0, 36, 26], ["bathroom", 64, 26, 36, 12], ["bedroom", 0, 38, 36, 26], ["hall", 36, 38, 28, 26], ["twin", 64, 38, 36, 26]] },
-    { id: "romane", window: 0, district: ["Souissi", "Souissi", "Souissi", "السويسي"], map: "Souissi, Rabat", price: 1500, guests: 4, beds: 2, size: 126, focus: "62% 50%",
+    { id: "romane", sleeps: ["2 lits doubles", "2 double beds", "2 camas dobles", "سريران مزدوجان"], window: 0, district: ["Souissi", "Souissi", "Souissi", "السويسي"], map: "Souissi, Rabat", price: 1500, guests: 4, beds: 2, size: 126, focus: "62% 50%",
       name: ["Rommane", "Rommane", "Rommane", "رمان"],
       meaning: ["grenade", "pomegranate", "granada", ""],
       text: ["Le plus grand de tous. Parquet, tapis grenat, cuisine avec îlot et une salle de bain en marbre blanc.",
@@ -45,7 +45,7 @@ const CONFIG = {
         "أكبر شققنا. أرضية خشبية، زربية بلون الرمان، مطبخ بطاولة وسطى وحمام من الرخام الأبيض."],
       rooms: ["living", "dining", "kitchen", "bedroom", "twin", "bath"], busy: [[9, 6], [33, 5]],
       plan: [["living", 0, 0, 42, 36], ["dining", 42, 0, 24, 36], ["kitchen", 66, 0, 34, 36], ["bedroom", 0, 36, 32, 28], ["hall", 32, 36, 18, 28], ["bath", 50, 36, 20, 28], ["twin", 70, 36, 30, 28]] },
-    { id: "yasmine", window: 5, district: ["Océan", "Océan", "Océan", "المحيط"], map: "L'Océan, Rabat", price: 600, guests: 2, beds: 1, size: 52, focus: "22% 50%",
+    { id: "yasmine", sleeps: ["1 lit double", "1 double bed", "1 cama doble", "سرير مزدوج"], window: 5, district: ["Océan", "Océan", "Océan", "المحيط"], map: "L'Océan, Rabat", price: 600, guests: 2, beds: 1, size: 52, focus: "22% 50%",
       name: ["Yasmine", "Yasmine", "Yasmine", "ياسمين"],
       meaning: ["jasmin", "jasmine", "jazmín", ""],
       text: ["Tout blanc, du mur de briques au carrelage. La table est contre la fenêtre et le soleil arrive avec le petit déjeuner.",
@@ -69,10 +69,10 @@ const CONFIG = {
       address: ["Avenue Allal Ben Abdellah, Rabat", "Avenue Allal Ben Abdellah, Rabat", "Avenue Allal Ben Abdellah, Rabat", "شارع علال بن عبد الله، الرباط"],
       mapLink: "https://maps.app.goo.gl/xFrqrqFNibo9G5zT6",
       airbnb: "https://www.airbnb.com/rooms/1373964921296893263",
-      rules: [["Deux personnes au maximum", "Arrivée autonome avec un code", "Stationnement gratuit dans la rue", "Non fumeur, sans fête"],
-        ["Two people at most", "Let yourself in with a code", "Free street parking", "No smoking, no parties"],
-        ["Dos personas como máximo", "Entrada autónoma con código", "Aparcamiento gratuito en la calle", "Sin humo ni fiestas"],
-        ["شخصان كحد أقصى", "دخول مستقل برمز سري", "ركن مجاني في الشارع", "ممنوع التدخين والحفلات"]],
+      rules: [["Deux personnes au maximum", "Arrivée autonome avec un code", "Stationnement gratuit dans la rue", "Non fumeur, sans fête", "Pas d’animaux", "Calme de 22 h à 7 h"],
+        ["Two people at most", "Let yourself in with a code", "Free street parking", "No smoking, no parties", "No pets", "Quiet from 10 pm to 7 am"],
+        ["Dos personas como máximo", "Entrada autónoma con código", "Aparcamiento gratuito en la calle", "Sin humo ni fiestas", "Sin animales", "Silencio de 22 h a 7 h"],
+        ["شخصان كحد أقصى", "دخول مستقل برمز سري", "ركن مجاني في الشارع", "ممنوع التدخين والحفلات", "ممنوع اصطحاب الحيوانات", "الهدوء من 22:00 إلى 7:00"]],
       included: [["Wifi haut débit", "Climatisation", "Smart TV de 40 pouces", "Bureau et fauteuil", "Plaque de cuisson et micro-ondes", "Cafetière et bouilloire", "Lave-linge séchant", "Draps et serviettes", "Sèche-cheveux", "Jeu de fléchettes"],
         ["Fast wifi", "Air conditioning", "40-inch smart TV", "Desk and office chair", "Hob and microwave", "Coffee maker and kettle", "Washer and dryer", "Sheets and towels", "Hairdryer", "Dartboard"],
         ["Wifi rápido", "Aire acondicionado", "Smart TV de 40 pulgadas", "Escritorio y silla", "Placa de cocina y microondas", "Cafetera y hervidor", "Lavadora y secadora", "Sábanas y toallas", "Secador de pelo", "Diana de dardos"],
@@ -92,7 +92,7 @@ const CONFIG = {
         { room: "hall", photo: "hall", label: ["L’entrée", "The hallway", "La entrada", "المدخل"] }],
       rooms: ["living", "sleep", "desk", "kitchen", "bath", "hall"], busy: [[0, 2], [7, 4], [58, 2]],
       plan: [["desk", 0, 0, 22, 40], ["sleep", 22, 0, 32, 40], ["living", 54, 0, 46, 40], ["kitchen", 0, 40, 34, 24], ["hall", 34, 40, 22, 24], ["bath", 56, 40, 28, 24], ["wc", 84, 40, 16, 24]] },
-    { id: "zitoun", window: 3, district: ["Agdal", "Agdal", "Agdal", "أكدال"], map: "Agdal, Rabat", price: 650, guests: 4, beds: 1, size: 58, focus: "78% 50%",
+    { id: "zitoun", sleeps: ["1 lit double, 1 canapé-lit", "1 double bed, 1 sofa bed", "1 cama doble, 1 sofá cama", "سرير مزدوج وأريكة سرير"], window: 3, district: ["Agdal", "Agdal", "Agdal", "أكدال"], map: "Agdal, Rabat", price: 650, guests: 4, beds: 1, size: 58, focus: "78% 50%",
       name: ["Zitoun", "Zitoun", "Zitoun", "زيتون"],
       meaning: ["olive", "olive", "aceituna", ""],
       text: ["Une chambre vert olive, un salon avec canapé-lit et un bureau face à la fenêtre. Pratique pour travailler le matin et sortir l’après-midi.",
@@ -104,14 +104,31 @@ const CONFIG = {
   ],
 
   station: { min: 6, name: ["Gare Rabat-Ville", "Rabat-Ville station", "Estación Rabat-Ville", "محطة الرباط المدينة"] },
-  /* minutes on foot from Hassan, estimates to check on site */
+  /* The sights. min: minutes on foot from Le Secret, estimates to check on site. Without min: too far to walk. */
   places: [
-    { photo: "tram", min: 4, name: ["Le tramway", "The tram", "El tranvía", "الترامواي"], text: ["Rabat d’un côté, Salé de l’autre côté du fleuve.", "Rabat on one side, Salé across the river.", "Rabat a un lado, Salé al otro lado del río.", "الرباط من جهة، وسلا في الضفة الأخرى."] },
+    { photo: "tour", min: 21, name: ["Tour Hassan", "Hassan Tower", "Torre Hassan", "صومعة حسان"], text: ["Le minaret inachevé et sa forêt de colonnes.", "The unfinished minaret and its forest of columns.", "El alminar inacabado y su bosque de columnas.", "المئذنة التي لم يكتمل بناؤها، وحولها صفوف الأعمدة."] },
+    { photo: "mausolee", min: 23, name: ["Mausolée Mohammed V", "Mausoleum of Mohammed V", "Mausoleo de Mohammed V", "ضريح محمد الخامس"], text: ["Marbre blanc et toit de tuiles vertes, face à la tour.", "White marble and a green tiled roof, facing the tower.", "Mármol blanco y tejado verde, frente a la torre.", "رخام أبيض وسقف من القرميد الأخضر، مقابل الصومعة."] },
+    { photo: "oudayas", min: 22, name: ["Kasbah des Oudayas", "Kasbah of the Udayas", "Kasba de los Udayas", "قصبة الأوداية"], text: ["Des maisons blanches au-dessus du fleuve et de l’océan.", "White houses above the river and the ocean.", "Casas blancas sobre el río y el océano.", "بيوت بيضاء تطل على النهر والمحيط."] },
     { photo: "medina", min: 8, name: ["La médina", "The medina", "La medina", "المدينة العتيقة"], text: ["Tapis, cuir et bois travaillé derrière des murs blancs.", "Rugs, leather and carved wood behind white walls.", "Alfombras, cuero y madera tallada tras muros blancos.", "زرابي وجلد وخشب منقوش خلف الجدران البيضاء."] },
-    { photo: "tour", min: 20, name: ["Tour Hassan", "Hassan Tower", "Torre Hassan", "صومعة حسان"], text: ["Le minaret inachevé et sa forêt de colonnes.", "The unfinished minaret and its forest of columns.", "El alminar inacabado y su bosque de columnas.", "المئذنة غير المكتملة وصفوف أعمدتها."] },
-    { photo: "mausolee", min: 21, name: ["Mausolée Mohammed V", "Mausoleum of Mohammed V", "Mausoleo de Mohammed V", "ضريح محمد الخامس"], text: ["Marbre blanc et toit de tuiles vertes, juste en face.", "White marble and a green tiled roof, just across.", "Mármol blanco y tejado verde, justo enfrente.", "رخام أبيض وسقف من القرميد الأخضر، في الجهة المقابلة."] },
-    { photo: "oudayas", min: 22, name: ["Kasbah des Oudayas", "Kasbah of the Udayas", "Kasba de los Udayas", "قصبة الأوداية"], text: ["Des ruelles blanches et bleues au-dessus de l’océan.", "White and blue lanes above the ocean.", "Callejuelas blancas y azules sobre el océano.", "أزقة بيضاء وزرقاء تطل على المحيط."] },
-    { photo: "plage", min: 28, name: ["Plage de Rabat", "Rabat beach", "Playa de Rabat", "شاطئ الرباط"], text: ["Sous les murailles. On y surfe toute l’année.", "Below the old walls. People surf here all year.", "Bajo las murallas. Se surfea todo el año.", "تحت الأسوار، وركوب الأمواج طوال السنة."] }
+    { photo: "theatre", name: ["Grand Théâtre de Rabat", "Grand Theatre of Rabat", "Gran Teatro de Rabat", "المسرح الكبير بالرباط"], text: ["Dessiné par Zaha Hadid, au bord du Bouregreg.", "Designed by Zaha Hadid, on the bank of the Bouregreg.", "Diseñado por Zaha Hadid, a orillas del Bouregreg.", "من تصميم زها حديد، على ضفة أبي رقراق."] },
+    { photo: "tourmvi", focus: "50% 47%", name: ["Tour Mohammed VI", "Mohammed VI Tower", "Torre Mohammed VI", "برج محمد السادس"], text: ["250 mètres, sur la rive de Salé. On la voit de partout.", "250 metres, on the Salé side. You see it from everywhere.", "250 metros, en la orilla de Salé. Se ve desde todas partes.", "250 مترا، على ضفة سلا، ويرى من كل مكان."] },
+    { photo: "plage", min: 28, name: ["Plage de Rabat", "Rabat beach", "Playa de Rabat", "شاطئ الرباط"], text: ["Le sable au pied des murailles.", "Sand at the foot of the old walls.", "Arena al pie de las murallas.", "رمال عند قدم الأسوار."] },
+    { photo: "tram", focus: "50% 78%", min: 4, name: ["Le tramway", "The tram", "El tranvía", "الترامواي"], text: ["Rabat d’un côté, Salé de l’autre côté du fleuve.", "Rabat on one side, Salé across the river.", "Rabat a un lado, Salé al otro lado del río.", "الرباط من جهة، وسلا في الضفة الأخرى."] }
+  ],
+
+  /* Photo of each service, in the order of TEXT.services */
+  servicePhotos: ["living", "washer", "hall", "sleep", "desk", "kitchen"],
+
+  /* Shown on the photo credits page. Numbers are Pexels photo ids. */
+  credits: [
+    [["Rabat au coucher du soleil (ciel remplacé, fenêtres allumées par retouche)", "Rabat at sunset (sky replaced, windows lit by retouching)", "Rabat al atardecer (cielo sustituido, ventanas encendidas con retoque)", "الرباط عند الغروب (تم تغيير السماء وإضاءة النوافذ بالتعديل)"], [14722175, 19068576]],
+    [["Façade aux six fenêtres (retouchée)", "Building with six windows (retouched)", "Fachada de seis ventanas (retocada)", "واجهة النوافذ الست (معدلة)"], [8983882]],
+    [["Rabat, les lieux", "Rabat, the sights", "Rabat, los lugares", "معالم الرباط"], [12504063, 31027327, 14722175, 30550618, 34024382, 30460910, 19068578, 34011222]],
+    [["Naânaâ", "Naânaâ", "Naânaâ", "نعناع"], [10117724, 10117722, 10117726, 10117736]],
+    [["Louz", "Louz", "Louz", "لوز"], [18470969, 18470980, 18470955, 18470954, 18470965]],
+    [["Rommane", "Rommane", "Rommane", "رمان"], [7534559, 7534540, 7534562, 7534541, 7534552, 7534565]],
+    [["Yasmine", "Yasmine", "Yasmine", "ياسمين"], [7061335, 7061330, 7061339, 7061338]],
+    [["Zitoun", "Zitoun", "Zitoun", "زيتون"], [41380032, 41380027, 41380025, 41380023]]
   ]
 };
 
