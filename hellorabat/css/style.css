@@ -202,7 +202,7 @@ button.date:hover b{text-decoration:underline;text-underline-offset:.25em}
 .range input::-moz-range-progress{height:14px;background:var(--light)}
 .range input::-webkit-slider-thumb{appearance:none;width:22px;height:42px;margin-top:-14px;background:var(--night);border-radius:3px}
 .range input::-moz-range-thumb{width:22px;height:42px;background:var(--night);border:0;border-radius:3px}
-.ticks{grid-column:1/-1;position:relative;height:24px;margin:-22px 11px 0;color:var(--soft);font-size:.9rem}
+.ticks{pointer-events:none;grid-column:1/-1;position:relative;height:24px;margin:-22px 11px 0;color:var(--soft);font-size:.9rem}
 .ticks span{position:absolute;inset-inline-start:calc(var(--p)*100%);transform:translateX(-50%)}
 [dir=rtl] .ticks span{transform:translateX(50%)}
 
