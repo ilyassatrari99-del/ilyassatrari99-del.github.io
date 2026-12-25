@@ -59,6 +59,7 @@ const Store = (() => {
       return save();
     },
     setPrice(id, value) { data.prices[id] = value; return save(); },
+    /* A request has an apartment and dates; a message from the contact form has neither */
     addRequest(r) { data.requests.unshift({ ...r, key: Date.now().toString(36), status: "new" }); return save(); },
     answer(key, status) {
       const r = data.requests.find(x => x.key === key);

@@ -23,6 +23,10 @@
   const area = a => pickLang(a.district);
   const photo = (a, room, small) => `images/apt/${a.photos || a.id}-${room}${small ? "-s" : ""}.webp`;
 
+  const sizeOf = a => a.size ? `, <bdi>${a.size}\u00a0m²</bdi>` : "";
+  const sample = a => CONFIG.demo && !a.real;
+  const ORDER = [...APTS].sort((a, b) => !!b.real - !!a.real || [2, 1, 0, 5, 4, 3].indexOf(a.window) - [2, 1, 0, 5, 4, 3].indexOf(b.window));
+
   /* ---------- Search state, shared by the building, the list and the apartment page ---------- */
   const search = { mode: "short", from: null, to: null, months: 1, guests: 2 };
   const period = () => {
@@ -39,18 +43,23 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     $("[data-t=skip]").textContent = t("skip");
     $("#strip").hidden = !CONFIG.demo; $("#strip").textContent = t("proposal");
-    const links = [["apts", "navApts"], ["prices", "navPrices"], ["area", "navArea"], ["faq", "navFaq"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("");
+    const links = [["apts", "navApts"], ["prices", "navPrices"], ["area", "navArea"], ["faq", "navFaq"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("") + `<button type="button" data-contact>${t("contact")}</button>`;
     $("#top").innerHTML = `
       <a class="logo" href="#/">${esc(brand())}</a>
       <nav class="links" aria-label="${t("menu")}">${links}</nav>
       <label class="lang"><span class="sr">${t("language")}</span><select id="lang">
         ${[["fr", "Français"], ["en", "English"], ["es", "Español"], ["ar", "العربية"]].map(([v, n]) => `<option value="${v}"${v === lang ? " selected" : ""}>${n}</option>`).join("")}
       </select></label>
+      <button type="button" class="cta" id="cta">${t("book")}</button>
       <details class="menu"><summary>${t("menu")}</summary><nav>${links}</nav></details>`;
     $("#lang").onchange = e => {
       lang = e.target.value;
       try { localStorage.setItem("hellorabat-lang", lang); } catch { /* private mode: keep it for this visit only */ }
       chrome(); route(true); $("#lang").focus();
+    };
+    $("#cta").onclick = () => {
+      if (page === "flat") { const b = $("#book"); b.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); return $("#ask, [data-cal]", b).focus({ preventScroll: true }); }
+      scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); $("#panel [data-cal]").click();
     };
     $(".menu nav").onclick = () => $(".menu").removeAttribute("open");
     $("#foot").innerHTML = `
@@ -192,7 +201,7 @@
       </section>
       <section class="block how"><h2>${t("howTitle")}</h2><ol>${pickLang(TEXT.how).map(([a, b]) => `<li><h3>${a}</h3><p>${b}</p></li>`).join("")}</ol></section>
       <section class="block faq" id="faq"><h2>${t("faqTitle")}</h2><div>${pickLang(TEXT.faq).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-      <section class="end"><h2>${t("endTitle")}</h2><div><button type="button" class="btn" id="end-cta">${t("endCta")}</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}">${t("writeUs")}</a></div></section>`;
+      <section class="end"><h2>${t("endTitle")}</h2><div><button type="button" class="btn" id="end-cta">${t("endCta")}</button><button type="button" class="btn ghost" data-contact>${t("contactTitle")}</button></div></section>`;
 
     const hero = $(".hero"), stage = $("#stage"), panel = $("#panel");
     const refresh = sel => {
@@ -263,13 +272,13 @@
         price = next === null ? t("taken") : t("freeFrom", { d: day(next) });
         if (next !== null) extra = `<button type="button" class="under" data-use="${next}">${t("useDates")}</button>`;
       }
-      return `<article class="apt ${on ? "on" : ""}"><a href="#/a/${a.id}" aria-label="${t("open", { n: nameOf(a) })}">
-        <span class="shots" style="--n:${a.rooms.length}">${a.rooms.map((r, i) => `<img src="${photo(a, r, true)}" loading="lazy" width="800" height="533" alt="${i ? "" : esc(`${nameOf(a)}, ${pickLang(TEXT.rooms[r])}`)}" class="${i ? "" : "on"}">`).join("")}<span class="room">${pickLang(TEXT.rooms[a.rooms[0]])}</span></span>
+      return `<article class="apt ${on ? "on" : ""}${a.real ? " main" : ""}"><a href="#/a/${a.id}" aria-label="${t("open", { n: nameOf(a) })}">
+        <span class="shots" style="--n:${a.rooms.length}">${a.rooms.map((r, i) => `<img src="${photo(a, r, true)}"${a.real ? ` srcset="${photo(a, r, true)} 600w, ${photo(a, r)} 1080w" sizes="(min-width: 900px) 62vw, 78vw"` : ""} loading="lazy" width="800" height="533" alt="${i ? "" : esc(`${nameOf(a)}, ${pickLang(TEXT.rooms[r])}`)}" class="${i ? "" : "on"}">`).join("")}<span class="room">${pickLang(TEXT.rooms[a.rooms[0]])}</span></span>
         <h4>${esc(nameOf(a))}${pickLang(a.meaning) ? `<small>${esc(pickLang(a.meaning))}</small>` : ""}</h4></a>
-        <p class="facts">${esc(area(a))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}, <bdi>${a.size}\u00a0m²</bdi></p>
+        <p class="facts">${esc(area(a))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}${sizeOf(a)}${sample(a) ? `. ${t("samplePhotos")}` : ""}</p>
         <p class="price">${price}</p>${extra}</article>`;
     };
-    $("#floors").innerHTML = `<div class="row">${[2, 1, 0, 5, 4, 3].map(w => card(APTS.find(a => a.window === w))).join("")}</div>`;
+    $("#floors").innerHTML = `<div class="row">${ORDER.map(card).join("")}</div>`;
     $$("[data-use]").forEach(b => b.onclick = () => {
       const n = p.to - p.from; search.from = +b.dataset.use; if (search.mode === "short") search.to = search.from + n;
       home(); goTo("apts", true);
@@ -291,7 +300,7 @@
     if (calm.matches || !w.animate) { location.hash = `#/a/${id}`; return; }
     moving = true;
     const stage = $("#stage"), portal = $("#portal"), g = $(".glass", w).getBoundingClientRect(), s = stage.getBoundingClientRect();
-    const big = new Image(); big.src = photo(a, "living"); big.alt = "";
+    const big = new Image(); big.src = photo(a, a.cover || "living"); big.alt = "";
     big.style.objectPosition = a.focus;
     portal.replaceChildren(big); portal.className = "open";
     const W = document.documentElement.clientWidth, H = innerHeight, ox = g.left + g.width / 2, oy = g.top + g.height / 2;
@@ -308,31 +317,104 @@
   }
 
   /* ---------- Apartment page ---------- */
+  /* Real photos stand side by side at full height, uncropped. A wall switch changes the light where the client has both pictures. */
+  const film = a => {
+    const pic = (g, name, cls, i) => `<img class="${cls}" src="${photo(a, name)}" srcset="${photo(a, name, true)} ${g.wide ? 800 : 600}w, ${photo(a, name)} ${g.wide ? 1440 : 1080}w" sizes="${g.wide ? "(min-width: 900px) 56vw, 150vw" : "(min-width: 900px) 32vw, 84vw"}" width="${g.wide ? 1440 : 1080}" height="${g.wide ? 1080 : 1440}" alt="${cls === "by-night" ? "" : esc(`${nameOf(a)}, ${pickLang(g.label)}`)}"${i > 1 ? ' loading="lazy"' : ""}>`;
+    return `<div class="film-box"><div class="film" tabindex="0" role="group" aria-label="${esc(nameOf(a))}">${a.gallery.map((g, i) => `<span class="${g.wide ? "wide" : ""}">${pic(g, g.photo, "by-day", i)}${g.night ? pic(g, g.night, "by-night", i) : ""}</span>`).join("")}</div>
+      <div class="film-bar"><p aria-live="polite"></p>
+        <div class="lamp" role="radiogroup" aria-label="${t("light")}">${["dayLight", "nightLight"].map((k, i) => `<label><input type="radio" name="lamp" value="${i}"${i ? "" : " checked"}><span>${t(k)}</span></label>`).join("")}</div>
+        <div class="film-nav"><button type="button" data-by="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" data-by="1" aria-label="${t("nextPhoto")}">›</button></div></div></div>`;
+  };
+  function wireFilm(a) {
+    const box = $(".film-box"), strip = $(".film", box), shots = $$("span", strip);
+    let current = -1;
+    const max = () => strip.scrollWidth - strip.clientWidth;
+    /* Middle of a photo, measured from the side where reading starts */
+    const middle = el => {
+      const r = el.getBoundingClientRect(), s = strip.getBoundingClientRect(), x = r.left + r.width / 2;
+      return (document.documentElement.dir === "rtl" ? s.right - x : x - s.left) + Math.abs(strip.scrollLeft);
+    };
+    const mark = i => {
+      if (i === current) return; current = i;
+      const g = a.gallery[i];
+      $(".film-bar p", box).innerHTML = `<b>${pickLang(g.label)}</b> <bdi>${i + 1}/${shots.length}</bdi>`;
+      $$(".r").forEach(x => { x.classList.toggle("here", x.dataset.room === g.room); x.setAttribute("aria-pressed", x.dataset.room === g.room); });
+      $$("[data-by]", $(".film-nav", box)).forEach(b => { b.disabled = +b.dataset.by < 0 ? i === 0 : i === shots.length - 1; });
+    };
+    /* The reading point slides from the first edge to the last, so every photo gets its turn */
+    const read = () => {
+      const s = Math.abs(strip.scrollLeft), at = s + (max() > 0 ? s / max() : 0) * strip.clientWidth;
+      const gaps = shots.map(el => Math.abs(middle(el) - at));
+      mark(s < 4 ? 0 : gaps.indexOf(Math.min(...gaps)));
+    };
+    const go = (i, now) => {
+      const s = i === 0 ? 0 : middle(shots[i]) * max() / strip.scrollWidth;
+      strip.scrollTo({ left: document.documentElement.dir === "rtl" ? -s : s, behavior: now || calm.matches ? "auto" : "smooth" });
+    };
+    strip.addEventListener("scroll", read, { passive: true });
+    $(".film-nav", box).onclick = e => { const b = e.target.closest("[data-by]"); if (b) go(Math.max(0, Math.min(shots.length - 1, current + +b.dataset.by))); };
+    $(".lamp", box).onchange = e => {
+      box.classList.toggle("night", e.target.value === "1");
+      if (!a.gallery[current].night) go(0);
+    };
+    $$(".r").forEach(g => {
+      const visit = () => go(a.gallery.findIndex(x => x.room === g.dataset.room));
+      g.onclick = visit; g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(); } };
+    });
+    /* Full screen, uncropped */
+    const zoom = $("#zoom");
+    const big = i => {
+      const g = a.gallery[i], night = g.night && box.classList.contains("night");
+      zoom.innerHTML = `<img src="${photo(a, night ? g.night : g.photo)}" alt="${esc(pickLang(g.label))}"><header><h2 id="zoom-t">${pickLang(g.label)} <bdi>${i + 1}/${shots.length}</bdi></h2><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>
+        <button type="button" class="z prev" data-z="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="z next" data-z="1" aria-label="${t("nextPhoto")}">›</button>`;
+      const move = by => { const n = (i + by + shots.length) % shots.length; big(n); go(n, true); };
+      let x0 = null;
+      zoom.onpointerdown = e => { x0 = e.clientX; };
+      zoom.onclick = e => {
+        const b = e.target.closest("[data-z]"), dx = x0 === null ? 0 : e.clientX - x0;
+        if (e.target.closest("[data-close]")) return zoom.close();
+        if (b) { const by = +b.dataset.z; move(by); return $(`[data-z="${by}"]`, zoom).focus(); }
+        if (Math.abs(dx) > 40) move((dx < 0 ? 1 : -1) * (document.documentElement.dir === "rtl" ? -1 : 1));
+      };
+      zoom.onkeydown = e => {
+        const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!by) return;
+        e.preventDefault(); move(by * (document.documentElement.dir === "rtl" ? -1 : 1)); $("[data-close]", zoom).focus();
+      };
+      if (!zoom.open) { zoom.showModal(); $("[data-close]", zoom).focus(); }
+    };
+    shots.forEach((s, i) => { s.onclick = () => big(i); });
+    strip.onkeydown = e => { if (e.key === "Enter") big(current); };
+    mark(0);
+  }
   function apartment(a) {
     document.title = `${nameOf(a)}, ${brand()} ${pickLang(CONFIG.city)}`;
     search.guests = Math.min(search.guests, a.guests);
     const label = r => pickLang(TEXT.rooms[r]);
     $("#main").innerHTML = `<article class="flat">
       <a class="under back" href="#/">${t("back")}</a>
-      <div class="flat-head"><h1>${esc(nameOf(a))}</h1><p>${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}, <bdi>${a.size}\u00a0m²</bdi></p></div>
+      <div class="flat-head"><h1>${esc(nameOf(a))}</h1><p>${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. ${many("bedrooms", a.beds)}, ${many("people", a.guests)}${sizeOf(a)}</p></div>
       <div class="visit">
-        <figure class="view">${a.rooms.map((r, i) => `<img src="${photo(a, r)}" srcset="${photo(a, r, true)} 800w, ${photo(a, r)} 1800w" sizes="(min-width: 1100px) 64vw, 100vw" width="1800" height="1200" alt="${esc(`${nameOf(a)}, ${label(r)}`)}" class="${i ? "" : "on"}" ${i ? 'loading="lazy"' : ""}>`).join("")}<figcaption aria-live="polite">${label(a.rooms[0])}</figcaption></figure>
-        <div class="plan"><p class="lead">${esc(pickLang(a.text))}</p><svg viewBox="-1 -1 102 66" role="group" aria-label="${t("planOf", { n: esc(nameOf(a)) })}">
+        ${a.gallery ? film(a) : `<figure class="view">${a.rooms.map((r, i) => `<img src="${photo(a, r)}" srcset="${photo(a, r, true)} 800w, ${photo(a, r)} 1800w" sizes="(min-width: 1100px) 64vw, 100vw" width="1800" height="1200" alt="${esc(`${nameOf(a)}, ${label(r)}`)}" class="${i ? "" : "on"}" ${i ? 'loading="lazy"' : ""}>`).join("")}<figcaption aria-live="polite">${label(a.rooms[0])}</figcaption>${sample(a) ? `<span class="sample">${t("samplePhotos")}</span>` : ""}</figure>`}
+        <div class="plan"><div><p class="lead">${esc(pickLang(a.text))}</p>${a.sleeps ? `<ul class="key-facts">${[a.sleeps, a.floor, a.address].map(x => `<li>${esc(pickLang(x))}</li>`).join("")}</ul>` : ""}</div><svg viewBox="-1 -1 102 66" role="group" aria-label="${t("planOf", { n: esc(nameOf(a)) })}">
           ${a.plan.map(([r, x, y, w, h]) => {
-            const has = a.rooms.includes(r), words = label(r).split(" "), lines = w < 38 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [label(r)];
+            const has = a.gallery ? a.gallery.some(g => g.room === r) : a.rooms.includes(r), words = label(r).split(" "), lines = w < 38 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")] : [label(r)];
             return `<g ${has ? `class="r" data-room="${r}" role="button" tabindex="0" aria-label="${label(r)}"` : 'class="r-no"'}><rect x="${x}" y="${y}" width="${w}" height="${h}"/>${lines.map((l, i) => `<text x="${x + w / 2}" y="${y + h / 2 + 1.4 + (i - (lines.length - 1) / 2) * 4.6}">${l}</text>`).join("")}</g>`;
-          }).join("")}</svg><p>${t("planHint")}</p></div>
+          }).join("")}</svg><p>${t(a.gallery ? "planRough" : "planHint")}</p></div>
       </div>
       <div class="flat-body">
         <div class="flat-text">
-          <div class="lists"><div><h2>${t("included")}</h2><ul>${pickLang(TEXT.includedList).map(x => `<li>${x}</li>`).join("")}</ul></div><div><h2>${t("rules")}</h2><ul>${pickLang(TEXT.rulesList).map(x => `<li>${x}</li>`).join("")}</ul></div></div>
-          <p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>
+          <div class="lists"><div><h2>${t("included")}</h2><ul>${pickLang(a.included || TEXT.includedList).map(x => `<li>${x}</li>`).join("")}</ul></div><div><h2>${t("rules")}</h2><ul>${pickLang(a.rules || TEXT.rulesList).map(x => `<li>${x}</li>`).join("")}</ul></div></div>
+          ${a.address ? `<section class="place"><h2>${t("whereTitle")}</h2><p class="address">${esc(pickLang(a.address))}</p>
+            <iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(a.map)}&hl=${lang}&z=15&output=embed"></iframe>
+            <a class="btn" target="_blank" rel="noopener" href="${a.mapLink}">${t("route")}</a>
+            <ul>${[CONFIG.station, ...CONFIG.places].map(p => `<li><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}</p></section>` : `<p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>`}
         </div>
         <aside class="book" id="book"></aside>
       </div>
       <section class="others"><h2>${t("otherWindows")}</h2><nav>${[2, 1, 0, 5, 4, 3].map(w => APTS.find(x => x.window === w)).map(x => `<a href="#/a/${x.id}" class="mini${isLit(x) ? " on" : ""}"${x === a ? ' aria-current="page"' : ""}><span><img src="${photo(x, "living", true)}" alt="" style="object-position:${x.focus}"></span><b>${esc(nameOf(x))}</b></a>`).join("")}</nav></section>
     </article>`;
 
+    if (a.gallery) wireFilm(a); else {
     const view = $(".view"), enter = r => {
       const i = a.rooms.indexOf(r);
       $$("img", view).forEach((x, k) => { if (k === i) x.loading = "eager"; x.classList.toggle("on", k === i); });
@@ -349,6 +431,7 @@
     view.onpointerdown = e => { down = e.clientX; };
     view.onpointerup = e => { if (down === null) return; const dx = e.clientX - down; down = null; if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); else step(1); };
     enter(a.rooms[0]);
+    }
 
     const book = $("#book"), refresh = sel => {
       const p = period(), ok = p && Store.isFree(a.id, p.from, p.to);
@@ -363,7 +446,15 @@
         body = `<p class="dark">${t("notFree")}${next === null ? "" : ` ${t("freeFrom", { d: day(next) })}.`}</p>${next === null ? "" : `<button type="button" class="btn wide" id="next">${t("useDates")}</button>`}`;
       }
       book.classList.toggle("on", !p || !!ok);
-      book.innerHTML = controls("flat", a.guests) + body;
+      const airbnb = () => {
+        const iso = n => Store.date(n).toISOString().slice(0, 10);
+        return a.airbnb + (p ? `?check_in=${iso(p.from)}&check_out=${iso(p.to)}&adults=${search.guests}` : "");
+      };
+      book.innerHTML = controls("flat", a.guests) + body + (CONFIG.demo ? `<p class="fine">${t("samplePrice")}</p>` : "") + (a.airbnb ? `<a class="under" target="_blank" rel="noopener" href="${airbnb()}">${t("airbnb")}</a>` : "");
+      /* On a phone the price and the next step stay in reach of the thumb */
+      const dock = $("#dock"), q = ok ? Store.quote(a.id, p.to - p.from) : null;
+      dock.innerHTML = `<p><b>${money(q ? q.total : Store.price(a.id))}</b> ${q ? t("total") : t("perNight")}</p><button type="button" class="btn">${q ? t("book") : t("pick")}</button>`;
+      $("button", dock).onclick = () => (q ? askFor(a) : openCalendar(a.id, refresh));
       $("#ask", book)?.addEventListener("click", () => askFor(a));
       $("#next", book)?.addEventListener("click", () => { const n = p.to - p.from; search.from = Store.nextFree(a.id, p.from, n); if (search.mode === "short") search.to = search.from + n; refresh("#ask"); });
       refocus(book, sel);
@@ -400,6 +491,31 @@
     box.showModal();
   }
 
+  /* ---------- Contact ---------- */
+  function contact() {
+    const box = $("#request");
+    const head = title => `<header><h2 id="req-title">${title}</h2><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>`;
+    box.innerHTML = `${head(t("contactTitle"))}<p>${t("contactText")}</p><form novalidate>
+      <label>${t("name")}<input name="name" autocomplete="name" maxlength="80" aria-describedby="e1"></label><p class="err" id="e1" role="alert"></p>
+      <label>${t("phone")}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" dir="ltr" aria-describedby="e2"></label><p class="err" id="e2" role="alert"></p>
+      <label>${t("message")}<textarea name="note" rows="4" maxlength="800" aria-describedby="e3"></textarea></label><p class="err" id="e3" role="alert"></p>
+      <button class="btn wide">${t("sendMsg")}</button></form>`;
+    box.onclick = e => { if (e.target === box || e.target.closest("[data-close]")) box.close(); };
+    $("form", box).onsubmit = e => {
+      e.preventDefault();
+      const f = e.target, name = f.name.value.trim(), phone = f.phone.value.trim(), note = f.note.value.trim();
+      const bad = [[f.name, "#e1", name.length < 2, "errName"], [f.phone, "#e2", phone.replace(/\D/g, "").length < 8, "errPhone"], [f.note, "#e3", note.length < 3, "errMsg"]];
+      bad.forEach(([el, err, no, key]) => { $(err, box).textContent = no ? t(key) : ""; el.setAttribute("aria-invalid", no); });
+      const first = bad.find(b => b[2]); if (first) return first[0].focus();
+      const saved = Store.addRequest({ apt: "", name, phone, note });
+      box.innerHTML = `${head(saved ? t("msgSaved") : t("contactTitle"))}<p>${saved ? t("sentText") : t("errStore")}</p><blockquote>${esc(`${note}\n${name}`)}</blockquote>
+        <a class="btn wide" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`${note}\n${name}`)}">${t("writeUs")}</a>${CONFIG.demo && saved ? `<p class="fine">${t("msgDemo")}</p>` : ""}`;
+      $(".btn", box).focus();
+    };
+    box.showModal();
+  }
+  document.addEventListener("click", e => { if (e.target.closest("[data-contact]")) contact(); });
+
   /* ---------- Navigation ---------- */
   function goTo(id, now) { document.getElementById(id)?.scrollIntoView({ behavior: now || calm.matches ? "auto" : "smooth" }); }
   let page = "";
@@ -407,11 +523,11 @@
     const [, a, b] = location.hash.split("/");
     $$("dialog[open]").forEach(d => d.close());
     if (a === "a" && Store.apt(b)) {
-      document.body.dataset.page = "flat"; page = "flat";
+      document.body.dataset.page = "flat"; page = "flat"; $("#dock").hidden = false;
       apartment(Store.apt(b)); if (force !== true) { scrollTo(0, 0); $("#main").focus({ preventScroll: true }); }
       return;
     }
-    document.body.dataset.page = "home";
+    document.body.dataset.page = "home"; $("#dock").hidden = true;
     if (page !== "home" || force === true) { home(); if (page && force !== true && !a) scrollTo(0, 0); }
     else if (!a) scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
     const jumped = page !== "home"; page = "home";

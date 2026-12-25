@@ -5,7 +5,7 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;letter-spacing:-.035em}
 section{margin-top:52px}
 section h2{font-size:1.6rem}
 .req{background:#fff;border-inline-start:6px solid var(--light);padding:18px 20px;margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center;max-width:980px}
-.req.accepted{border-color:var(--night)}.req.refused{border-color:var(--line)}
+.req.accepted{border-color:var(--night)}.req:is(.refused,.done){border-color:var(--line)}
 .req b{font-weight:650;font-size:1.1rem}
 .req p{overflow-wrap:anywhere}
 .req .acts{display:flex;gap:10px;flex-wrap:wrap}
