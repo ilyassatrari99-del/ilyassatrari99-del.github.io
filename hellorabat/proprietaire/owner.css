@@ -33,6 +33,6 @@ td button.closed{background:repeating-linear-gradient(45deg,#8d99ba 0 4px,#5b688
 td button:hover{box-shadow:0 0 0 2px #fff}
 .scroll :focus-visible,.scroll:focus-visible{outline-color:#fff}
 #reset{margin-top:30px}
-.say{position:fixed;inset-inline:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--night);color:#fff;padding:14px 22px;border-radius:4px;box-shadow:0 0 0 1px #ffffff40}
+.say{top:auto;width:auto;height:auto;display:block;position:fixed;inset-inline:16px;bottom:18px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--night);color:#fff;padding:14px 22px;border-radius:4px;box-shadow:0 0 0 1px #ffffff40}
 .say:empty{display:none}
 @media(max-width:640px){.req{grid-template-columns:1fr}tbody th{min-width:112px}.scroll{margin:0 calc(-1*var(--pad))}}
