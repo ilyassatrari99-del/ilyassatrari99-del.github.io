@@ -4,7 +4,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const APTS = CONFIG.apartments;
+  let APTS = Store.flats();
 
   /* ---------- Language, money, dates ---------- */
   const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -23,11 +23,14 @@
   const number = n => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n);
   const dirham = n => `${number(n)} ${pick(CONFIG.currency)}`, inEuro = n => `${number(n / CONFIG.euro)} €`;
   const money = n => `<bdi>${euro ? inEuro(n) : dirham(n)}</bdi>`;
-  const nameOf = a => pick(a.name), area = a => `${pick(a.district)}, ${pick(["Rabat", "Rabat", "Rabat", "الرباط"])}`;
+  const nameOf = a => pick(a.name), cityOf = a => a.city === "Rabat" ? pick(["Rabat", "Rabat", "Rabat", "الرباط"]) : a.city, area = a => `${pick(a.district)}, ${cityOf(a)}`;
   const rtl = () => document.documentElement.dir === "rtl";
-  const photo = (a, file, small) => `images/apt/${a.id}-${file}${small ? "-s" : ""}.webp`;
+  const photo = (a, file, small) => file.startsWith("data:") ? file : `images/apt/${a.id}-${file}${small ? "-s" : ""}.webp`;
   /* Every photo of an apartment, in the order of the visit */
-  const shots = a => a.gallery ? a.gallery.map(g => ({ file: g.photo, night: g.night, room: g.room, wide: g.wide, label: pick(g.label) })) : a.rooms.map(r => ({ file: r, room: r, wide: true, label: pick(TEXT.rooms[r]) }));
+  const base = a => a.gallery ? a.gallery.map(g => ({ file: g.photo, night: g.night, room: g.room, wide: g.wide, label: pick(g.label) })) : a.rooms.map(r => ({ file: r, room: r, wide: true, label: pick(TEXT.rooms[r]) }));
+  /* The agency can add its own photos and choose the order (owner's page) */
+  const shots = a => { const own = base(a); return a.photos?.length ? a.photos.map(f => own.find(s => s.file === f) || { file: f, room: "living", wide: true, added: true, label: nameOf(a) }) : own; };
+  const has3d = a => shots(a).some(s => !s.added);
   const say = text => { $("#live").textContent = text; };
 
   /* ---------- The stay the visitor is looking for ---------- */
@@ -45,7 +48,7 @@
     const d = document.documentElement; d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
     $("#skip").textContent = t("skip"); $("#strip").hidden = !CONFIG.demo; $("#strip").textContent = t("proposal");
     const links = [["appartements", "navApts"], ["services", "navServices"], ["galerie", "navGallery"], ["contact", "navContact"]].map(([h, k]) => `<a href="#/${h}">${t(k)}</a>`).join("");
-    const mine = Store.requests.find(r => r.apt), pass = mine ? `<a href="#/billet/${mine.key}">${t("myStay")}</a>` : "";
+    const mine = Store.mine[0], pass = mine ? `<a href="#/billet/${mine.key}">${t("myStay")}</a>` : "";
     $("#top").innerHTML = `<a class="logo" href="#/">${LOGO}<b>${esc(CONFIG.brand)}</b></a><nav class="links" aria-label="${t("menu")}">${links}${pass}</nav>
       <button type="button" class="money" data-euro aria-label="${t("currency")}"><span${euro ? "" : ' class="on"'}>${pick(CONFIG.currency)}</span><span${euro ? ' class="on"' : ""}>€</span></button>
       <details class="lang"><summary aria-label="${t("language")}">${NAMES.find(n => n[0] === lang)[2]}</summary><div>${NAMES.map(([v, n]) => `<button type="button" data-lang="${v}" lang="${v}"${v === lang ? ' aria-current="true"' : ""}>${n}</button>`).join("")}</div></details>
@@ -55,6 +58,7 @@
       <div class="foot-end"><details><summary>${t("credits")}</summary><p>${t("creditsText")}</p><ul>${CONFIG.credits.map(([n, ids]) => `<li>${esc(pick(n))} : ${ids.map(i => `<a href="https://www.pexels.com/photo/${i}/" target="_blank" rel="noopener">${i}</a>`).join(", ")}</li>`).join("")}</ul></details>
       <div class="foot-lang" role="group" aria-label="${t("language")}">${NAMES.map(([v, n]) => `<button type="button" data-lang="${v}" lang="${v}"${v === lang ? ' aria-current="true"' : ""}>${n}</button>`).join("")}</div></div>
       ${CONFIG.demo ? `<p class="fine">${t("demoNote")} ${t("euroNote")}</p>` : ""}`;
+    $("#wa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t("waHello"))}`; $("#wa").setAttribute("aria-label", t("waLabel"));
     mark();
   }
   const mark = () => $$("#top a, #foot a").forEach(a => { const h = a.getAttribute("href"); h.length > 2 && location.hash.startsWith(h) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
@@ -129,7 +133,7 @@
   /* One set of controls for the search bar and for the booking box */
   function wire(box, id, draw) {
     box.addEventListener("click", e => {
-      const o = e.target.closest("[data-open]"), m = e.target.closest("[data-mode]"), max = id ? Store.apt(id).guests : Math.max(...APTS.map(a => a.guests));
+      const o = e.target.closest("[data-open]"), m = e.target.closest("[data-mode]"), max = id ? Store.apt(id).guests : Math.max(1, ...APTS.map(a => a.guests));
       if (m) { closePop(); stay.mode = m.dataset.mode; if (stay.mode === "long") stay.to = null; draw(); return $(`[data-mode=${stay.mode}]`, box).focus({ preventScroll: true }); }
       if (!o) return; const k = o.dataset.open, soft = () => { const p = pop; $$("[data-open]", box).forEach(b => { b.querySelector("b").textContent = { in: stay.from === null ? t("choose") : day(stay.from, SHORT), out: stay.to === null ? t("choose") : day(stay.to, SHORT), months: many("months", stay.months), guests: many("people", stay.guests) }[b.dataset.open]; }); draw(true); pop = p; };
       if (k === "in" || k === "out") calendar(o, id, keepPop => { if (keepPop) return soft(); draw(); $("[data-open=in]", box)?.focus({ preventScroll: true }); });
@@ -140,7 +144,7 @@
   /* ---------- Cards ---------- */
   function card(a) {
     const p = period(), ok = open(a), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), next = p && fits(a) && !ok ? Store.nextFree(a.id, p.from, p.to - p.from) : null;
-    const q = p && ok ? Store.quote(a.id, p.to - p.from) : null, on = compare.includes(a.id);
+    const q = p && ok ? Store.quote(a.id, p.from, p.to) : null, on = compare.includes(a.id);
     return `<article class="card${ok ? "" : " no"}" data-card="${a.id}"><div class="pics"><a href="#/appartement/${a.id}" tabindex="-1" aria-hidden="true"><img src="${photo(a, evening && list[0].night || list[0].file, false)}" alt="" loading="lazy" data-k="0"></a>
         <button type="button" class="round l" data-pic="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="round r" data-pic="1" aria-label="${t("nextPhoto")}">›</button><span class="dots" aria-hidden="true">${list.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span></div>
       <div class="card-in"><p>${esc(area(a))}</p><h3><a href="#/appartement/${a.id}">${esc(nameOf(a))}</a></h3><p>${many("people", a.guests)}, ${many("bedrooms", a.beds)}<br>${esc(pick(a.sleeps))}</p>
@@ -168,7 +172,7 @@
     const list = compare.map(Store.apt), p = period(), row = (k, f) => `<tr><th scope="row">${k}</th>${list.map(a => `<td>${f(a)}</td>`).join("")}</tr>`;
     const cheap = Math.min(...list.map(a => Store.price(a.id)));
     sheet(`${top(t("compareTitle"))}<div class="table" style="--n:${list.length}"><table><thead><tr><td></td>${list.map(a => `<th scope="col"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><b>${esc(nameOf(a))}</b></th>`).join("")}</tr></thead><tbody>
-      ${row(t("price"), a => `<strong${Store.price(a.id) === cheap ? ' class="best"' : ""}>${money(Store.price(a.id))}</strong> ${t("perNight")}`)}${p ? row(t("totalLabel"), a => open(a) ? `<strong>${money(Store.quote(a.id, p.to - p.from).total)}</strong><br>${span(p)}` : t("taken")) : ""}${row(t("month"), a => money(Store.quote(a.id, 30).total))}
+      ${row(t("price"), a => `<strong${Store.price(a.id) === cheap ? ' class="best"' : ""}>${money(Store.price(a.id))}</strong> ${t("perNight")}`)}${p ? row(t("totalLabel"), a => open(a) ? `<strong>${money(Store.quote(a.id, p.from, p.to).total)}</strong><br>${span(p)}` : t("taken")) : ""}${row(t("month"), a => money(Store.quote(a.id, p?.from ?? Store.today + 1, (p?.from ?? Store.today + 1) + 30).total))}
       ${row(t("district"), a => esc(pick(a.district)))}${row(t("capacity"), a => many("people", a.guests))}${row(t("beds"), a => esc(pick(a.sleeps)))}${row(t("size"), a => a.size ? `<bdi>${a.size} m²</bdi>` : t("toAsk"))}
       <tr><td></td>${list.map(a => `<td><a class="pill" href="#/appartement/${a.id}">${t("choose")}</a></td>`).join("")}</tr></tbody></table></div>`);
   }
@@ -178,7 +182,7 @@
     const P = CONFIG.places, first = P.findIndex(p => p.photo === "tour"), R = 128, at = p => { const r = p.min / 30 * R, w = p.angle * Math.PI / 180; return [150 + Math.sin(w) * r, 150 - Math.cos(w) * r]; };
     return `<section class="walk" id="rabat"><div class="walk-pic">${P.map((p, i) => `<img src="images/rabat/${p.photo}.webp" alt="" loading="lazy"${i === first ? ' class="on"' : ""}>`).join("")}
         <figure><svg viewBox="0 0 300 300" role="img" aria-label="${t("walkMap")}">${[10, 20, 30].map(m => `<circle cx="150" cy="150" r="${m / 30 * R}" class="ring"/><text x="150" y="${150 + m / 30 * R - 5}" class="min">${m}</text>`).join("")}${P.map((p, i) => { const [x, y] = at(p); return `<g data-dot="${i}"${i === first ? ' class="on"' : ""}><path d="M150 150L${x.toFixed(1)} ${y.toFixed(1)}" pathLength="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/></g>`; }).join("")}<rect x="143" y="143" width="14" height="14" rx="3" class="home"/></svg><figcaption>${t("walkMap")}</figcaption></figure></div>
-      <div class="walk-in"><h2>${t("walkTitle")}</h2><p>${t("walkText")}</p><ul>${P.map((p, i) => `<li><button type="button" data-place="${i}" aria-pressed="${i === first}"><span><b>${esc(pick(p.name))}</b><small>${esc(pick(p.text))}</small></span><em>${p.min} min</em></button></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}. <a href="${APTS[0].mapLink}" target="_blank" rel="noopener">${t("seeMap")}</a></p></div></section>`;
+      <div class="walk-in"><h2>${t("walkTitle")}</h2><p>${t("walkText")}</p><ul>${P.map((p, i) => `<li><button type="button" data-place="${i}" aria-pressed="${i === first}"><span><b>${esc(pick(p.name))}</b><small>${esc(pick(p.text))}</small></span><em>${p.min} min</em></button></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}. <a href="${CONFIG.apartments[0].mapLink}" target="_blank" rel="noopener">${t("seeMap")}</a></p></div></section>`;
   }
   function wireWalk() {
     const box = $("#rabat"); if (!box) return;
@@ -188,7 +192,7 @@
 
   /* ---------- Home ---------- */
   function home() {
-    const s = APTS[0], five = ["room", "desk", "hall", "sleep", "coffee"];
+    const s = CONFIG.apartments[0], five = ["room", "desk", "hall", "sleep", "coffee"];
     document.title = `${CONFIG.brand}, ${t("title").toLowerCase()}`;
     $("#main").innerHTML = `<section class="hero"><div class="sky" aria-hidden="true"><i class="stars"></i><i class="sun"></i><i class="moon"></i></div>
         <h1 aria-label="${esc(CONFIG.brand)}. ${t("title")}"><span class="name" dir="ltr" aria-hidden="true"><span>Hello</span><span>Rabat</span></span></h1>
@@ -199,8 +203,9 @@
       <section class="block" id="appartements"><div class="head"><h2>${t("aptsTitle")}</h2><a class="line" href="#/appartements">${t("aptsAll")}</a></div><p class="found" role="status"></p><div class="cards"></div></section>
       <section class="block grey" id="services"><h2>${t("servicesTitle")}</h2><ul class="five">${pick(TEXT.services).map(([h, p], i) => `<li><img src="${photo(s, five[i])}" alt="" loading="lazy"><h3>${h}</h3><p>${p}</p></li>`).join("")}</ul></section>
       ${walk()}
+      <section class="block where-is" id="adresse"><div><h2>${t("findUs")}</h2><p>${esc(nameOf(s))}<br>${esc(pick(s.address))}</p><a class="pill" target="_blank" rel="noopener" href="${s.mapLink}">${t("route")}</a></div><iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(s.pin)}&hl=${lang}&z=16&output=embed"></iframe></section>
       <section class="block grey faq"><h2>${t("faqTitle")}</h2><div>${pick(TEXT.faq).map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
-      <section class="end"><img class="d" src="${photo(s, "room")}" alt="" loading="lazy"><img class="n" src="${photo(s, "room-night")}" alt="" loading="lazy"><div><h2>${t("endTitle")}</h2><a class="pill light" href="#/appartement/secret">${t("endCta")}</a></div></section>`;
+      <section class="end"><img class="d" src="${photo(s, "room")}" alt="" loading="lazy"><img class="n" src="${photo(s, "room-night")}" alt="" loading="lazy"><div><h2>${t("endTitle")}</h2><a class="pill light" href="#/appartement/${APTS[0]?.id || ""}">${t("endCta")}</a></div></section>`;
     hero = Hero($(".hero"), { calm: calm.matches });
     const range = $(".hour input"), clock = h => { hourNow = h; const was = evening; hero.set(h); evening = h >= 19.35; const H = `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor(h % 1 * 4) * 15).padStart(2, "0")}`; $(".hour span").innerHTML = t("hour", { h: `<bdi>${H}</bdi>` }); range.setAttribute("aria-valuetext", H); range.style.setProperty("--p", (h - 7) / 16); if (was !== evening) cards(); };
     const bar = $("#bar"), cards = () => {
@@ -219,15 +224,30 @@
   /* First visit: the page appears through a door that grows */
   function intro() { if (seen || calm.matches || scrollY > 40) return; seen = true; const h = $(".hero"); h.classList.add("opening"); setTimeout(() => h.classList.remove("opening"), 2300); }
 
-  /* ---------- All apartments ---------- */
+  /* ---------- All apartments, with filters ---------- */
+  const want = { city: "", district: "", beds: "", max: 0, sort: "" };
   function flats() {
     document.title = `${t("navApts")}, ${CONFIG.brand}`;
-    $("#main").innerHTML = `<section class="block page"><h1>${t("navApts")}</h1><div class="bar still holds-pop" id="bar"></div><p class="found" role="status"></p><div class="cards"></div></section>`;
-    const bar = $("#bar"), draw = soft => {
-      if (!soft) bar.innerHTML = `${modes()}${fields()}`; const p = period(), n = APTS.filter(open).length;
-      $(".cards").innerHTML = [...APTS].sort((a, b) => open(b) - open(a)).map(card).join(""); $(".found").textContent = p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : many("flatsN", n);
+    const top = Math.ceil(Math.max(100, ...APTS.map(a => Store.price(a.id))) / 50) * 50, low = Math.floor(Math.min(top, ...APTS.map(a => Store.price(a.id))) / 50) * 50;
+    $("#main").innerHTML = `<section class="block page"><h1>${t("navApts")}</h1><div class="bar still holds-pop" id="bar"></div><form class="filters" aria-label="${t("filter")}"></form><p class="found" role="status"></p><div class="cards"></div></section>`;
+    const bar = $("#bar"), form = $(".filters"), once = l => [...new Map(l).entries()];
+    const list = (k, label, opts) => `<label>${label}<select name="${k}"><option value="">${t("all")}</option>${opts.map(([v, w]) => `<option value="${esc(v)}"${String(want[k]) === String(v) ? " selected" : ""}>${esc(w)}</option>`).join("")}</select></label>`;
+    const fields2 = () => {
+      const here = APTS.filter(a => !want.city || a.city === want.city);
+      form.innerHTML = `${list("city", t("city"), once(APTS.map(a => [a.city, cityOf(a)])))}${list("district", t("district"), once(here.map(a => [a.district[0], pick(a.district)])))}${list("beds", t("rooms2"), once([...here].sort((a, b) => a.beds - b.beds).map(a => [String(a.beds), many("bedrooms", a.beds)])))}
+        <label>${t("maxPrice")} <output></output><input type="range" name="max" min="${low}" max="${top}" step="50" value="${want.max || top}"></label>
+        <label>${t("sort")}<select name="sort"><option value="">${t("sortFree")}</option><option value="up"${want.sort === "up" ? " selected" : ""}>${t("sortUp")}</option><option value="down"${want.sort === "down" ? " selected" : ""}>${t("sortDown")}</option></select></label><button type="reset" class="line">${t("clear")}</button>`;
     };
-    wire(bar, null, draw); wireCards($(".cards")); draw();
+    const results = () => {
+      const p = period(), max = want.max || top, keep = APTS.filter(a => (!want.city || a.city === want.city) && (!want.district || a.district[0] === want.district) && (want.beds === "" || a.beds === +want.beds) && Store.price(a.id) <= max), n = keep.filter(open).length, by = want.sort === "up" ? 1 : -1;
+      keep.sort((a, b) => want.sort ? by * (Store.price(a.id) - Store.price(b.id)) : open(b) - open(a));
+      $("output", form).innerHTML = money(max); $(".cards").innerHTML = keep.map(card).join("");
+      $(".found").textContent = !keep.length ? t("noneFound") : p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : many("flatsN", n);
+    };
+    form.oninput = e => { const k = e.target.name; want[k] = k === "max" ? (+e.target.value === top ? 0 : +e.target.value) : e.target.value; if (k === "city") { want.district = ""; want.beds = ""; fields2(); $("[name=city]", form).focus(); } results(); };
+    form.onreset = e => { e.preventDefault(); Object.assign(want, { city: "", district: "", beds: "", max: 0, sort: "" }); fields2(); results(); $("[type=reset]", form).focus(); }; form.onsubmit = e => e.preventDefault();
+    const draw = soft => { if (!soft) bar.innerHTML = `${modes()}${fields()}`; results(); };
+    wire(bar, null, draw); wireCards($(".cards")); fields2(); draw();
   }
 
   /* ---------- One apartment ---------- */
@@ -236,8 +256,8 @@
     const list = shots(a), total = list.length + list.filter(s => s.night).length, hasNight = list.some(s => s.night), ul = (items, c) => `<ul class="${c}">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     let night = evening && hasNight; const five = [0, 1, 2, 3, 4].map(i => list[i % list.length]);
     const src = i => photo(a, night && five[i].night || five[i].file);
-    $("#main").innerHTML = `<article class="block page flat"><div class="mosaic n${Math.min(5, list.length)}">${five.slice(0, list.length < 5 ? 3 : 5).map((s, i) => `<button type="button" data-big="${i}" aria-label="${esc(t("openPhoto", { n: s.label }))}"><img src="${src(i)}" alt=""></button>`).join("")}
-          <div class="mosaic-bar">${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="pill" data-3d>${t("enter3d")}</button><button type="button" class="pill light" data-big="0">${t("photosN", { n: total })}</button></div></div>
+    $("#main").innerHTML = `<article class="block page flat"><div class="mosaic n${Math.min(5, list.length)}">${five.slice(0, list.length < 5 ? Math.min(3, list.length) : 5).map((s, i) => `<button type="button" data-big="${i}" aria-label="${esc(t("openPhoto", { n: s.label }))}"><img src="${src(i)}" alt=""></button>`).join("")}
+          <div class="mosaic-bar">${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}${has3d(a) ? `<button type="button" class="pill" data-3d>${t("enter3d")}</button>` : ""}<button type="button" class="pill light" data-big="0">${t("photosN", { n: total })}</button></div></div>
         <p class="where">${esc(area(a))}</p><h1>${esc(nameOf(a))}</h1><p class="facts">${[`${many("people", a.guests)}, ${many("bedrooms", a.beds)}`, pick(a.sleeps), a.floor && pick(a.floor), a.size && `${a.size} m²`].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
         <div class="cols"><div><p class="big">${esc(pick(a.text))}</p>${CONFIG.demo && !a.real ? `<p class="fine">${t("sampleFacts")}</p>` : ""}
             <div class="lists"><div><h2>${t("included")}</h2>${ul(a.included ? pick(a.included) : pick(TEXT.includedList), "yes")}</div><div><h2>${t("rules")}</h2>${ul(a.rules ? pick(a.rules) : pick(TEXT.rulesList), "")}</div></div>
@@ -248,7 +268,7 @@
     const box = $("#box"), body = () => {
       const p = period(), ok = p && Store.isFree(a.id, p.from, p.to); if (!p) return `<p class="ask"><b>${money(Store.price(a.id))}</b> ${t("perNight")}<br><small>${euro ? dirham(Store.price(a.id)) : t("aboutEuro", { p: inEuro(Store.price(a.id)) })}</small></p>`;
       if (!ok) return `<p class="ask">${t("notFree", { n: esc(nameOf(a)) })}</p>`;
-      const n = p.to - p.from, q = Store.quote(a.id, n); return `<p class="ask"><b>${money(q.total)}</b> ${span(p)}<br><small>${day(p.from)} – ${day(p.to)}, ${euro ? dirham(q.total) : t("aboutEuro", { p: inEuro(q.total) })}</small></p>`;
+      const q = Store.quote(a.id, p.from, p.to); return `<p class="ask"><b>${money(q.total)}</b> ${span(p)}<br><small>${day(p.from)} – ${day(p.to)}, ${euro ? dirham(q.total) : t("aboutEuro", { p: inEuro(q.total) })}</small></p>`;
     };
     const lines = () => { const p = period(); if (!p || !Store.isFree(a.id, p.from, p.to)) return ""; return bill(a, p); };
     const go = () => { const p = period(); if (!p) return `<button type="button" class="pill" data-dates>${t("endCta")}</button>`; if (Store.isFree(a.id, p.from, p.to)) return `<button type="button" class="pill" data-ask>${t("book")}</button>`; const nx = Store.nextFree(a.id, p.from, p.to - p.from); return nx === null ? "" : `<button type="button" class="pill" data-nx="${nx}">${t("useNext", { d: day(nx) })}</button>`; };
@@ -264,7 +284,7 @@
     };
     wireCards($("#main .block:last-child .cards")); wireWalk();
   }
-  const bill = (a, p) => { const n = p.to - p.from, q = Store.quote(a.id, n); return `<table class="bill"><tr><td>${money(Store.price(a.id))} × ${many("nights", n)}</td><td>${money(q.base)}</td></tr>${q.discount ? `<tr class="off"><td>${t("discount", { n: Math.round(q.rate * 100) })}</td><td>−${money(q.discount)}</td></tr>` : ""}<tr><td>${t("cleaning")}</td><td>${money(q.cleaning)}</td></tr><tr class="t"><td>${t("totalLabel")}</td><td>${money(q.total)}</td></tr></table>`; };
+  const bill = (a, p) => { const q = Store.quote(a.id, p.from, p.to); return `<table class="bill">${q.lines.map(l => `<tr><td>${money(l.price)} × ${many("nights", l.nights)}</td><td>${money(l.price * l.nights)}</td></tr>`).join("")}${q.discount ? `<tr class="off"><td>${t("discount", { n: Math.round(q.rate * 100) })}</td><td>−${money(q.discount)}</td></tr>` : ""}<tr><td>${t("cleaning")}</td><td>${money(q.cleaning)}</td></tr><tr class="t"><td>${t("totalLabel")}</td><td>${money(q.total)}</td></tr></table>`; };
 
   /* Photos on the whole screen */
   function zoom(list, i, title) {
@@ -276,7 +296,7 @@
 
   /* The camera walks into the photos: each one has a depth map (walk.js, tour.js) */
   function visit(a, night) {
-    const d = $("#visit"), list = shots(a), file = i => list[i >> 1][i % 2 ? "night" : "file"] || list[i >> 1].file, hasNight = list.some(s => s.night); let now = 0, tour = null;
+    const d = $("#visit"), list = shots(a).filter(s => !s.added), file = i => list[i >> 1][i % 2 ? "night" : "file"] || list[i >> 1].file, hasNight = list.some(s => s.night); let now = 0, tour = null;
     const scenes = list.flatMap((s, i) => [0, 1].map(k => { const f = `images/apt/${a.id}-${file(2 * i + k)}`; return { photo: `${f}.webp`, depth: `${f}-d.webp`, behind: `${f}-b.webp`, goal: [.5, .52], reach: .22, far: .34 }; }));
     d.innerHTML = `<img class="flat-pic" src="${scenes[0].photo}" alt=""><canvas aria-hidden="true"></canvas><header><h2 id="visit-t"></h2>${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="x" data-close aria-label="${t("close")}">×</button></header><p>${t("hint3d")}</p><nav>${list.map((s, i) => `<button type="button" data-to="${i}">${esc(s.label)}</button>`).join("")}</nav>`;
     const go = i => { now = i; const n = 2 * i + (night && list[i].night ? 1 : 0); $("#visit-t").textContent = `${nameOf(a)}, ${list[i].label}`; $$("[data-to]", d).forEach((b, k) => { b.setAttribute("aria-current", k === i); if (k === i) b.scrollIntoView({ block: "nearest", inline: "center" }); }); if (tour) tour.go(n); else $(".flat-pic", d).src = scenes[n].photo; };
@@ -296,18 +316,18 @@
   }
   const value = id => $(`#f-${id}`).value.trim(), phoneWrong = v => v.replace(/\D/g, "").length < 8 || /[^\d\s+().-]/.test(v);
   function request(a) {
-    const p = period(), guests = stay.guests, q = Store.quote(a.id, p.to - p.from);
-    const d = sheet(`${top(t("yourRequest"))}<div class="ask-cols"><div class="recap"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><h3>${esc(nameOf(a))}</h3><p>${day(p.from, LONG)}<br>${day(p.to, LONG)}<br>${many("people", guests)}</p>${bill(a, p)}</div><form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}${field("note", t("note"), null)}<button class="pill">${t("send")}</button><p class="fine">${t("noPay")}</p></form></div>`);
+    const p = period(), guests = stay.guests, q = Store.quote(a.id, p.from, p.to);
+    const d = sheet(`${top(t("yourRequest"))}<div class="ask-cols"><div class="recap"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><h3>${esc(nameOf(a))}</h3><p>${day(p.from, LONG)}<br>${day(p.to, LONG)}<br>${many("people", guests)}</p>${bill(a, p)}</div><form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}<button class="pill">${t("send")}</button><p class="fine">${t("noPay")}</p></form></div>`);
     const form = $("form", d);
     form.onsubmit = e => {
-      e.preventDefault(); const name = value("name"), phone = value("phone"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"]])) return;
-      if (!Store.addRequest({ apt: a.id, from: p.from, to: p.to, guests, name, phone, note: value("note"), total: q.total })) say(t("errStore"));
-      d.close(); chrome(); location.hash = `#/billet/${Store.requests[0].key}`;
+      e.preventDefault(); const name = value("name"), phone = value("phone"), mail = value("mail"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
+      if (!Store.addRequest({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note: value("note"), total: q.total })) say(t("errStore"));
+      d.close(); chrome(); location.hash = `#/billet/${Store.mine[0].key}`;
     };
     $("#f-name").focus();
   }
   function pass(key) {
-    const r = Store.requests.find(x => x.key === key && x.apt); document.title = `${t("passTitle")}, ${CONFIG.brand}`;
+    const r = Store.mine.find(x => x.key === key); document.title = `${t("passTitle")}, ${CONFIG.brand}`;
     if (!r) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("noPass")}</p><a class="pill" href="#/appartements">${t("aptsAll")}</a></section>`; return; }
     const a = Store.apt(r.apt), ref = r.key.toUpperCase(), n = r.to - r.from;
     const msg = `${t("wa", { name: r.name, apt: nameOf(a), a: day(r.from, LONG), b: day(r.to, LONG), g: many("people", r.guests), t: dirham(r.total) })}${r.note ? `\n${r.note}` : ""}\n${t("ref", { r: ref })}`;
@@ -360,6 +380,6 @@
   $("#skip").onclick = e => { e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); };
   addEventListener("hashchange", () => route());
   addEventListener("scroll", () => document.body.classList.toggle("moved", scrollY > 30), { passive: true });
-  addEventListener("storage", () => { Store.reload(); chrome(); route(true); });
+  addEventListener("storage", () => { Store.reload(); APTS = Store.flats(); compare = compare.filter(id => APTS.some(a => a.id === id)); chrome(); route(true); });
   chrome(); route();
 })();
