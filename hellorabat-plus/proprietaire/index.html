@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace propriétaire, HelloRabat</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b3121f">
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="owner.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="../">HelloRabat</a><a class="see" href="../">Voir le site</a></header>
+<main id="main">
+  <h1>Espace propriétaire</h1>
+  <p class="hint">Fermez une nuit : elle n’est plus proposée sur le site. Exemple sans mot de passe, enregistré seulement dans ce navigateur.</p>
+  <section aria-labelledby="h-req"><h2 id="h-req">Demandes</h2><div id="requests"></div></section>
+  <section aria-labelledby="h-plan">
+    <div class="plan-head"><h2 id="h-plan">Calendrier et prix</h2><div class="move"><button type="button" id="prev" aria-label="Deux semaines avant">‹</button><button type="button" id="next" aria-label="Deux semaines après">›</button></div></div>
+    <ul class="key"><li class="k-free">Libre</li><li class="k-booked">Réservé</li><li class="k-closed">Fermé par vous</li></ul>
+    <div class="scroll" tabindex="0" role="region" aria-label="Calendrier des six appartements"><table id="grid"></table></div>
+  </section>
+  <button type="button" class="text" id="reset">Remettre l’exemple à zéro</button>
+  <p id="say" class="say" role="status"></p>
+</main>
+<script src="../js/config.js"></script>
+<script src="../js/store.js"></script>
+<script src="owner.js"></script>
+</body>
+</html>

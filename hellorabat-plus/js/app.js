@@ -1,0 +1,365 @@
+(() => {
+  "use strict";
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const APTS = CONFIG.apartments;
+
+  /* ---------- Language, money, dates ---------- */
+  const stored = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: this visit only */ } };
+  const wanted = new URLSearchParams(location.search).get("lang") || stored("hellorabat-lang");
+  let lang = LANGS.includes(wanted) ? wanted : "fr", euro = stored("hellorabat-euro") === "1";
+  const pick = list => list[LANGS.indexOf(lang)];
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+  const t = (key, v = {}) => fill(pick(TEXT[key]), v);
+  /* Arabic has its own plurals: one, two, 3 to 10, 11 and more */
+  const arabic = new Intl.PluralRules("ar");
+  const many = (key, n) => { const w = pick(TEXT[key]); return fill(Array.isArray(w) ? w[Math.min(n, 2)] : (n === 0 ? w.zero : w[arabic.select(n)]) ?? w.many, { n }); };
+  const locale = () => ({ fr: "fr-FR", en: "en-GB", es: "es-ES", ar: "ar-MA-u-nu-latn" })[lang];
+  const day = (n, o = { day: "numeric", month: "short" }) => new Intl.DateTimeFormat(locale(), { timeZone: "UTC", ...o }).format(Store.date(n));
+  const LONG = { weekday: "long", day: "numeric", month: "long" }, SHORT = { weekday: "short", day: "numeric", month: "short" };
+  const number = n => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(n);
+  const dirham = n => `${number(n)} ${pick(CONFIG.currency)}`, inEuro = n => `${number(n / CONFIG.euro)} €`;
+  const money = n => `<bdi>${euro ? inEuro(n) : dirham(n)}</bdi>`;
+  const nameOf = a => pick(a.name), area = a => `${pick(a.district)}, ${pick(["Rabat", "Rabat", "Rabat", "الرباط"])}`;
+  const rtl = () => document.documentElement.dir === "rtl";
+  const photo = (a, file, small) => `images/apt/${a.id}-${file}${small ? "-s" : ""}.webp`;
+  /* Every photo of an apartment, in the order of the visit */
+  const shots = a => a.gallery ? a.gallery.map(g => ({ file: g.photo, night: g.night, room: g.room, wide: g.wide, label: pick(g.label) })) : a.rooms.map(r => ({ file: r, room: r, wide: true, label: pick(TEXT.rooms[r]) }));
+  const say = text => { $("#live").textContent = text; };
+
+  /* ---------- The stay the visitor is looking for ---------- */
+  const stay = { mode: "short", from: null, to: null, months: 1, guests: 2 };
+  let evening = false, compare = [], hero = null, watchers = [];
+  const period = () => stay.from === null ? null : stay.mode === "long" ? { from: stay.from, to: stay.from + stay.months * 30 } : stay.to === null ? null : { from: stay.from, to: stay.to };
+  const span = p => stay.mode === "long" ? many("months", stay.months) : many("nights", p.to - p.from);
+  const fits = a => stay.guests <= a.guests;
+  const open = a => { const p = period(); return fits(a) && (!p || Store.isFree(a.id, p.from, p.to)); };
+
+  /* ---------- Header, footer ---------- */
+  const NAMES = [["fr", "Français", "FR"], ["en", "English", "EN"], ["es", "Español", "ES"], ["ar", "العربية", "ع"]];
+  const LOGO = `<svg viewBox="0 0 34 40" width="30" height="36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 38V17C1.500 9 9 2 17 2s15.500 7 12 15v21z"/><path d="M17 11v27l9-3.500V17z" fill="currentColor" stroke="none"/><path d="M9 38V18c-2-5 3-9.500 8-9.500S27 13 25 18"/></svg>`;
+  function chrome() {
+    const d = document.documentElement; d.lang = lang; d.dir = lang === "ar" ? "rtl" : "ltr";
+    $("#skip").textContent = t("skip"); $("#strip").hidden = !CONFIG.demo; $("#strip").textContent = t("proposal");
+    const links = [["appartements", "navApts"], ["services", "navServices"], ["galerie", "navGallery"], ["contact", "navContact"]].map(([h, k]) => `<a href="#/${h}">${t(k)}</a>`).join("");
+    const mine = Store.requests.find(r => r.apt), pass = mine ? `<a href="#/billet/${mine.key}">${t("myStay")}</a>` : "";
+    $("#top").innerHTML = `<a class="logo" href="#/">${LOGO}<b>${esc(CONFIG.brand)}</b></a><nav class="links" aria-label="${t("menu")}">${links}${pass}</nav>
+      <button type="button" class="money" data-euro aria-label="${t("currency")}"><span${euro ? "" : ' class="on"'}>${pick(CONFIG.currency)}</span><span${euro ? ' class="on"' : ""}>€</span></button>
+      <details class="lang"><summary aria-label="${t("language")}">${NAMES.find(n => n[0] === lang)[2]}</summary><div>${NAMES.map(([v, n]) => `<button type="button" data-lang="${v}" lang="${v}"${v === lang ? ' aria-current="true"' : ""}>${n}</button>`).join("")}</div></details>
+      <a class="pill" href="#/appartements">${t("book")}</a>
+      <details class="menu"><summary>${t("menu")}</summary><nav>${links}${pass}<button type="button" data-euro>${euro ? pick(CONFIG.currency) : "€"}</button></nav></details>`;
+    $("#foot").innerHTML = `<div class="foot-in"><div class="foot-brand"><span>${LOGO}<b>${esc(CONFIG.brand)}</b></span><p>${t("tagline")}</p></div><nav aria-label="${t("menu")}">${links}</nav><nav>${pass}<a href="proprietaire/">${t("owner")}</a></nav></div>
+      <div class="foot-end"><details><summary>${t("credits")}</summary><p>${t("creditsText")}</p><ul>${CONFIG.credits.map(([n, ids]) => `<li>${esc(pick(n))} : ${ids.map(i => `<a href="https://www.pexels.com/photo/${i}/" target="_blank" rel="noopener">${i}</a>`).join(", ")}</li>`).join("")}</ul></details>
+      <div class="foot-lang" role="group" aria-label="${t("language")}">${NAMES.map(([v, n]) => `<button type="button" data-lang="${v}" lang="${v}"${v === lang ? ' aria-current="true"' : ""}>${n}</button>`).join("")}</div></div>
+      ${CONFIG.demo ? `<p class="fine">${t("demoNote")} ${t("euroNote")}</p>` : ""}`;
+    mark();
+  }
+  const mark = () => $$("#top a, #foot a").forEach(a => { const h = a.getAttribute("href"); h.length > 2 && location.hash.startsWith(h) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  document.addEventListener("click", e => {
+    const l = e.target.closest("[data-lang]"), m = e.target.closest("[data-euro]");
+    $$("details.lang[open], details.menu[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest("a, [data-lang], [data-euro]")) d.open = false; });
+    if (!l && !m) return;
+    const y = scrollY, part = y / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    if (l) { lang = l.dataset.lang; keep("hellorabat-lang", lang); } else { euro = !euro; keep("hellorabat-euro", euro ? "1" : "0"); }
+    chrome(); route(true); scrollTo({ top: l ? part * (document.documentElement.scrollHeight - innerHeight) : y, behavior: "instant" });
+    $(l ? (l.closest("#foot") ? `#foot [data-lang=${lang}]` : "#top .lang summary") : "#top [data-euro]")?.focus({ preventScroll: true });
+  });
+
+  /* ---------- Popovers: calendar, months, guests ---------- */
+  let pop = null;
+  const closePop = back => { if (!pop) return; const p = pop; pop = null; p.el.remove(); p.from.setAttribute("aria-expanded", "false"); if (back) p.from.focus({ preventScroll: true }); };
+  document.addEventListener("pointerdown", e => { if (pop && !pop.el.contains(e.target) && !pop.from.contains(e.target)) closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && pop) { e.preventDefault(); closePop(true); } });
+  function openPop(from, cls) {
+    const same = pop?.from === from; closePop(); if (same) return null;
+    const el = document.createElement("div"); el.className = `pop ${cls}`; el.setAttribute("role", "dialog"); from.closest(".holds-pop").append(el); from.setAttribute("aria-expanded", "true");
+    pop = { el, from }; return el;
+  }
+  function calendar(from, id, done) {
+    const el = openPop(from, "cal"); if (!el) return;
+    const first = Store.date(stay.from ?? Store.today); let y = first.getUTCFullYear(), m = first.getUTCMonth(), warn = "";
+    if (stay.to !== null && from.dataset.open === "in") { /* start again from the arrival */ }
+    let a = stay.from, b = stay.mode === "short" ? stay.to : null; const long = stay.mode === "long";
+    const free = n => id ? +(Store.night(id, n) === "free") : APTS.filter(x => fits(x) && Store.night(x.id, n) === "free").length;
+    const grid = (yy, mm) => {
+      const one = Date.UTC(yy, mm, 1) / 864e5, count = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(), pad = (Store.date(one).getUTCDay() + 6) % 7; let s = "";
+      for (let i = 0; i < count; i++) {
+        const n = one + i, past = n < Store.today, f = past ? 0 : free(n), out = !long && a !== null && b === null && n > a;
+        s += `<button type="button" data-n="${n}" class="${past ? "past" : f ? "" : "off"}${n === a ? " from" : n === b ? " to" : a !== null && b !== null && n > a && n < b ? " in" : ""}${n === Store.today ? " today" : ""}"${i ? "" : ` style="grid-column:${pad + 1}"`} aria-label="${day(n, LONG)}${past ? "" : f ? (id ? "" : `, ${many("flatsN", f)}`) : `, ${t("taken")}`}"${past || (!f && !out) ? " disabled" : ""}>${i + 1}${!id && f ? `<i>${f}</i>` : ""}</button>`;
+      }
+      return `<section><h3>${day(one, { month: "long", year: "numeric" })}</h3><div class="days">${Array.from({ length: 7 }, (_, i) => `<span>${day(4 + i, { weekday: "short" })}</span>`).join("")}${s}</div></section>`;
+    };
+    const draw = focus => {
+      const nx = new Date(Date.UTC(y, m + 1, 1));
+      el.innerHTML = `<button type="button" class="go-l" data-m="-1" aria-label="${t("prev")}"${Date.UTC(y, m, 1) / 864e5 <= Store.today ? " disabled" : ""}>‹</button><button type="button" class="go-r" data-m="1" aria-label="${t("next")}">›</button>
+        <div class="two">${grid(y, m)}${grid(nx.getUTCFullYear(), nx.getUTCMonth())}</div><footer><p role="status"><b>${warn || t(!long && a !== null && b === null ? "pickOut" : "pickIn")}</b><br>${t(id ? "calOne" : "calAll")}</p>${a === null ? "" : `<button type="button" class="line" data-clear>${t("clear")}</button>`}</footer>`;
+      $(focus ? `[data-n="${focus}"]` : "[data-n]:not(:disabled)", el)?.focus({ preventScroll: true });
+    };
+    const end = () => { stay.from = a; stay.to = b; closePop(true); done(); };
+    el.onclick = e => {
+      const c = e.target.closest("[data-n]"), g = e.target.closest("[data-m]");
+      if (e.target.closest("[data-clear]")) { a = b = null; return end(); }
+      if (g) { const d = new Date(Date.UTC(y, m + +g.dataset.m, 1)); y = d.getUTCFullYear(); m = d.getUTCMonth(); draw(); return ($(`[data-m="${g.dataset.m}"]:not(:disabled)`, el) || $("[data-m]:not(:disabled)", el)).focus({ preventScroll: true }); }
+      if (!c) return; const n = +c.dataset.n; warn = "";
+      if (long) { a = n; return end(); }
+      if (a === null || b !== null || n <= a) { a = n; b = null; stay.from = a; stay.to = null; done(true); return draw(n); }
+      if (n - a < CONFIG.minNights) { warn = t("calMin"); return draw(n); }
+      if (id && !Store.isFree(id, a, n)) { warn = t("calBlocked"); return draw(a); }
+      b = n; end();
+    };
+    el.onkeydown = e => { const c = e.target.closest?.("[data-n]"), k = rtl() ? -1 : 1, by = { ArrowRight: k, ArrowLeft: -k, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (!c || !by) return; e.preventDefault(); for (let n = +c.dataset.n + by, i = 0; i < 40; i++, n += by) { const x = $(`[data-n="${n}"]`, el); if (!x) break; if (!x.disabled) { x.focus(); break; } } };
+    draw(stay.from); 
+  }
+  function counter(from, key, max, done) {
+    const el = openPop(from, "count"); if (!el) return;
+    const draw = by => {
+      el.innerHTML = `<div><p><b>${t(key === "guests" ? "guests" : "duration")}</b>${key === "guests" ? `<br><small>${t("tooSmall", { n: max })}</small>` : ""}</p><button type="button" data-by="-1" aria-label="${t("less")}"${stay[key] <= 1 ? " disabled" : ""}>−</button><output aria-live="polite">${stay[key]}</output><button type="button" data-by="1" aria-label="${t("more")}"${stay[key] >= max ? " disabled" : ""}>+</button></div><button type="button" class="pill" data-ok>${t("ok")}</button>`;
+      (by && $(`[data-by="${by}"]:not(:disabled)`, el) || $("[data-ok]", el)).focus({ preventScroll: true });
+    };
+    el.onclick = e => { const b = e.target.closest("[data-by]"); if (b) { stay[key] = Math.max(1, Math.min(max, stay[key] + +b.dataset.by)); done(true); draw(b.dataset.by); } else if (e.target.closest("[data-ok]")) closePop(true); };
+    draw();
+  }
+  const fields = () => { const L = stay.mode === "long"; return `<button type="button" data-open="in" aria-expanded="false"><small>${t("arrival")}</small><b>${stay.from === null ? t("choose") : day(stay.from, SHORT)}</b></button>
+      ${L ? `<button type="button" data-open="months" aria-expanded="false"><small>${t("duration")}</small><b>${many("months", stay.months)}</b></button>` : `<button type="button" data-open="out" aria-expanded="false"><small>${t("departure")}</small><b>${stay.to === null ? t("choose") : day(stay.to, SHORT)}</b></button>`}
+      <button type="button" data-open="guests" aria-expanded="false"><small>${t("guests")}</small><b>${many("people", stay.guests)}</b></button>`; };
+  const modes = () => `<div class="modes" role="group">${["short", "long"].map(k => `<button type="button" data-mode="${k}" aria-pressed="${stay.mode === k}">${t(k)}</button>`).join("")}</div>`;
+  /* One set of controls for the search bar and for the booking box */
+  function wire(box, id, draw) {
+    box.addEventListener("click", e => {
+      const o = e.target.closest("[data-open]"), m = e.target.closest("[data-mode]"), max = id ? Store.apt(id).guests : Math.max(...APTS.map(a => a.guests));
+      if (m) { closePop(); stay.mode = m.dataset.mode; if (stay.mode === "long") stay.to = null; draw(); return $(`[data-mode=${stay.mode}]`, box).focus({ preventScroll: true }); }
+      if (!o) return; const k = o.dataset.open, soft = () => { const p = pop; $$("[data-open]", box).forEach(b => { b.querySelector("b").textContent = { in: stay.from === null ? t("choose") : day(stay.from, SHORT), out: stay.to === null ? t("choose") : day(stay.to, SHORT), months: many("months", stay.months), guests: many("people", stay.guests) }[b.dataset.open]; }); draw(true); pop = p; };
+      if (k === "in" || k === "out") calendar(o, id, keepPop => { if (keepPop) return soft(); draw(); $("[data-open=in]", box)?.focus({ preventScroll: true }); });
+      else counter(o, k, k === "guests" ? max : CONFIG.maxMonths, soft);
+    });
+  }
+
+  /* ---------- Cards ---------- */
+  function card(a) {
+    const p = period(), ok = open(a), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), next = p && fits(a) && !ok ? Store.nextFree(a.id, p.from, p.to - p.from) : null;
+    const q = p && ok ? Store.quote(a.id, p.to - p.from) : null, on = compare.includes(a.id);
+    return `<article class="card${ok ? "" : " no"}" data-card="${a.id}"><div class="pics"><a href="#/appartement/${a.id}" tabindex="-1" aria-hidden="true"><img src="${photo(a, evening && list[0].night || list[0].file, false)}" alt="" loading="lazy" data-k="0"></a>
+        <button type="button" class="round l" data-pic="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="round r" data-pic="1" aria-label="${t("nextPhoto")}">›</button><span class="dots" aria-hidden="true">${list.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span></div>
+      <div class="card-in"><p>${esc(area(a))}</p><h3><a href="#/appartement/${a.id}">${esc(nameOf(a))}</a></h3><p>${many("people", a.guests)}, ${many("bedrooms", a.beds)}<br>${esc(pick(a.sleeps))}</p>
+        <div class="card-end"><p class="cost">${!fits(a) ? t("tooSmall", { n: a.guests }) : q ? `<b>${money(q.total)}</b> <span>${span(p)}</span>` : p ? `${t("taken")}${next === null ? "" : `. ${t("freeFrom", { d: day(next) })}`}` : `<b>${t("fromPrice", { p: money(Store.price(a.id)) })}</b> <span>${t("perNight")}</span>`}</p>
+        <button type="button" class="cmp" data-cmp="${a.id}" aria-pressed="${on}">${t("compare")}</button></div></div></article>`;
+  }
+  function wireCards(box) {
+    box.addEventListener("click", e => {
+      const p = e.target.closest("[data-pic]"), c = e.target.closest("[data-cmp]");
+      if (p) { const el = p.closest(".card"), a = Store.apt(el.dataset.card), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), img = $("img", el), k = (+img.dataset.k + +p.dataset.pic + list.length) % list.length; img.dataset.k = k; img.src = photo(a, evening && list[k].night || list[k].file); if (!calm.matches) img.animate([{ opacity: .3 }, { opacity: 1 }], 260); $$(".dots i", el).forEach((d, i) => d.classList.toggle("on", i === k)); }
+      if (c) { const id = c.dataset.cmp; compare = compare.includes(id) ? compare.filter(x => x !== id) : [...compare.slice(-2), id]; $$("[data-cmp]").forEach(b => b.setAttribute("aria-pressed", compare.includes(b.dataset.cmp))); tray(); }
+    });
+  }
+  function tray() {
+    const el = $("#tray"); el.hidden = !compare.length;
+    el.innerHTML = `<div>${compare.map(id => `<img src="${photo(Store.apt(id), shots(Store.apt(id))[0].file, true)}" alt="${esc(nameOf(Store.apt(id)))}">`).join("")}</div>${compare.length > 1 ? `<button type="button" class="pill light" data-go>${t("compareN", { n: compare.length })}</button>` : `<p>${t("compareHint")}</p>`}<button type="button" class="x" aria-label="${t("clear")}">×</button>`;
+    $(".x", el).onclick = () => { compare = []; $$("[data-cmp]").forEach(b => b.setAttribute("aria-pressed", "false")); tray(); };
+    if ($("[data-go]", el)) $("[data-go]", el).onclick = sideBySide;
+  }
+  function sheet(html) {
+    const d = $("#sheet"); d.innerHTML = html; d.onclick = e => { if (e.target === d || e.target.closest("[data-close], a[href^='#']")) d.close(); }; if (!d.open) d.showModal(); return d;
+  }
+  const top = title => `<header><h2 id="sheet-t">${title}</h2><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>`;
+  function sideBySide() {
+    const list = compare.map(Store.apt), p = period(), row = (k, f) => `<tr><th scope="row">${k}</th>${list.map(a => `<td>${f(a)}</td>`).join("")}</tr>`;
+    const cheap = Math.min(...list.map(a => Store.price(a.id)));
+    sheet(`${top(t("compareTitle"))}<div class="table" style="--n:${list.length}"><table><thead><tr><td></td>${list.map(a => `<th scope="col"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><b>${esc(nameOf(a))}</b></th>`).join("")}</tr></thead><tbody>
+      ${row(t("price"), a => `<strong${Store.price(a.id) === cheap ? ' class="best"' : ""}>${money(Store.price(a.id))}</strong> ${t("perNight")}`)}${p ? row(t("totalLabel"), a => open(a) ? `<strong>${money(Store.quote(a.id, p.to - p.from).total)}</strong><br>${span(p)}` : t("taken")) : ""}${row(t("month"), a => money(Store.quote(a.id, 30).total))}
+      ${row(t("district"), a => esc(pick(a.district)))}${row(t("capacity"), a => many("people", a.guests))}${row(t("beds"), a => esc(pick(a.sleeps)))}${row(t("size"), a => a.size ? `<bdi>${a.size} m²</bdi>` : t("toAsk"))}
+      <tr><td></td>${list.map(a => `<td><a class="pill" href="#/appartement/${a.id}">${t("choose")}</a></td>`).join("")}</tr></tbody></table></div>`);
+  }
+
+  /* ---------- Rabat on foot: list, photo, sketch with rings of minutes ---------- */
+  function walk() {
+    const P = CONFIG.places, first = P.findIndex(p => p.photo === "tour"), R = 128, at = p => { const r = p.min / 30 * R, w = p.angle * Math.PI / 180; return [150 + Math.sin(w) * r, 150 - Math.cos(w) * r]; };
+    return `<section class="walk" id="rabat"><div class="walk-pic">${P.map((p, i) => `<img src="images/rabat/${p.photo}.webp" alt="" loading="lazy"${i === first ? ' class="on"' : ""}>`).join("")}
+        <figure><svg viewBox="0 0 300 300" role="img" aria-label="${t("walkMap")}">${[10, 20, 30].map(m => `<circle cx="150" cy="150" r="${m / 30 * R}" class="ring"/><text x="150" y="${150 + m / 30 * R - 5}" class="min">${m}</text>`).join("")}${P.map((p, i) => { const [x, y] = at(p); return `<g data-dot="${i}"${i === first ? ' class="on"' : ""}><path d="M150 150L${x.toFixed(1)} ${y.toFixed(1)}" pathLength="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/></g>`; }).join("")}<rect x="143" y="143" width="14" height="14" rx="3" class="home"/></svg><figcaption>${t("walkMap")}</figcaption></figure></div>
+      <div class="walk-in"><h2>${t("walkTitle")}</h2><p>${t("walkText")}</p><ul>${P.map((p, i) => `<li><button type="button" data-place="${i}" aria-pressed="${i === first}"><span><b>${esc(pick(p.name))}</b><small>${esc(pick(p.text))}</small></span><em>${p.min} min</em></button></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}. <a href="${APTS[0].mapLink}" target="_blank" rel="noopener">${t("seeMap")}</a></p></div></section>`;
+  }
+  function wireWalk() {
+    const box = $("#rabat"); if (!box) return;
+    const on = i => { $$(".walk-pic > img", box).forEach((x, k) => x.classList.toggle("on", k === i)); $$("[data-dot]", box).forEach((x, k) => x.classList.toggle("on", k === i)); $$("[data-place]", box).forEach((x, k) => x.setAttribute("aria-pressed", k === i)); };
+    $$("[data-place]", box).forEach((b, i) => { b.onpointerenter = e => { if (e.pointerType === "mouse") on(i); }; b.onfocus = b.onclick = () => on(i); });
+  }
+
+  /* ---------- Home ---------- */
+  function home() {
+    const s = APTS[0], five = ["room", "desk", "hall", "sleep", "coffee"];
+    document.title = `${CONFIG.brand}, ${t("title").toLowerCase()}`;
+    $("#main").innerHTML = `<section class="hero"><div class="sky" aria-hidden="true"><i class="stars"></i><i class="sun"></i><i class="moon"></i></div>
+        <h1 aria-label="${esc(CONFIG.brand)}. ${t("title")}"><span class="name" dir="ltr" aria-hidden="true"><span>Hello</span><span>Rabat</span></span></h1>
+        <div class="town" aria-hidden="true"><img class="by-day" src="images/ville/jour.webp" srcset="images/ville/jour-s.webp 1500w, images/ville/jour.webp 2600w" sizes="(max-width:760px) 1000px, 130vw" alt="" fetchpriority="high"><img class="by-night" src="images/ville/nuit.webp" srcset="images/ville/nuit-s.webp 1500w, images/ville/nuit.webp 2600w" sizes="(max-width:760px) 1000px, 130vw" alt=""></div>
+        <p class="tagline">${t("tagline")}</p>
+        <label class="hour"><span></span><input type="range" min="7" max="23" step="0.05" value="${hourNow}" aria-label="${t("hourLabel")}"></label>
+        <div class="bar holds-pop" id="bar"></div></section>
+      <section class="block" id="appartements"><div class="head"><h2>${t("aptsTitle")}</h2><a class="line" href="#/appartements">${t("aptsAll")}</a></div><p class="found" role="status"></p><div class="cards"></div></section>
+      <section class="block grey" id="services"><h2>${t("servicesTitle")}</h2><ul class="five">${pick(TEXT.services).map(([h, p], i) => `<li><img src="${photo(s, five[i])}" alt="" loading="lazy"><h3>${h}</h3><p>${p}</p></li>`).join("")}</ul></section>
+      ${walk()}
+      <section class="block grey faq"><h2>${t("faqTitle")}</h2><div>${pick(TEXT.faq).map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
+      <section class="end"><img class="d" src="${photo(s, "room")}" alt="" loading="lazy"><img class="n" src="${photo(s, "room-night")}" alt="" loading="lazy"><div><h2>${t("endTitle")}</h2><a class="pill light" href="#/appartement/secret">${t("endCta")}</a></div></section>`;
+    hero = Hero($(".hero"), { calm: calm.matches });
+    const range = $(".hour input"), clock = h => { hourNow = h; const was = evening; hero.set(h); evening = h >= 19.35; const H = `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor(h % 1 * 4) * 15).padStart(2, "0")}`; $(".hour span").innerHTML = t("hour", { h: `<bdi>${H}</bdi>` }); range.setAttribute("aria-valuetext", H); range.style.setProperty("--p", (h - 7) / 16); if (was !== evening) cards(); };
+    const bar = $("#bar"), cards = () => {
+      const p = period(), n = APTS.filter(open).length, box = $(".cards"); box.innerHTML = [...APTS].sort((a, b) => open(b) - open(a)).map(card).join("");
+      $(".found").textContent = p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : "";
+    };
+    const draw = soft => {
+      if (!soft) bar.innerHTML = `${modes()}${fields()}<button type="button" class="pill light" data-search></button>`;
+      $("[data-search]", bar).textContent = period() || stay.guests > 2 ? t("see", { n: many("flatsN", APTS.filter(open).length) }) : t("search"); cards();
+    };
+    wire(bar, null, draw); wireCards($(".cards")); draw(); clock(hourNow); range.oninput = () => clock(+range.value);
+    bar.addEventListener("click", e => { if (!e.target.closest("[data-search]")) return; if (!period()) return $("[data-open=in]", bar).click(); $("#appartements").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }); });
+    wireWalk(); intro();
+  }
+  let hourNow = 10, seen = false;
+  /* First visit: the page appears through a door that grows */
+  function intro() { if (seen || calm.matches || scrollY > 40) return; seen = true; const h = $(".hero"); h.classList.add("opening"); setTimeout(() => h.classList.remove("opening"), 2300); }
+
+  /* ---------- All apartments ---------- */
+  function flats() {
+    document.title = `${t("navApts")}, ${CONFIG.brand}`;
+    $("#main").innerHTML = `<section class="block page"><h1>${t("navApts")}</h1><div class="bar still holds-pop" id="bar"></div><p class="found" role="status"></p><div class="cards"></div></section>`;
+    const bar = $("#bar"), draw = soft => {
+      if (!soft) bar.innerHTML = `${modes()}${fields()}`; const p = period(), n = APTS.filter(open).length;
+      $(".cards").innerHTML = [...APTS].sort((a, b) => open(b) - open(a)).map(card).join(""); $(".found").textContent = p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : many("flatsN", n);
+    };
+    wire(bar, null, draw); wireCards($(".cards")); draw();
+  }
+
+  /* ---------- One apartment ---------- */
+  function flat(a) {
+    document.title = `${nameOf(a)}, ${CONFIG.brand}`; stay.guests = Math.min(stay.guests, a.guests);
+    const list = shots(a), total = list.length + list.filter(s => s.night).length, hasNight = list.some(s => s.night), ul = (items, c) => `<ul class="${c}">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    let night = evening && hasNight; const five = [0, 1, 2, 3, 4].map(i => list[i % list.length]);
+    const src = i => photo(a, night && five[i].night || five[i].file);
+    $("#main").innerHTML = `<article class="block page flat"><div class="mosaic n${Math.min(5, list.length)}">${five.slice(0, list.length < 5 ? 3 : 5).map((s, i) => `<button type="button" data-big="${i}" aria-label="${esc(t("openPhoto", { n: s.label }))}"><img src="${src(i)}" alt=""></button>`).join("")}
+          <div class="mosaic-bar">${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="pill" data-3d>${t("enter3d")}</button><button type="button" class="pill light" data-big="0">${t("photosN", { n: total })}</button></div></div>
+        <p class="where">${esc(area(a))}</p><h1>${esc(nameOf(a))}</h1><p class="facts">${[`${many("people", a.guests)}, ${many("bedrooms", a.beds)}`, pick(a.sleeps), a.floor && pick(a.floor), a.size && `${a.size} m²`].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
+        <div class="cols"><div><p class="big">${esc(pick(a.text))}</p>${CONFIG.demo && !a.real ? `<p class="fine">${t("sampleFacts")}</p>` : ""}
+            <div class="lists"><div><h2>${t("included")}</h2>${ul(a.included ? pick(a.included) : pick(TEXT.includedList), "yes")}</div><div><h2>${t("rules")}</h2>${ul(a.rules ? pick(a.rules) : pick(TEXT.rulesList), "")}</div></div>
+            <h2 class="addr">${esc(a.address ? pick(a.address) : area(a))}</h2><iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(a.pin || `${a.district[0]}, Rabat`)}&hl=${lang}&z=${a.pin ? 16 : 14}&output=embed"></iframe>
+            ${a.mapLink ? `<a class="line" target="_blank" rel="noopener" href="${a.mapLink}">${t("route")}</a>` : ""}${a.airbnb ? ` <a class="line" target="_blank" rel="noopener" href="${a.airbnb}">${t("airbnb")}</a>` : ""}</div>
+          <aside class="box holds-pop" id="box"></aside></div></article>
+      ${a.pin ? walk() : ""}<section class="block"><h2>${t("others")}</h2><div class="cards">${APTS.filter(x => x !== a).slice(0, 3).map(card).join("")}</div></section>`;
+    const box = $("#box"), body = () => {
+      const p = period(), ok = p && Store.isFree(a.id, p.from, p.to); if (!p) return `<p class="ask"><b>${money(Store.price(a.id))}</b> ${t("perNight")}<br><small>${euro ? dirham(Store.price(a.id)) : t("aboutEuro", { p: inEuro(Store.price(a.id)) })}</small></p>`;
+      if (!ok) return `<p class="ask">${t("notFree", { n: esc(nameOf(a)) })}</p>`;
+      const n = p.to - p.from, q = Store.quote(a.id, n); return `<p class="ask"><b>${money(q.total)}</b> ${span(p)}<br><small>${day(p.from)} – ${day(p.to)}, ${euro ? dirham(q.total) : t("aboutEuro", { p: inEuro(q.total) })}</small></p>`;
+    };
+    const lines = () => { const p = period(); if (!p || !Store.isFree(a.id, p.from, p.to)) return ""; return bill(a, p); };
+    const go = () => { const p = period(); if (!p) return `<button type="button" class="pill" data-dates>${t("endCta")}</button>`; if (Store.isFree(a.id, p.from, p.to)) return `<button type="button" class="pill" data-ask>${t("book")}</button>`; const nx = Store.nextFree(a.id, p.from, p.to - p.from); return nx === null ? "" : `<button type="button" class="pill" data-nx="${nx}">${t("useNext", { d: day(nx) })}</button>`; };
+    const draw = soft => { if (!soft) box.innerHTML = `${modes()}<div data-a></div><div class="fields">${fields()}</div><div data-b></div><div data-c></div><p class="fine">${t("noPay")}</p>`; $("[data-a]", box).innerHTML = body(); $("[data-b]", box).innerHTML = lines(); $("[data-c]", box).innerHTML = go(); };
+    wire(box, a.id, draw); draw();
+    box.addEventListener("click", e => {
+      if (e.target.closest("[data-dates]")) return $("[data-open=in]", box).click(); if (e.target.closest("[data-ask]")) return request(a);
+      const x = e.target.closest("[data-nx]"); if (x) { const p = period(); stay.from = +x.dataset.nx; if (stay.mode === "short") stay.to = stay.from + p.to - p.from; draw(); $("[data-ask]", box).focus({ preventScroll: true }); }
+    });
+    $(".mosaic").onclick = e => {
+      const b = e.target.closest("[data-big]"), l = e.target.closest(".lamp"); if (l) { night = !night; l.setAttribute("aria-checked", night); $$(".mosaic [data-big] img").forEach((x, i) => { x.src = src(i); }); return; }
+      if (e.target.closest("[data-3d]")) return visit(a, night); if (b) zoom(list.flatMap(s => [{ src: photo(a, s.file), label: s.label }, ...(s.night ? [{ src: photo(a, s.night), label: `${s.label}, ${t("nightLight").toLowerCase()}` }] : [])]), list.slice(0, +b.dataset.big).reduce((n, s) => n + (s.night ? 2 : 1), 0) + (night && five[+b.dataset.big].night ? 1 : 0), nameOf(a));
+    };
+    wireCards($("#main .block:last-child .cards")); wireWalk();
+  }
+  const bill = (a, p) => { const n = p.to - p.from, q = Store.quote(a.id, n); return `<table class="bill"><tr><td>${money(Store.price(a.id))} × ${many("nights", n)}</td><td>${money(q.base)}</td></tr>${q.discount ? `<tr class="off"><td>${t("discount", { n: Math.round(q.rate * 100) })}</td><td>−${money(q.discount)}</td></tr>` : ""}<tr><td>${t("cleaning")}</td><td>${money(q.cleaning)}</td></tr><tr class="t"><td>${t("totalLabel")}</td><td>${money(q.total)}</td></tr></table>`; };
+
+  /* Photos on the whole screen */
+  function zoom(list, i, title) {
+    const d = $("#zoom"), draw = () => { d.innerHTML = `<header><h2 id="zoom-t">${esc(title)}, ${esc(list[i].label)}</h2><bdi>${i + 1} / ${list.length}</bdi><button type="button" class="x" data-close aria-label="${t("close")}">×</button></header><img src="${list[i].src}" alt="${esc(list[i].label)}"><button type="button" class="round l" data-by="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="round r" data-by="1" aria-label="${t("nextPhoto")}">›</button>`; };
+    const move = by => { i = (i + by + list.length) % list.length; draw(); $(`[data-by="${by}"]`, d).focus(); };
+    d.onclick = e => { const b = e.target.closest("[data-by]"); if (b) move(+b.dataset.by); else if (e.target === d || e.target.closest("[data-close]")) d.close(); };
+    d.onkeydown = e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) move(rtl() ? -by : by); }; draw(); d.showModal();
+  }
+
+  /* The camera walks into the photos: each one has a depth map (walk.js, tour.js) */
+  function visit(a, night) {
+    const d = $("#visit"), list = shots(a), file = i => list[i >> 1][i % 2 ? "night" : "file"] || list[i >> 1].file, hasNight = list.some(s => s.night); let now = 0, tour = null;
+    const scenes = list.flatMap((s, i) => [0, 1].map(k => { const f = `images/apt/${a.id}-${file(2 * i + k)}`; return { photo: `${f}.webp`, depth: `${f}-d.webp`, behind: `${f}-b.webp`, goal: [.5, .52], reach: .22, far: .34 }; }));
+    d.innerHTML = `<img class="flat-pic" src="${scenes[0].photo}" alt=""><canvas aria-hidden="true"></canvas><header><h2 id="visit-t"></h2>${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="x" data-close aria-label="${t("close")}">×</button></header><p>${t("hint3d")}</p><nav>${list.map((s, i) => `<button type="button" data-to="${i}">${esc(s.label)}</button>`).join("")}</nav>`;
+    const go = i => { now = i; const n = 2 * i + (night && list[i].night ? 1 : 0); $("#visit-t").textContent = `${nameOf(a)}, ${list[i].label}`; $$("[data-to]", d).forEach((b, k) => { b.setAttribute("aria-current", k === i); if (k === i) b.scrollIntoView({ block: "nearest", inline: "center" }); }); if (tour) tour.go(n); else $(".flat-pic", d).src = scenes[n].photo; };
+    d.showModal();
+    try { tour = new Tour($("canvas", d), scenes, { still: calm.matches, start: night && list[0].night ? 1 : 0, onReady: () => d.classList.add("live3d") }); tour.near = false; } catch (e) { console.warn("3D:", e.message); }
+    d.onpointermove = e => { if (!tour) return; const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; tour.look = [x * 1.5, -y * 1.2]; tour.turnTo(x); tour.redraw(); };
+    d.onclick = e => { const b = e.target.closest("[data-to]"), l = e.target.closest(".lamp"); if (b) go(+b.dataset.to); if (l) { night = !night; l.setAttribute("aria-checked", night); go(list[now].night ? now : 0); } if (e.target.closest("[data-close]")) d.close(); };
+    d.onkeydown = e => { let by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) go((now + (rtl() ? -by : by) + list.length) % list.length); };
+    d.onclose = () => { tour?.stop(); d.classList.remove("live3d"); d.innerHTML = ""; }; go(0);
+  }
+
+  /* ---------- Booking, then the ticket ---------- */
+  const field = (id, label, extra) => `<div class="field"><label for="f-${id}">${label}</label>${extra === null ? `<textarea id="f-${id}" rows="${id === "msg" ? 5 : 2}" maxlength="600" aria-describedby="e-${id}"></textarea>` : `<input id="f-${id}" ${extra} maxlength="80" aria-describedby="e-${id}">`}<p class="err" id="e-${id}"></p></div>`;
+  function check(form, rules) {
+    form.oninput = e => { const x = $(`#e-${e.target.id.slice(2)}`); if (x) { x.textContent = ""; e.target.removeAttribute("aria-invalid"); } };
+    let bad = null; rules.forEach(([id, wrong, text]) => { $(`#e-${id}`).textContent = wrong ? t(text) : ""; $(`#f-${id}`).setAttribute("aria-invalid", wrong); if (wrong && !bad) bad = id; }); if (bad) $(`#f-${bad}`).focus(); return !bad;
+  }
+  const value = id => $(`#f-${id}`).value.trim(), phoneWrong = v => v.replace(/\D/g, "").length < 8 || /[^\d\s+().-]/.test(v);
+  function request(a) {
+    const p = period(), guests = stay.guests, q = Store.quote(a.id, p.to - p.from);
+    const d = sheet(`${top(t("yourRequest"))}<div class="ask-cols"><div class="recap"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><h3>${esc(nameOf(a))}</h3><p>${day(p.from, LONG)}<br>${day(p.to, LONG)}<br>${many("people", guests)}</p>${bill(a, p)}</div><form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}${field("note", t("note"), null)}<button class="pill">${t("send")}</button><p class="fine">${t("noPay")}</p></form></div>`);
+    const form = $("form", d);
+    form.onsubmit = e => {
+      e.preventDefault(); const name = value("name"), phone = value("phone"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"]])) return;
+      if (!Store.addRequest({ apt: a.id, from: p.from, to: p.to, guests, name, phone, note: value("note"), total: q.total })) say(t("errStore"));
+      d.close(); chrome(); location.hash = `#/billet/${Store.requests[0].key}`;
+    };
+    $("#f-name").focus();
+  }
+  function pass(key) {
+    const r = Store.requests.find(x => x.key === key && x.apt); document.title = `${t("passTitle")}, ${CONFIG.brand}`;
+    if (!r) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("noPass")}</p><a class="pill" href="#/appartements">${t("aptsAll")}</a></section>`; return; }
+    const a = Store.apt(r.apt), ref = r.key.toUpperCase(), n = r.to - r.from;
+    const msg = `${t("wa", { name: r.name, apt: nameOf(a), a: day(r.from, LONG), b: day(r.to, LONG), g: many("people", r.guests), t: dirham(r.total) })}${r.note ? `\n${r.note}` : ""}\n${t("ref", { r: ref })}`;
+    $("#main").innerHTML = `<section class="block page pass"><h1>${t("passTitle")}</h1><div class="ticket ${r.status}"><div class="door"><img src="${photo(a, shots(a)[0].file)}" alt=""></div><div class="ticket-in"><p class="state" role="status">${t(`st_${r.status}`)}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
+        <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div>
+      <p>${t("sentText")}</p><div class="acts"><a class="pill" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}">${t("writeUs")}</a><button type="button" class="pill ghost" data-ics>${t("toCal")}</button><a class="line" href="proprietaire/" target="_blank">${t("owner")}</a></div>${CONFIG.demo ? `<p class="fine">${t("passDemo")}</p>` : ""}</section>`;
+    $("[data-ics]").onclick = () => {
+      const d = x => Store.date(x).toISOString().slice(0, 10).replaceAll("-", ""), clean = s => s.replace(/([,;\\])/g, "\\$1");
+      const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HelloRabat//FR", "BEGIN:VEVENT", `UID:${r.key}@hellorabat`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${d(r.from)}`, `DTEND;VALUE=DATE:${d(r.to)}`, `SUMMARY:${clean(`${CONFIG.brand}, ${nameOf(a)}`)}`, `LOCATION:${clean(a.address ? pick(a.address) : area(a))}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const l = document.createElement("a"); l.href = URL.createObjectURL(new Blob([file], { type: "text/calendar" })); l.download = `hellorabat-${r.key}.ics`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+    };
+  }
+
+  /* ---------- Gallery and contact ---------- */
+  let kind = "";
+  function gallery() {
+    document.title = `${t("navGallery")}, ${CONFIG.brand}`;
+    const groups = [["bed", ["sleep", "bedroom", "twin"]], ["living", ["living", "dining", "desk", "dressing", "hall"]], ["kitchen", ["kitchen"]], ["bath", ["bath", "wc"]]], name = { bed: "bedroom", living: "living", kitchen: "kitchen", bath: "bath" };
+    const list = APTS.flatMap(a => shots(a).flatMap(s => [s.file, s.night].filter(Boolean).map(f => ({ a, s, src: photo(a, f), small: photo(a, f, true), label: `${nameOf(a)}, ${s.label}`, group: groups.find(g => g[1].includes(s.room))[0] }))));
+    const draw = () => {
+      const now = list.filter(x => !kind || x.group === kind);
+      $("#main").innerHTML = `<section class="block page"><h1>${t("galleryTitle")}</h1><div class="chips" role="group" aria-label="${t("filter")}">${[["", t("all")], ...groups.map(([g]) => [g, pick(TEXT.rooms[name[g]])])].map(([k, w]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${w} <small>${k ? list.filter(x => x.group === k).length : list.length}</small></button>`).join("")}</div>
+        <div class="masonry">${now.map((x, i) => `<button type="button" data-i="${i}" aria-label="${esc(t("openPhoto", { n: x.label }))}"><img loading="lazy" src="${x.small}" alt="" width="${x.s.wide ? 800 : 600}" height="${x.s.wide ? (x.a.gallery ? 600 : 534) : 800}"><span>${esc(x.label)}</span></button>`).join("")}</div>${CONFIG.demo ? `<p class="fine">${t("creditsText")}</p>` : ""}</section>`;
+      $("#main .chips").onclick = e => { const b = e.target.closest("[data-kind]"); if (b) { kind = b.dataset.kind; draw(); $(`[data-kind="${kind}"]`).focus({ preventScroll: true }); } };
+      $(".masonry").onclick = e => { const b = e.target.closest("[data-i]"); if (b) zoom(now.map(x => ({ src: x.src, label: x.s.label })), +b.dataset.i, nameOf(now[+b.dataset.i].a)); };
+    };
+    draw();
+  }
+  function contact() {
+    document.title = `${t("navContact")}, ${CONFIG.brand}`;
+    $("#main").innerHTML = `<section class="block page contact"><div><h1>${t("contactTitle")}</h1><p>${t("contactText")}</p></div><form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("reach", t("reach"), 'autocomplete="email"')}${field("msg", t("message"), null)}<button class="pill">${t("sendMsg")}</button></form></section>`;
+    const f = $("#main form");
+    f.onsubmit = e => {
+      e.preventDefault(); const name = value("name"), reach = value("reach"), msg = value("msg");
+      if (!check(f, [["name", name.length < 2, "errName"], ["reach", !/^\S+@\S+\.\S+$/.test(reach) && phoneWrong(reach), "errReach"], ["msg", msg.length < 3, "errMsg"]])) return;
+      const ok = Store.addRequest({ apt: "", name, phone: reach, note: msg });
+      f.innerHTML = `<h2 tabindex="-1">${t(ok ? "msgSaved" : "yourRequest")}</h2><p>${ok && CONFIG.demo ? t("msgDemo") : ok ? "" : t("errStore")}</p><a class="pill" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`${msg}\n${name}`)}">${t("writeUs")}</a>`; $("h2", f).focus();
+    };
+  }
+
+  /* ---------- Pages ---------- */
+  function route(stayHere) {
+    closePop(); hero?.stop(); hero = null; if (!stayHere) document.body.classList.remove("evening"); const [page = "", id] = location.hash.replace(/^#\/?/, "").split("/"), a = page === "appartement" && APTS.find(x => x.id === id);
+    if (a) flat(a); else if (page === "appartements") flats(); else if (page === "galerie") gallery(); else if (page === "contact") contact(); else if (page === "billet") pass(id); else home();
+    document.body.dataset.page = page; mark(); tray();
+    if (stayHere) return;
+    const part = ["services", "rabat"].includes(page) && $(`#${page}`);
+    if (part) { seen = true; $(".hero").classList.remove("opening"); part.scrollIntoView({ behavior: "instant" }); } else { scrollTo({ top: 0, behavior: "instant" }); if (page) $("#main").focus({ preventScroll: true }); }
+  }
+  $("#skip").onclick = e => { e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); };
+  addEventListener("hashchange", () => route());
+  addEventListener("scroll", () => document.body.classList.toggle("moved", scrollY > 30), { passive: true });
+  addEventListener("storage", () => { Store.reload(); chrome(); route(true); });
+  chrome(); route();
+})();
