@@ -3,7 +3,7 @@
 Six apartments to rent, shown as six windows of a building. A lit window is a free apartment for the chosen dates.
 Plain HTML, CSS and JavaScript. No build step.
 
-The opening is a real photo of the Kasbah of the Udayas with a depth map: the name stands behind the houses, night falls with the scroll, windows light up, the camera flies to the building (`js/city.js`, own small WebGL shader). Without WebGL a still picture is shown; with reduced motion nothing moves.
+The opening is a real photo of the Hassan Tower with a depth map: the name stands behind the columns, night falls with the scroll, the tower lights up, the camera moves in and the building appears (`js/city.js`, own small WebGL shader). Without WebGL a still picture is shown; with reduced motion nothing moves.
 
     index.html            page shell
     css/style.css         design
@@ -25,7 +25,7 @@ The opening is a real photo of the Kasbah of the Udayas with a depth map: the na
 - Requests, closed nights and prices are kept in one browser only. A real site needs a small server and a password for the owner's page: replace `load()` and `save()` in `js/store.js`. There is no online payment.
 
 ## Photos (Pexels, free commercial use)
-Opening 14722175, its sky replaced by 19068576; night, lit windows and depth added by retouching (scripts: source-tools/ in the project files). Depth map made with Depth Anything V2 Small (Apache 2.0).
+Opening 20580492 (straightened, scaffold hidden), its sky replaced by 19068576; night, floodlights and depth added by retouching (script: source-tools/tour.py in the project files). The closing picture is 14722175. Depth map made with Depth Anything V2 Small (Apache 2.0).
 Facade 8983882 (mirrored, wall extended, dusk version made from it).
 Le Secret uses the client's own photos (white rounded corners cropped out). Zitoun 41380032 41380027 41380025 41380023.
 Louz 18470969 18470980 18470955 18470954 18470965. Rommane 7534559 7534540 7534562 7534541 7534552 7534565.

@@ -1,10 +1,10 @@
-/* The opening: a real photograph of the Kasbah of the Udayas with depth, the name standing behind it,
+/* The opening: a real photograph of the Hassan Tower with depth, the name standing behind the columns,
    evening falling as the visitor scrolls, and the camera flying in. Plain WebGL, no library.
    City(canvas, options) -> { set({ night, dolly, rise }), stop() } or null when WebGL is missing. */
 const City = (canvas, { folder, lines, font, onReady }) => {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
-  const ASPECT = 2900 / 1288;
+  const ASPECT = 2900 / 1230;
   const small = Math.min(innerWidth, innerHeight) < 700;
   const FRAG = `
   precision highp float;
@@ -53,8 +53,8 @@ const City = (canvas, { folder, lines, font, onReady }) => {
     if (u.x > -.2 && u.x < 1.2 && u.y > 0.) {
       vec2 e = vec2(u.x < 0. ? -u.x : u.x > 1. ? 2. - u.x : u.x, min(u.y, .998));
       vec4 t = texture2D(town, e); vec3 m = texture2D(relief, e).rgb; vec3 l = texture2D(spill, e).rgb;
-      vec3 g = pow(t.rgb, vec3(1.18));
-      vec3 gold = g * vec3(1.10, .965, .84) * 1.02 + vec3(.05, .018, .0) * (1. - e.y);
+      vec3 g = pow(t.rgb, vec3(1.18)), sun = pow(t.rgb, vec3(1.02));
+      vec3 gold = sun * vec3(1.16, .99, .84) * 1.08 + vec3(.05, .018, .0) * (1. - e.y);
       float luma = dot(g, vec3(.3, .59, .11));
       vec3 blue = mix(vec3(luma), g, .4) * vec3(.13, .215, .46) + vec3(.004, .012, .04);
       float lamps = smoothstep(.35, .95, night);
@@ -62,7 +62,7 @@ const City = (canvas, { folder, lines, font, onReady }) => {
       vec3 k = mix(gold, blue, night);
       /* each window has its own moment */
       float on = smoothstep(m.b * .72 + .16, m.b * .72 + .22, night) * step(.02, m.b);
-      vec3 lit = mix(vec3(1., .66, .27), vec3(1., .84, .52), fract(m.b * 7.)) * (.75 + .55 * luma);
+      vec3 lit = mix(vec3(1., .66, .27), vec3(1., .84, .52), fract(m.b * 7.)) * (1.02 + .3 * luma);
       k = mix(k, lit, clamp(m.g * 1.15, 0., 1.) * on);
       float shade = smoothstep(.55, 1., p.y / size.y);
       k *= 1. - shade * .5;
@@ -102,21 +102,22 @@ const City = (canvas, { folder, lines, font, onReady }) => {
     canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const tall = W / H < 1;
-    /* Where the roofs begin, and how large the town must be to fill the rest */
-    const roof = H * (tall ? .43 : .405), w = Math.max(W * 1.1, (H - roof) * 1.04 * ASPECT, tall ? W * 2.9 : 0), h = w / ASPECT;
-    const look = tall ? .40 : .5;
-    box.place = [W * .5 - w * look, roof, w, h];
-    if (box.place[0] > -W * .03) box.place[0] = -W * .03;
-    box.aim = [box.place[0] + w * .385, roof + h * .135];
-    const sh = roof + h * .26 + H * .02, sw = Math.max(W * 1.12, sh * 4.9);
+    /* The tower keeps its place: left of the name on a wide screen, under it on a tall one */
+    const TOWER = .258, w = tall ? Math.max(H * .56 * ASPECT, W * 1.6) : Math.max(W * 1.08, H * .93 * ASPECT), h = w / ASPECT, roof = tall ? H * .905 - h : H * 1.03 - h;
+    const left = Math.min(-W * .03, Math.max(W * 1.03 - w, W * (tall ? .5 : .235) - w * TOWER));
+    box.place = [left, roof, w, h];
+    box.aim = [left + w * .269, roof + h * .325];
+    const sh = roof + h * .80 + H * .02, sw = Math.max(W * 1.12, sh * 4.9);
     box.sky = [W * .5 - sw * .4, -H * .02, sw, sh];
     if (box.sky[0] > -W * .05) box.sky[0] = -W * .05;
     /* The name is drawn once, as large as the screen allows */
-    const text = tall ? lines : [lines.join("\u2009")], cv = document.createElement("canvas"), cx = cv.getContext("2d");
+    const text = lines, cv = document.createElement("canvas"), cx = cv.getContext("2d");
+    const side = left + w * .334; // Right edge of the tower
+    const base = tall ? roof + h * .085 : roof + h * .70, head = W < 600 ? 122 : 104; // Kept clear of the menu
     const spec = px => `750 ${px}px ${font}`;
     cx.font = spec(100); cx.letterSpacing = "-4.5px";
     const widest = Math.max(...text.map(l => cx.measureText(l).width)) / 100;
-    const px = Math.min(W * (tall ? .90 : .93) / widest, H * (tall ? .2 : .40)), lead = px * .84;
+    const px = Math.min((tall ? W * .90 : W * .965 - side) / widest, H * (tall ? .19 : .36), (base - head) / 1.6), lead = px * .84;
     const pad = px * .35, nw = widest * px + pad * 2, nh = lead * (text.length - 1) + px * .82 + pad * 2, q = Math.min(ratio, 2400 / nw);
     cv.width = Math.ceil(nw * q); cv.height = Math.ceil(nh * q);
     const write = () => { cx.setTransform(q, 0, 0, q, 0, 0); cx.font = spec(px); cx.letterSpacing = `${-.045 * px}px`; cx.textAlign = "left"; cx.textBaseline = "alphabetic"; text.forEach((l, i) => cx.fillText(l, pad, pad + px * .74 + i * lead)); };
@@ -125,8 +126,7 @@ const City = (canvas, { folder, lines, font, onReady }) => {
     cx.globalCompositeOperation = "lighter";
     cx.fillStyle = "#0b0"; cx.filter = `blur(${px * .09 * q}px)`; write(); cx.filter = "none";
     cx.fillStyle = "#f00"; write();
-    const base = roof + (tall ? h * .012 : h * .035);
-    box.name = [(W - nw) / 2, base - (pad + px * .74 + (text.length - 1) * lead), nw, nh];
+    box.name = [tall ? (W - nw) / 2 : (side + W * .965 - nw) / 2, base - (pad + px * .74 + (text.length - 1) * lead), nw, nh];
     upload(4, "name", cv);
   }
   function draw() {
@@ -147,7 +147,7 @@ const City = (canvas, { folder, lines, font, onReady }) => {
   const load = file => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = folder + file; });
   const resize = () => { if (dead) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (w === W && Math.abs(h - H) < 1) return; layout(); ask(); };
   const watch = new ResizeObserver(resize);
-  Promise.all([load(small ? "kasbah-s.webp" : "kasbah.webp"), load("relief.webp"), load("lueur.webp"), load("ciel.webp"), document.fonts.load(`750 100px ${font}`, lines.join(""))]).then(([town, relief, spill, sky]) => {
+  Promise.all([load(small ? "tour-hassan-s.webp" : "tour-hassan.webp"), load("relief.webp"), load("lueur.webp"), load("ciel.webp"), document.fonts.load(`750 100px ${font}`, lines.join(""))]).then(([town, relief, spill, sky]) => {
     if (dead) return;
     upload(0, "town", town); upload(1, "relief", relief); upload(2, "spill", spill); upload(3, "sky", sky);
     layout(); ready = true; watch.observe(canvas); ask();

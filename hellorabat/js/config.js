@@ -121,7 +121,7 @@ const CONFIG = {
 
   /* Shown on the photo credits page. Numbers are Pexels photo ids. */
   credits: [
-    [["Rabat au coucher du soleil (ciel remplacé, fenêtres allumées par retouche)", "Rabat at sunset (sky replaced, windows lit by retouching)", "Rabat al atardecer (cielo sustituido, ventanas encendidas con retoque)", "الرباط عند الغروب (تم تغيير السماء وإضاءة النوافذ بالتعديل)"], [14722175, 19068576]],
+    [["Tour Hassan (redressée, ciel remplacé, nuit ajoutée par retouche)", "Hassan Tower (straightened, sky replaced, night added by retouching)", "Torre Hasán (enderezada, cielo sustituido, noche añadida con retoque)", "صومعة حسان (تم تقويم الصورة وتغيير السماء وإضافة الليل بالتعديل)"], [20580492, 14722175, 19068576]],
     [["Façade aux six fenêtres (retouchée)", "Building with six windows (retouched)", "Fachada de seis ventanas (retocada)", "واجهة النوافذ الست (معدلة)"], [8983882]],
     [["Rabat, les lieux", "Rabat, the sights", "Rabat, los lugares", "معالم الرباط"], [12504063, 31027327, 14722175, 30550618, 34024382, 30460910, 19068578, 34011222]],
     [["Naânaâ", "Naânaâ", "Naânaâ", "نعناع"], [10117724, 10117722, 10117726, 10117736]],

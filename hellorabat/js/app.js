@@ -166,7 +166,7 @@
   }
 
   /* ---------- Home ---------- */
-  /* The opening: sunset over the Kasbah, night falls with the scroll, the camera flies to our building */
+  /* The opening: sunset over the Hassan Tower, night falls with the scroll, the camera flies to our building */
   let city = null, unwatch = null, greeted = false;
   const ARRIVED = .84; // Part of the opening after which the building is there and its windows can be clicked
   const ramp = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
