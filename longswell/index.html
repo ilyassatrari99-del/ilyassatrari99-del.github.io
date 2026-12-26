@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longswell, crewed yachts by the day</title>
+<meta name="description" content="Four crewed yachts on one stretch of sea. Change the hour, raise the wind, step aboard, then plan the day on a chart.">
+<meta name="theme-color" content="#0f3a5c">
+<meta property="og:title" content="Longswell, crewed yachts by the day">
+<meta property="og:description" content="Change the hour, raise the wind, step aboard, then plan the day on a chart.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#plan">Skip to the chart</a>
+<main id="top">
+  <section class="sail" id="sail" aria-label="The yachts">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <canvas id="room" aria-hidden="true" hidden></canvas>
+      <img class="flat" id="flat" alt="" hidden>
+
+      <nav class="nav" id="nav" aria-label="Main">
+        <a class="mark" href="#top">Longswell</a>
+        <a href="#plan">Plan a day</a>
+        <a href="#ask">Ask for a date</a>
+      </nav>
+
+      <h1 class="hello" id="hello">Take the whole yacht. Bring it back at sunset.</h1>
+
+      <div class="plate" id="plate">
+        <div aria-live="polite"><h2 id="who"></h2><p id="kind"></p><p id="line"></p></div>
+        <div class="does">
+          <button class="btn" type="button" id="aboard">Step aboard</button>
+          <button class="btn plain" type="button" id="jump">Jump in</button>
+        </div>
+      </div>
+
+      <div class="dials" id="dials">
+        <label for="hour">Time of day <output id="hour-out" for="hour"></output></label>
+        <input type="range" id="hour" min="8" max="21" step=".05" value="10">
+        <label for="wind">Wind <output id="wind-out" for="wind"></output></label>
+        <input type="range" id="wind" min="0" max="1" step=".01" value=".16">
+      </div>
+
+      <div class="inside" id="inside" hidden>
+        <p id="place" role="status"></p>
+        <div class="does">
+          <button class="btn" type="button" id="next">Next room</button>
+          <button class="btn plain" type="button" id="leave">Back to the water</button>
+        </div>
+      </div>
+      <div class="below" id="below" hidden>
+        <p role="status">Four metres down, 24 degrees. The ladder is behind you.</p>
+        <button class="btn" type="button" id="up">Come up</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="plan" id="plan" aria-labelledby="plan-h">
+    <div class="sheet" id="sheet"></div>
+    <form class="log" id="ask" novalidate>
+      <h2 id="plan-h">Where to?</h2>
+      <p class="hint" id="hint">Tap a place on the chart. Tap more to add stops.</p>
+      <fieldset class="fleet" id="fleet"><legend class="hush">Which yacht</legend></fieldset>
+      <ol class="legs" id="legs"></ol>
+      <dl class="sums">
+        <div><dt>Under way</dt><dd id="way"></dd></div>
+        <div><dt>Left for swimming</dt><dd id="swim"></dd></div>
+        <div><dt>Yacht and crew</dt><dd id="hire"></dd></div>
+        <div><dt>Fuel</dt><dd id="fuel"></dd></div>
+      </dl>
+      <p class="total" id="total" role="status"></p>
+      <button class="tip" type="button" id="tip" hidden></button>
+      <div class="fields">
+        <label>Date<input type="date" id="date" required></label>
+        <div class="count" role="group" aria-label="Guests"><span>Guests</span><button type="button" data-d="-1" aria-label="One guest fewer">&minus;</button><output id="guests"></output><button type="button" data-d="1" aria-label="One guest more">+</button></div>
+        <label class="full">Your name<input type="text" id="name" autocomplete="name" required maxlength="60"></label>
+      </div>
+      <button class="btn go" type="submit">Ask for this day</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </section>
+
+  <section class="terms" aria-label="Good to know">
+    <dl>
+      <div><dt>What the price covers</dt><dd>The yacht, the crew, towels, ice, snorkels and the small boat. Fuel is on the chart. Food is what the market had that morning, at cost.</dd></div>
+      <div><dt>If the weather turns</dt><dd>The captain decides by seven in the morning. If we stay in, you pick another day or get everything back.</dd></div>
+      <div><dt>If you change your mind</dt><dd>Free until fourteen days before. After that we keep a third.</dd></div>
+      <div><dt>Children, dogs, bad sailors</dt><dd>All welcome. Tern moves the least, Marigold the most.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer id="foot">
+  <p>Longswell is invented. This site is a design demo by ilyas codes, and none of these yachts can be hired here. The yachts, skies and rooms are real photographs from Pexels, taken on different boats in different places. The chart shows islands that do not exist, so please do not steer by it.</p>
+</footer>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/depth.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/main.js"></script>
+<script src="js/chart.js"></script>
+</body>
+</html>
