@@ -1,68 +1,225 @@
+/* The agency's side of the site. Each account sees only its own sections.
+   This is a proposal without passwords: on a real site the server checks who asks, not this file. */
 (() => {
-  "use strict";
-  const $ = s => document.querySelector(s);
-  const DAYS = 14;
-  let start = Store.today, timer;
-  const fmt = (n, o) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...o }).format(Store.date(n));
-  const name = a => a.name[0];
-  const LABEL = { free: "libre", booked: "réservé", request: "réservé par une demande acceptée", closed: "fermé" };
-  const say = text => { $("#say").textContent = text; clearTimeout(timer); timer = setTimeout(() => { $("#say").textContent = ""; }, 4500); };
-  const FAIL = "Votre navigateur bloque l’enregistrement. Le changement sera perdu en quittant la page.";
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const nf = new Intl.NumberFormat("fr-FR"), dh = n => `${nf.format(Math.round(n))} DH`, nb = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  const f = o => { const x = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...o }); return n => x.format(Store.date(n)); };
+  const short = f({ day: "numeric", month: "short" }), long = f({ weekday: "long", day: "numeric", month: "long" }), full = f({ day: "numeric", month: "long", year: "numeric" });
+  const when = at => new Date(at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const box = $("#box"), ROLE = { admin: "Administrateur", commercial: "Commercial", accueil: "Accueil", menage: "Ménage" };
+  const STATE = { new: ["wait", "À traiter"], accepted: ["ok", "Acceptée"], refused: ["no", "Refusée"], cancelled: ["no", "Annulée"], done: ["", "Lu"] };
+  const PAGES = [["jour", "Aujourd’hui", "admin accueil menage"], ["reservations", "Réservations", "admin commercial"], ["calendrier", "Calendrier", "admin commercial accueil"], ["appartements", "Appartements", "admin"], ["tarifs", "Tarifs", "admin"], ["commissions", "Commissions", "admin commercial"], ["equipe", "Équipe", "admin"], ["chiffres", "Chiffres", "admin"], ["historique", "Historique", "admin"]];
+  let me, tab = "new", planFrom = Store.today, span = 6;
+  const kept = () => { try { return sessionStorage.getItem("hellorabat-plus-as"); } catch { return null; } };
+  const enter = id => { const on = Store.staff.filter(s => s.active); me = on.find(s => s.id === id) || on.find(s => s.role === "admin") || { id: "", name: "Propriétaire", role: "admin" }; Store.as(me.name); try { sessionStorage.setItem("hellorabat-plus-as", me.id); } catch { /* asked again next time */ } };
+  const admin = () => me.role === "admin", can = p => PAGES.find(x => x[0] === p)?.[2].split(" ").includes(me.role), here = () => { const p = location.hash.slice(2); return can(p) ? p : PAGES.find(x => can(x[0]))[0]; };
+  const say = t => { $("#say").textContent = ""; $("#say").textContent = t; clearTimeout(say.t); say.t = setTimeout(() => { $("#say").textContent = ""; }, 4500); };
+  const done = (ok, yes, no = "Impossible d’enregistrer : la mémoire du navigateur est pleine ou bloquée.") => { if (ok) { box.close(); draw(); } say(ok ? yes : no); return ok; };
 
-  function grid(focus) {
-    const days = Array.from({ length: DAYS }, (_, i) => start + i);
-    $("#prev").disabled = start <= Store.today;
-    $("#grid").innerHTML = `<thead><tr><td></td>${days.map(n => { const w = Store.date(n).getUTCDay(); return `<th scope="col" class="${w === 0 || w === 6 ? "we" : ""}">${fmt(n, { weekday: "short" })}<br>${fmt(n, { day: "numeric", month: "short" })}</th>`; }).join("")}</tr></thead><tbody>${CONFIG.apartments.map(a =>
-      `<tr style="--c:${a.color}"><th scope="row"><b>${name(a)}</b><label><input type="number" inputmode="numeric" min="50" max="20000" step="10" value="${Store.price(a.id)}" data-price="${a.id}" aria-label="Prix d’une nuit, ${name(a)}">DH</label></th>${days.map(n => {
-        const s = Store.night(a.id, n);
-        return `<td><button type="button" class="${s}" data-apt="${a.id}" data-n="${n}" aria-label="${name(a)}, ${fmt(n, { day: "numeric", month: "long" })}, ${LABEL[s]}"></button></td>`;
-      }).join("")}</tr>`).join("")}</tbody>`;
-    if (focus) $(`[data-apt="${focus[0]}"][data-n="${focus[1]}"]`)?.focus();
+  /* A salesperson sees only the bookings they brought */
+  const mine = () => Store.requests.filter(r => admin() || (me.partner && r.by === me.partner));
+  const files = a => a.photos?.length ? a.photos : a.gallery ? a.gallery.map(g => g.photo) : (a.rooms || []).map(r => r.file || r);
+  const src = (a, file) => file.startsWith("data:image/") ? file : `../images/apt/${a.id}-${file}-s.webp`;
+  const opts = (list, v) => list.map(([k, w]) => `<option value="${esc(k)}"${String(k) === String(v ?? "") ? " selected" : ""}>${esc(w)}</option>`).join("");
+  const homes = v => opts(Store.every().map(a => [a.id, a.name[0]]), v), bringers = v => opts([["", "Direct, sans apporteur"], ...Store.partners.filter(p => p.active || p.id === v).map(p => [p.id, p.name])], v);
+  const rateOf = c => c.type === "fix" ? `${dh(c.value)} par réservation` : `${nf.format(c.value)} %`;
+  const tag = s => `<span class="tag ${STATE[s][0]}">${STATE[s][1]}</span>`;
+  const title = (h, lead, acts = "") => `<div class="title"><div><h1>${h}</h1><p class="lead">${lead}</p></div><div>${acts}</div></div>`;
+  const input = (k, label, v = "", more = "") => `<label>${label}<input name="${k}" value="${esc(v)}" ${more}></label>`;
+
+  /* ---------- Files: a leading = + - @ is neutralised, spreadsheets would run it ---------- */
+  function csv(name, rows) {
+    const cell = v => { let s = String(v ?? ""); if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = `${name}-${Store.iso(Store.today)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say("Fichier téléchargé.");
   }
-  function requests() {
-    const box = $("#requests"); box.replaceChildren();
-    if (!Store.requests.length) {
-      const p = document.createElement("p"); p.className = "empty"; p.textContent = "Aucune demande. Faites-en une depuis le site, elle arrivera ici."; box.append(p); return;
-    }
-    for (const r of Store.requests) {
-      const a = Store.apt(r.apt); if (!a && r.apt) continue;
-      const el = document.createElement("article"), info = document.createElement("div"), acts = document.createElement("div");
-      el.className = `req ${r.status}`; acts.className = "acts";
-      /* Visitor text goes in as text only, never as HTML */
-      const add = (tag, text) => { const x = document.createElement(tag); x.textContent = text; info.append(x); };
-      add("b", a ? `${r.name}, ${name(a)}` : `${r.name}, message`);
-      if (a) add("p", `Du ${fmt(r.from, { day: "numeric", month: "long" })} au ${fmt(r.to, { day: "numeric", month: "long" })}, ${r.guests} pers., ${r.total} DH`);
-      add("p", r.phone); if (r.note) add("p", r.note);
-      if (r.status === "new") {
-        for (const [status, text, cls] of a ? [["accepted", "Accepter", "btn"], ["refused", "Refuser", "btn no"]] : [["done", "Marquer comme lu", "btn no"]]) {
-          const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text;
-          b.onclick = () => {
-            const free = status !== "accepted" || Store.isFree(r.apt, r.from, r.to), saved = Store.answer(r.key, status);
-            say(!free ? "Ces nuits ne sont plus libres. Rouvrez-les ou refusez la demande." : !saved ? FAIL : status === "accepted" ? `Accepté. ${name(a)} n’est plus proposé à ces dates.` : status === "done" ? "Message lu." : "Demande refusée.");
-            requests(); grid();
-          };
-          acts.append(b);
-        }
-      } else acts.textContent = { accepted: "Acceptée", refused: "Refusée", done: "Lu" }[r.status];
-      el.append(info, acts); box.append(el);
-    }
+  const listing = list => [["Arrivée", "Départ", "Nuits", "Appartement", "Client", "Téléphone", "E-mail", "Voyageurs", "Total DH", "Apporteur", "Commission DH", "Commission payée", "État"], ...list.filter(r => r.apt).map(r => [Store.iso(r.from), Store.iso(r.to), r.to - r.from, Store.label(r.apt), r.name, r.phone, r.mail || "", r.guests, r.total, Store.partner(r.by)?.name || "Direct", r.com || 0, r.paid ? "oui" : "non", STATE[r.status][1]])];
+
+  /* ---------- Today: arrivals, departures, cleaning ---------- */
+  function jour() {
+    const kinds = { menage: ["clean"], accueil: ["in", "out", "clean"], admin: ["in", "out", "clean"] }[me.role], WORD = { in: "Arrivée", out: "Départ", clean: "Ménage" };
+    const all = Store.requests.filter(r => r.apt && r.status === "accepted").flatMap(r => kinds.map(k => ({ k, r, id: `${r.key}:${k}`, day: k === "in" ? r.from : r.to })));
+    const team = Store.staff.filter(s => s.active && ["accueil", "menage"].includes(s.role)), order = { out: 0, clean: 1, in: 2 };
+    const days = Array.from({ length: 7 }, (_, i) => Store.today + i).map(n => [n, all.filter(t => t.day === n && (me.role !== "menage" || !Store.tasks[t.id]?.staff || Store.tasks[t.id].staff === me.id)).sort((a, b) => order[a.k] - order[b.k])]);
+    const line = ({ k, r, id }) => { const s = Store.tasks[id] || {}, what = `${WORD[k]} ${Store.label(r.apt)}`;
+      return `<li class="${s.done ? "off" : ""}"><input type="checkbox" data-tick="${id}" data-what="${esc(what)}" aria-label="${esc(what)}, fait"${s.done ? " checked" : ""}><span class="tag ${k === "in" ? "ok" : k === "out" ? "wait" : ""}">${WORD[k]}</span><span><strong>${esc(Store.label(r.apt))}</strong><small>${k === "clean" ? `après le départ, ${nb(r.guests, "voyageur")}` : `${esc(r.name)}, ${nb(r.guests, "voyageur")}, ${esc(r.phone)}`}${s.done ? `. Fait par ${esc(s.done.who)}, ${when(s.done.at)}` : ""}</small></span>${me.role === "menage" ? `<span>${s.staff ? "Pour vous" : "À prendre"}</span>` : `<select data-assign="${id}" data-what="${esc(what)}" aria-label="Confier : ${esc(what)}">${opts([["", "Confier à…"], ...team.map(p => [p.id, p.name])], s.staff)}</select>`}</li>`; };
+    const today = days[0][1];
+    return title("Aujourd’hui", `${long(Store.today)} : ${today.length ? `${nb(today.length, "tâche")}, ${nb(today.filter(t => Store.tasks[t.id]?.done).length, "faite")}.` : "rien de prévu."}`) + days.map(([n, l], i) => l.length || !i ? `<section class="day"><h2>${["Aujourd’hui", "Demain"][i] || long(n)}</h2>${l.length ? `<ul>${l.map(line).join("")}</ul>` : `<p class="empty">Aucune arrivée, aucun départ. Les prochaines tâches sont plus bas.</p>`}</section>` : "").join("");
   }
-  $("#grid").onclick = e => {
-    const b = e.target.closest("[data-n]"); if (!b) return;
-    const { apt, n } = b.dataset;
-    if (Store.night(apt, +n) === "request") return say("Cette nuit vient d’une demande acceptée. Elle reste réservée.");
-    say(Store.toggleNight(apt, +n) ? `${name(Store.apt(apt))}, ${fmt(+n, { day: "numeric", month: "long" })} : ${LABEL[Store.night(apt, +n)]}.` : FAIL);
-    grid([apt, n]);
-  };
-  $("#grid").onchange = e => {
-    const id = e.target.dataset.price; if (!id) return;
-    const v = Math.round(+e.target.value);
-    if (!(v >= 50 && v <= 20000)) { e.target.value = Store.price(id); return say("Le prix doit être entre 50 et 20 000 DH."); }
-    say(Store.setPrice(id, v) ? `${name(Store.apt(id))} : ${v} DH la nuit.` : FAIL);
-  };
-  $("#prev").onclick = () => { start = Math.max(Store.today, start - DAYS); grid(); };
-  $("#next").onclick = () => { start += DAYS; grid(); };
-  $("#reset").onclick = () => { say(Store.reset() ? "L’exemple est remis à zéro." : FAIL); requests(); grid(); };
-  addEventListener("storage", () => { Store.reload(); requests(); grid(); });
-  requests(); grid();
+
+  /* ---------- Bookings ---------- */
+  function reservations() {
+    const all = mine(), t = Store.today, sets = { new: ["À traiter", r => r.status === "new"], next: ["En cours et à venir", r => r.status === "accepted" && r.to > t], past: ["Passées", r => r.status === "accepted" && r.to <= t], off: ["Refusées ou annulées", r => ["refused", "cancelled", "done"].includes(r.status)] };
+    const list = all.filter(sets[tab][1]).sort((a, b) => tab === "next" ? a.from - b.from : tab === "past" ? b.from - a.from : b.at - a.at);
+    const body = !list.length ? `<p class="empty">${tab === "new" ? "Aucune demande à traiter. Une demande envoyée depuis le site arrive ici." : "Aucune réservation dans cette liste."}</p>`
+      : tab === "new" ? `<div class="asks">${list.map(r => r.apt ? `<article class="ask-card"><div><h3>${esc(r.name)}</h3><small>${esc(r.phone)}${r.mail ? `, ${esc(r.mail)}` : ""}</small>${r.note ? `<p>« ${esc(r.note)} »</p>` : ""}</div><div><strong>${esc(Store.label(r.apt))}, ${dh(r.total)}</strong><small>${full(r.from)} au ${full(r.to)}, ${nb(r.to - r.from, "nuit")}, ${nb(r.guests, "voyageur")}</small><small>Apporteur : ${esc(Store.partner(r.by)?.name || "aucun, demande directe")}</small></div><div class="row-acts">${admin() ? `<button class="pill" data-answer="${r.key}" data-to="accepted">Accepter</button><button class="line" data-answer="${r.key}" data-to="refused">Refuser</button>` : ""}<button class="line" data-mail="${r.key}">Messages</button></div></article>` : `<article class="ask-card"><div><h3>${esc(r.name)}</h3><small>${esc(r.phone)}</small></div><p>${esc(r.note)}</p><div class="row-acts">${admin() ? `<button class="line" data-answer="${r.key}" data-to="done">Marquer comme lu</button>` : ""}</div></article>`).join("")}</div>`
+      : `<div class="panel"><table class="wide-t"><thead><tr><th>Séjour</th><th>Client</th><th>Appartement</th><th>Apporteur</th><th class="n">Total</th><th class="n">Commission</th><th></th></tr></thead><tbody>${list.map(r => `<tr><td data-l="Séjour"><span>${short(r.from)} – ${short(r.to)}${r.from <= t && r.to > t ? ' <span class="tag ok">Sur place</span>' : ""}${tab === "off" ? ` ${tag(r.status)}` : ""}</span></td><td data-l="Client">${esc(r.name)}</td><td data-l="Appartement">${r.apt ? esc(Store.label(r.apt)) : "Message"}</td><td data-l="Apporteur">${admin() && r.status === "accepted" && !r.paid ? `<select data-credit="${r.key}" aria-label="Apporteur de ${esc(r.name)}">${bringers(r.by)}</select>` : esc(Store.partner(r.by)?.name || "Direct")}</td><td class="n" data-l="Total">${r.apt ? dh(r.total) : ""}</td><td class="n" data-l="Commission">${r.by && r.status === "accepted" ? `${dh(r.com)} ${r.paid ? "(payée)" : ""}` : "–"}</td><td><div class="row-acts">${r.apt ? `<button class="line" data-mail="${r.key}">Messages</button>` : ""}${admin() && tab === "next" ? `<button class="line" data-answer="${r.key}" data-to="cancelled">Annuler</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`;
+    return title(admin() ? "Réservations" : "Mes réservations", admin() ? "Accepter une demande bloque les nuits sur le site : deux clients ne peuvent pas prendre les mêmes dates." : "Les séjours que vous avez apportés.", `<button class="pill" data-new-booking>Ajouter une réservation</button><button class="line" data-csv="bookings">Exporter (CSV)</button>`)
+      + `<div class="tabs">${Object.entries(sets).map(([k, [w, fn]]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${w} (${all.filter(fn).length})</button>`).join("")}</div>${body}`;
+  }
+
+  /* The messages a real site would send by itself */
+  const MAIL = {
+    fr: { new: ["Votre demande est bien reçue", "Nous vérifions et revenons vers vous très vite."], accepted: ["Votre séjour est confirmé", "Le paiement se fait par virement ou sur place, à l’arrivée."], refused: ["Votre demande", "Cet appartement n’est pas disponible à ces dates. Répondez à ce message pour d’autres dates."], hi: "Bonjour", ap: "Appartement", d: "Dates", t: "Total" },
+    en: { new: ["We have received your request", "We are checking and will come back to you very soon."], accepted: ["Your stay is confirmed", "You can pay by bank transfer or on arrival."], refused: ["Your request", "This apartment is not available on these dates. Reply to this message for other dates."], hi: "Hello", ap: "Apartment", d: "Dates", t: "Total" },
+    es: { new: ["Hemos recibido su solicitud", "La revisamos y le respondemos muy pronto."], accepted: ["Su estancia está confirmada", "El pago se hace por transferencia o a la llegada."], refused: ["Su solicitud", "Este apartamento no está disponible en esas fechas. Responda a este mensaje para otras fechas."], hi: "Hola", ap: "Apartamento", d: "Fechas", t: "Total" },
+    ar: { new: ["توصلنا بطلبك", "سنتحقق منه ونجيبك قريبا."], accepted: ["تم تأكيد إقامتك", "الدفع بالتحويل البنكي أو عند الوصول."], refused: ["بخصوص طلبك", "هذه الشقة غير متاحة في هذه التواريخ. أجب على هذه الرسالة لاختيار تواريخ أخرى."], hi: "السلام عليكم", ap: "الشقة", d: "التواريخ", t: "المجموع" } };
+  function mails(key) {
+    const r = Store.requests.find(x => x.key === key), lang = MAIL[r.lang] ? r.lang : "fr", m = MAIL[lang], [subject, end] = m[r.status === "cancelled" ? "refused" : r.status] || m.new, d = new Intl.DateTimeFormat(lang === "ar" ? "ar-MA-u-nu-latn" : lang, { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+    const text = `${m.hi} ${r.name},\n${subject}.\n\n${m.ap} : ${Store.label(r.apt)}\n${m.d} : ${d.format(Store.date(r.from))} – ${d.format(Store.date(r.to))}\n${m.t} : ${dh(r.total)}\n\n${end}\n${CONFIG.brand}`;
+    let tel = r.phone.replace(/[^\d+]/g, "").replace(/^\+|^00/, ""); if (/^0\d{9}$/.test(tel)) tel = `212${tel.slice(1)}`;
+    open(`Messages, ${esc(r.name)}`, `<h3>Au client</h3><div class="mail" dir="${lang === "ar" ? "rtl" : "ltr"}"><b>${subject}, ${CONFIG.brand}</b>${esc(text)}</div><div class="row-acts" style="justify-content:flex-start;flex-wrap:wrap">${r.mail ? `<a class="pill" href="mailto:${encodeURIComponent(r.mail)}?subject=${encodeURIComponent(`${subject}, ${CONFIG.brand}`)}&body=${encodeURIComponent(text)}">Ouvrir dans la messagerie</a>` : ""}<a class="line" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(text)}">Envoyer par WhatsApp</a></div>
+      <h3 style="margin-top:24px">À l’agence</h3><div class="mail"><b>Nouvelle demande : ${esc(Store.label(r.apt))}, ${short(r.from)} – ${short(r.to)}</b>${esc(`${r.name}, ${r.phone}${r.mail ? `, ${r.mail}` : ""}\n${nb(r.guests, "voyageur")}, ${dh(r.total)}\nApporteur : ${Store.partner(r.by)?.name || "aucun"}${r.note ? `\nMot du client : ${r.note}` : ""}`)}</div><p class="fine">Aperçu. Une fois le site relié à un serveur, ces deux e-mails partent tout seuls.</p>`);
+  }
+  function newBooking() {
+    const t = Store.today;
+    form("Ajouter une réservation", `<label>Appartement<select name="apt">${homes()}</select></label>${admin() ? `<label>Apporteur<select name="by">${bringers()}</select></label>` : ""}${input("from", "Arrivée", Store.iso(t + 1), 'type="date" required')}${input("to", "Départ", Store.iso(t + 3), 'type="date" required')}${input("name", "Nom du client", "", 'required maxlength="60"')}${input("phone", "Téléphone", "", 'type="tel" required maxlength="25"')}${input("guests", "Voyageurs", 2, 'type="number" min="1" max="20" required')}<p class="sum full" role="status"></p>`, "Enregistrer la réservation", v => {
+      const from = Store.num(v.from), to = Store.num(v.to), a = Store.apt(v.apt), by = admin() ? v.by || null : me.partner || null;
+      if (!(to > from) || to - from > 366) return "Le départ doit être après l’arrivée."; if (from < t) return "L’arrivée est déjà passée."; if (+v.guests > a.guests) return `${a.name[0]} accueille ${nb(a.guests, "voyageur")} au plus.`; if (!Store.isFree(v.apt, from, to)) return "Ces nuits sont déjà prises ou fermées. Choisissez d’autres dates.";
+      tab = "next"; return Store.addBooking({ apt: v.apt, from, to, guests: +v.guests, name: v.name, phone: v.phone, by, total: Store.quote(v.apt, from, to).total });
+    }, "Réservation enregistrée, nuits bloquées sur le site.");
+    const sum = () => { const v = values(), a = Store.num(v.from), b = Store.num(v.to), by = admin() ? v.by : me.partner; if (!(b > a) || b - a > 366) { $(".sum", box).textContent = "Choisissez les dates."; return; } const q = Store.quote(v.apt, a, b); $(".sum", box).innerHTML = `${Store.isFree(v.apt, a, b) ? "Libre" : "<strong>Déjà pris</strong>"}, ${nb(b - a, "nuit")} : <strong>${dh(q.total)}</strong>${by ? `, commission ${dh(Store.commission(by, v.apt, q.total))}` : ""}`; };
+    $("form", box).oninput = sum; sum();
+  }
+
+  /* ---------- Calendar ---------- */
+  function calendrier() {
+    const days = Array.from({ length: 14 }, (_, i) => planFrom + i), w = f({ weekday: "short" }), WORD = { free: "libre", booked: "réservé", closed: "fermé" };
+    return title("Calendrier", admin() ? "Touchez une nuit libre pour la fermer, une nuit fermée pour la rouvrir. Les prix tiennent compte des saisons et du week-end." : "Nuits libres et réservées, à jour avec le site.", `<button class="line" data-plan="-14"${planFrom <= Store.today ? " disabled" : ""}>Avant</button><button class="line" data-plan="14">Après</button>${admin() ? '<button class="pill" data-close-dates>Fermer des dates</button>' : ""}`)
+      + `<div class="panel plan" tabindex="0" role="region" aria-label="Calendrier"><table><thead><tr><td></td>${days.map(n => `<th scope="col" class="${n === Store.today ? "hot" : ""}">${w(n)}<br>${short(n)}</th>`).join("")}</tr></thead><tbody>${Store.every().map(a => `<tr><th scope="row">${esc(a.name[0])}</th>${days.map(n => { const s = Store.night(a.id, n), txt = s === "free" ? (me.role === "accueil" ? "Libre" : Store.rate(a.id, n)) : s === "booked" ? "Pris" : ""; return `<td>${admin() && s !== "booked" ? `<button class="cell ${s}" data-night="${a.id}:${n}:${s === "free" ? 1 : 0}" aria-label="${esc(a.name[0])}, ${long(n)}, ${WORD[s]}">${txt}</button>` : `<span class="cell ${s}">${txt || "Fermé"}</span>`}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div><p class="key"><span><i class="cell"></i>Libre${me.role === "accueil" ? "" : ", prix en DH"}</span><span><i class="cell booked"></i>Réservé</span><span><i class="cell closed"></i>Fermé par l’agence</span></p>`;
+  }
+
+  /* ---------- Apartments ---------- */
+  const appartements = () => title("Appartements", "Ce que vous changez ici change sur le site.", `<button class="pill" data-flat="">Ajouter un appartement</button>`) + `<div class="homes">${Store.every().map(a => `<article class="home ${a.online ? "" : "off"}"><img src="${esc(src(a, files(a)[0]))}" alt="" loading="lazy"><div><h3>${esc(a.name[0])}</h3><p>${esc(a.district[0])}, ${esc(a.city)}</p><p>${dh(a.price)} la nuit, ${nb(a.guests, "voyageur")}, ${nb(files(a).length, "photo")}</p>${a.online ? "" : '<span class="tag no">Retiré du site</span>'}<div class="row-acts"><button class="pill" data-flat="${a.id}">Modifier</button><button class="line" data-online="${a.id}:${a.online ? 0 : 1}">${a.online ? "Retirer du site" : "Remettre en ligne"}</button></div></div></article>`).join("")}</div>`;
+  let pics = [];
+  function flat(id) {
+    const a = id ? Store.apt(id) : { id: "", name: [""], district: [""], city: "Rabat", price: 400, guests: 2, beds: 1, size: "", sleeps: [""], text: [""] }, first = id ? files(a) : [];
+    pics = [...first];
+    form(id ? `Modifier ${esc(a.name[0])}` : "Ajouter un appartement", `${input("name", "Nom", a.name[0], 'required maxlength="40"')}${input("city", "Ville", a.city, 'required maxlength="40"')}${input("district", "Quartier", a.district[0], 'required maxlength="40"')}${input("price", "Prix d’une nuit (DH)", a.price, 'type="number" min="50" max="50000" required')}${input("weekend", `Week-end, % en plus (vide : ${nf.format(Store.weekend)} % comme les autres)`, a.weekend ?? "", 'type="number" min="-50" max="200"')}${input("guests", "Voyageurs au plus", a.guests, 'type="number" min="1" max="20" required')}${input("beds", "Chambres (0 : studio)", a.beds, 'type="number" min="0" max="12" required')}${input("size", "Surface en m² (facultatif)", a.size || "", 'type="number" min="0" max="2000"')}<div class="full">${input("sleeps", "Lits, par exemple : 1 lit double, 1 canapé-lit", a.sleeps[0], 'required maxlength="90"')}</div><label class="full">Description<textarea name="text" rows="3" maxlength="600" required>${esc(a.text[0])}</textarea></label><fieldset><legend>Photos</legend><ul class="shots"></ul><label style="display:block;margin-top:12px">Ajouter des photos<input type="file" accept="image/*" multiple data-files></label></fieldset>`, id ? "Enregistrer" : "Mettre en ligne", v => {
+      if (!pics.length) return "Ajoutez au moins une photo.";
+      return Store.saveFlat(id, { ...v, price: +v.price, guests: +v.guests, beds: +v.beds, size: +v.size || 0, weekend: v.weekend === "" ? null : +v.weekend, photos: String(pics) === String(first) ? undefined : pics });
+    }, id ? "Enregistré, le site est à jour." : "L’appartement est en ligne.");
+    const show = () => { $(".shots", box).innerHTML = pics.map((p, i) => `<li>${i ? "" : "<em>Couverture</em>"}<img src="${esc(src(a, p))}" alt="Photo ${i + 1}"><span><button type="button" data-pic="${i}:-1" aria-label="Avancer la photo ${i + 1}"${i ? "" : " disabled"}>‹</button><button type="button" data-pic="${i}:1" aria-label="Reculer la photo ${i + 1}"${i < pics.length - 1 ? "" : " disabled"}>›</button><button type="button" data-pic="${i}:0" aria-label="Enlever la photo ${i + 1}">×</button></span></li>`).join(""); };
+    $(".shots", box).onclick = e => { const b = e.target.closest("[data-pic]"); if (!b) return; const [i, by] = b.dataset.pic.split(":").map(Number); if (by) [pics[i], pics[i + by]] = [pics[i + by], pics[i]]; else pics.splice(i, 1); show(); };
+    $("[data-files]", box).onchange = async e => { for (const file of [...e.target.files].slice(0, 12)) try { pics.push(await shrink(file)); } catch { $(".bad", box).textContent = `« ${file.name} » n’est pas une photo lisible.`; } e.target.value = ""; show(); };
+    show();
+  }
+  /* Photos are reduced to 1200 px before they are kept */
+  async function shrink(file) {
+    const m = await createImageBitmap(file), k = Math.min(1, 1200 / Math.max(m.width, m.height)), c = document.createElement("canvas"); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
+    c.getContext("2d").drawImage(m, 0, 0, c.width, c.height); m.close(); return c.toDataURL("image/jpeg", .74);
+  }
+
+  /* ---------- Prices ---------- */
+  const tarifs = () => title("Tarifs", "Prix de base, plus la saison, plus le week-end (nuits de vendredi et samedi). Le site calcule le total tout seul.", `<button class="pill" data-new-season>Ajouter une saison</button>`)
+    + `<div class="panel"><table class="wide-t"><thead><tr><th>Appartement</th><th>Nuit de base (DH)</th><th class="n">Week-end</th>${Store.seasons.map(s => `<th class="n">${esc(s.name)}</th>`).join("")}<th class="n">7 nuits dès demain</th></tr></thead><tbody>${Store.every().map(a => { const we = a.weekend ?? Store.weekend; return `<tr><td data-l="Appartement">${esc(a.name[0])}</td><td data-l="Nuit de base"><input type="number" min="50" max="50000" value="${a.price}" data-price="${a.id}" aria-label="Prix de ${esc(a.name[0])}"></td><td class="n" data-l="Week-end">${dh(a.price * (1 + we / 100))}</td>${Store.seasons.map(s => `<td class="n" data-l="${esc(s.name)}">${dh(a.price * (1 + s.pct / 100))}</td>`).join("")}<td class="n" data-l="7 nuits dès demain">${dh(Store.quote(a.id, Store.today + 1, Store.today + 8).total)}</td></tr>`; }).join("")}</tbody></table></div>
+      <h2>Week-end</h2><label>Pourcentage en plus pour tous <input type="number" min="-50" max="200" value="${Store.weekend}" data-weekend style="max-width:140px"></label>
+      <h2>Saisons</h2>${Store.seasons.length ? `<div class="panel"><table class="wide-t"><thead><tr><th>Nom</th><th>Du</th><th>Au</th><th class="n">Prix</th><th></th></tr></thead><tbody>${Store.seasons.map(s => `<tr><td data-l="Nom">${esc(s.name)}</td><td data-l="Du">${full(s.from)}</td><td data-l="Au">${full(s.to)}</td><td class="n" data-l="Prix">${s.pct > 0 ? "+" : ""}${s.pct} %</td><td><div class="row-acts"><button class="line" data-drop-season="${s.id}">Supprimer</button></div></td></tr>`).join("")}</tbody></table></div>` : '<p class="empty">Aucune saison. Ajoutez l’été, les fêtes ou une période calme.</p>'}<p class="fine" style="margin-top:14px">Remises longues durées : ${CONFIG.weekDiscount * 100} % dès 7 nuits, ${CONFIG.monthDiscount * 100} % dès 28 nuits. Les séjours déjà acceptés gardent leur prix.</p>`;
+
+  /* ---------- Commissions ---------- */
+  const brought = id => Store.requests.filter(r => r.by === id && r.status === "accepted"), due = id => brought(id).filter(r => !r.paid && r.from <= Store.today), later = id => brought(id).filter(r => !r.paid && r.from > Store.today), add = l => l.reduce((s, r) => s + r.com, 0);
+  const link = p => `${new URL("../", location.href.split("#")[0]).href}?de=${encodeURIComponent(p.code)}`;
+  function commissions() {
+    const list = Store.partners.filter(p => admin() || p.id === me.partner);
+    return title(admin() ? "Commissions" : "Mes commissions", admin() ? "Chaque apporteur a son lien : une demande faite depuis ce lien lui est attribuée toute seule. Le ménage n’entre pas dans le calcul." : "Partagez votre lien : les demandes qui en viennent sont à votre nom.", admin() ? `<button class="pill" data-partner="">Ajouter une fiche</button><button class="line" data-csv="commissions">Exporter (CSV)</button>` : "")
+      + (list.length ? `<div class="people">${list.map(p => { const per = Object.entries(p.per).filter(([k]) => Store.apt(k)); return `<article class="person"><h3>${esc(p.name)}</h3><p>${esc(p.kind)}, ${rateOf(p)}${p.active ? "" : ' <span class="tag no">Arrêté</span>'}</p>${per.map(([k, c]) => `<small>${esc(Store.label(k))} : ${rateOf(c)}</small>`).join("")}<dl><div><dt>À payer</dt><dd>${dh(add(due(p.id)))}</dd></div><div><dt>Déjà payé</dt><dd>${dh(add(brought(p.id).filter(r => r.paid)))}</dd></div></dl><small>À venir : ${dh(add(later(p.id)))}, dû à l’arrivée du client</small><p class="linkbox">${esc(link(p))}</p><div class="row-acts"><button class="pill" data-statement="${p.id}">Relevé</button><button class="line" data-copy="${p.id}">Copier le lien</button>${admin() ? `<button class="line" data-partner="${p.id}">Modifier</button>` : ""}</div></article>`; }).join("")}</div>` : `<p class="empty">${admin() ? "Aucun apporteur. Ajoutez la première fiche." : "Aucune fiche n’est reliée à votre compte. L’administrateur peut le faire dans Équipe."}</p>`);
+  }
+  function statement(id) {
+    const p = Store.partner(id), l = brought(id).sort((a, b) => b.from - a.from), d = due(id);
+    open(`Relevé de ${esc(p.name)}`, `<p>${esc(p.kind)}, ${rateOf(p)}. Au ${full(Store.today)}.</p><p class="sum" style="margin:14px 0">À payer : <strong>${dh(add(d))}</strong> pour ${nb(d.length, "réservation")}. Déjà payé : <strong>${dh(add(l.filter(r => r.paid)))}</strong>. À venir : <strong>${dh(add(later(id)))}</strong>, dû à l’arrivée du client.</p><div class="row-acts no-print" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:14px">${admin() && d.length ? `<button class="pill" data-pay="${id}">Marquer ${dh(add(d))} comme payés</button>` : ""}<button class="line" data-csv-partner="${id}">Exporter (CSV)</button><button class="line" data-print>Imprimer ou PDF</button></div><div class="panel"><table class="wide-t"><thead><tr><th>Séjour</th><th>Appartement</th><th>Client</th><th class="n">Total</th><th class="n">Commission</th><th>État</th></tr></thead><tbody>${l.map(r => `<tr><td data-l="Séjour">${short(r.from)} – ${short(r.to)}</td><td data-l="Appartement">${esc(Store.label(r.apt))}</td><td data-l="Client">${esc(r.name)}</td><td class="n" data-l="Total">${dh(r.total)}</td><td class="n" data-l="Commission">${dh(r.com)}</td><td data-l="État"><span class="tag ${r.paid ? "ok" : r.from > Store.today ? "" : "wait"}">${r.paid ? "Payée" : r.from > Store.today ? "À venir" : "À payer"}</span></td></tr>`).join("") || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>'}</tbody></table></div>`);
+  }
+  function partner(id) {
+    const p = Store.partner(id) || { name: "", kind: "Commercial", code: "", type: "pct", value: 10, per: {}, active: true }, types = [["pct", "% du séjour"], ["fix", "DH par réservation"]];
+    form(id ? `Fiche de ${esc(p.name)}` : "Ajouter une fiche", `${input("name", "Nom", p.name, 'required maxlength="50"')}<label>Type<select name="kind">${opts([["Commercial", "Commercial"], ["Intermédiaire", "Intermédiaire"]], p.kind)}</select></label><label>Commission<select name="type">${opts(types, p.type)}</select></label>${input("value", "Montant", p.value, 'type="number" min="0" max="50000" step="0.5" required')}<div class="full">${input("code", "Mot du lien personnel (lettres et chiffres)", p.code, 'required pattern="[A-Za-z0-9\\-]{2,24}"')}</div><fieldset><legend>Taux différent pour un appartement (facultatif)</legend><div class="per">${Store.every().map(a => `<span>${esc(a.name[0])}</span><select name="t-${a.id}" aria-label="Type pour ${esc(a.name[0])}">${opts([["", "Comme la fiche"], ...types], p.per[a.id]?.type)}</select><input type="number" min="0" max="50000" step="0.5" name="v-${a.id}" value="${p.per[a.id]?.value ?? ""}" aria-label="Montant pour ${esc(a.name[0])}">`).join("")}</div></fieldset><label class="check full"><input type="checkbox" name="active"${p.active ? " checked" : ""}> Fiche active</label><p class="fine full">Un nouveau taux vaut pour les prochaines réservations. Les anciennes gardent leur montant.</p>`, "Enregistrer la fiche", v => {
+      const per = {}; for (const a of Store.every()) if (v[`t-${a.id}`]) { if (v[`v-${a.id}`] === "") return `Indiquez le montant pour ${a.name[0]}.`; per[a.id] = { type: v[`t-${a.id}`], value: +v[`v-${a.id}`] }; }
+      if ([v, ...Object.values(per)].some(c => c.type === "pct" && +c.value > 100)) return "Un pourcentage ne dépasse pas 100.";
+      const code = v.code.toLowerCase(); if (Store.partners.some(x => x.code === code && x.id !== id)) return "Ce mot est déjà pris par une autre fiche.";
+      return Store.savePartner(id, { name: v.name, kind: v.kind, type: v.type, value: +v.value, code, per, active: !!v.active });
+    }, "Fiche enregistrée.");
+  }
+
+  /* ---------- Team ---------- */
+  const equipe = () => title("Équipe", "Chacun ouvre son espace et n’y voit que ce qui le concerne. Changez de compte en haut de la page pour essayer.", '<button class="pill" data-staff="">Ajouter un compte</button>')
+    + `<div class="panel"><table class="wide-t"><thead><tr><th>Nom</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody>${Store.staff.map(s => `<tr><td data-l="Nom">${esc(s.name)}</td><td data-l="Rôle">${ROLE[s.role]}</td><td data-l="État"><span class="tag ${s.active ? "ok" : "no"}">${s.active ? "Actif" : "Bloqué"}</span></td><td><div class="row-acts"><button class="line" data-staff="${s.id}">Modifier</button></div></td></tr>`).join("")}</tbody></table></div><h2>Qui voit quoi</h2><div class="panel"><table class="rights"><thead><tr><th>Rubrique</th>${Object.values(ROLE).map(r => `<th>${r}</th>`).join("")}</tr></thead><tbody>${PAGES.map(([, w, who]) => `<tr><td>${w}</td>${Object.keys(ROLE).map(r => `<td>${who.split(" ").includes(r) ? ({ commercial: { Réservations: "Les siennes", Commissions: "Les siennes", Calendrier: "Lecture" }, accueil: { Calendrier: "Lecture, sans prix" }, menage: { "Aujourd’hui": "Ménages" } }[r]?.[w] || "Oui") : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  function staff(id) {
+    const s = Store.staff.find(x => x.id === id) || { name: "", role: "accueil", active: true };
+    form(id ? `Compte de ${esc(s.name)}` : "Ajouter un compte", `${input("name", "Nom", s.name, 'required maxlength="50"')}<label>Rôle<select name="role">${opts(Object.entries(ROLE), s.role)}</select></label><label class="full">Fiche de commission (pour un commercial)<select name="partner">${opts([["", "Aucune"], ...Store.partners.map(p => [p.id, p.name])], s.partner)}</select></label><label class="check full"><input type="checkbox" name="active"${s.active ? " checked" : ""}> Compte actif</label>`, "Enregistrer le compte", v => { if (id && s.role === "admin" && (v.role !== "admin" || !v.active) && Store.staff.filter(x => x.role === "admin" && x.active).length < 2) return "Gardez au moins un administrateur actif."; const ok = Store.saveStaff(id, { name: v.name, role: v.role, partner: v.role === "commercial" ? v.partner || null : null, active: !!v.active }); enter(me.id); return ok; }, "Compte enregistré.");
+  }
+
+  /* ---------- Figures: a stay counts in the month of its arrival ---------- */
+  function chiffres() {
+    const now = Store.date(Store.today), y = now.getUTCFullYear(), m = now.getUTCMonth(), acc = Store.requests.filter(r => r.apt && r.status === "accepted"), mon = r => { const d = Store.date(r.from); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }, cur = y * 12 + m, name = f({ month: "short" }), nameL = f({ month: "long", year: "numeric" }), at = k => Date.UTC(Math.floor(k / 12), k % 12, 1) / 864e5;
+    const months = Array.from({ length: span }, (_, i) => cur - span + 1 + i).map(k => { const l = acc.filter(r => mon(r) === k); return { k, l, v: l.reduce((s, r) => s + r.total, 0), c: add(l.filter(r => r.by)) }; });
+    const sum = months.reduce((s, x) => s + x.v, 0), com = months.reduce((s, x) => s + x.c, 0), count = months.reduce((s, x) => s + x.l.length, 0), flats = Store.every();
+    let nights = 0; for (const a of flats) for (let n = Store.today; n < Store.today + 30; n++) nights += Store.night(a.id, n) === "booked";
+    const W = 720, H = 270, max = Math.max(1000, ...months.map(x => x.v)), step = [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000].find(s => max / s <= 5) || max / 4, topV = Math.ceil(max / step) * step, Y = v => H - 34 - v / topV * (H - 66), slot = (W - 66) / span, bw = Math.min(46, slot * .6), best = months.reduce((a, b) => b.v > a.v ? b : a);
+    const bars = months.map((x, i) => { const cx = 66 + slot * (i + .5), h = H - 34 - Y(x.v), r = Math.min(4, h), t = Y(x.v), l = cx - bw / 2; return `<g tabindex="0" role="img" data-tip="${esc(`${nameL(at(x.k))} : ${dh(x.v)}, ${nb(x.l.length, "séjour")}`)}" aria-label="${esc(`${nameL(at(x.k))} : ${dh(x.v)}`)}"><rect x="${66 + slot * i}" y="20" width="${slot}" height="${H - 54}" fill="transparent"/>${h ? `<path d="M${l} ${H - 34}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : ""}${(x === best && x.v) || x.k === cur ? `<text class="v" x="${cx}" y="${t - 8}" text-anchor="middle">${nf.format(x.v)}</text>` : ""}<text x="${cx}" y="${H - 12}" text-anchor="middle">${name(at(x.k))}</text></g>`; }).join("");
+    const grid = Array.from({ length: Math.round(topV / step) + 1 }, (_, i) => i * step).map(v => `<line x1="66" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e2de"/><text x="56" y="${Y(v) + 4}" text-anchor="end">${nf.format(v)}</text>`).join("");
+    const by = flats.map(a => ({ a, v: months.flatMap(x => x.l).filter(r => r.apt === a.id).reduce((s, r) => s + r.total, 0) })).sort((p, q) => q.v - p.v), bm = Math.max(1, ...by.map(x => x.v));
+    return title("Chiffres", "Réservations acceptées, comptées au mois d’arrivée. Données d’exemple.", `<select data-span aria-label="Période" style="width:auto;margin:0;min-height:44px">${opts([[3, "3 derniers mois"], [6, "6 derniers mois"], [12, "12 derniers mois"]], span)}</select><button class="line" data-csv="bookings">Exporter les réservations</button><button class="line" data-csv="months">Exporter les mois</button>`)
+      + `<dl class="sums"><div><dt>Chiffre d’affaires, ${span} mois</dt><dd>${dh(sum)}</dd><small>${nb(count, "séjour")}, ${dh(count ? sum / count : 0)} en moyenne</small></div><div><dt>Ce mois-ci</dt><dd>${dh(months.at(-1).v)}</dd><small>${nb(months.at(-1).l.length, "séjour")}</small></div><div><dt>Commissions</dt><dd>${dh(com)}</dd><small>reste ${dh(sum - com)}</small></div><div><dt>Occupation, 30 prochains jours</dt><dd>${Math.round(nights / (flats.length * 30) * 100)} %</dd><small>${nights} nuits sur ${flats.length * 30}</small></div></dl>
+      <div class="two"><section class="chart"><h2>Par mois, en DH</h2><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Chiffre d’affaires par mois">${grid}${bars}</svg></section><section class="chart"><h2>Par appartement</h2><div class="hb">${by.map(x => `<span>${esc(x.a.name[0])}</span><span><i style="width:${x.v / bm * 100}%"></i></span><b>${dh(x.v)}</b>`).join("")}</div></section></div>
+      <h2>Le détail</h2><div class="panel"><table class="wide-t"><thead><tr><th>Mois</th><th class="n">Séjours</th><th class="n">Chiffre d’affaires</th><th class="n">Commissions</th><th class="n">Reste</th></tr></thead><tbody>${[...months].reverse().map(x => `<tr><td data-l="Mois">${nameL(at(x.k))}</td><td class="n" data-l="Séjours">${x.l.length}</td><td class="n" data-l="Chiffre d’affaires">${dh(x.v)}</td><td class="n" data-l="Commissions">${dh(x.c)}</td><td class="n" data-l="Reste">${dh(x.v - x.c)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  const historique = () => title("Historique", "Qui a fait quoi, et quand. Les 300 dernières actions.", '<button class="line" data-csv="log">Exporter (CSV)</button><button class="line" data-reset>Remettre l’exemple à zéro</button>') + `<div class="panel"><table class="wide-t"><thead><tr><th>Quand</th><th>Qui</th><th>Action</th></tr></thead><tbody>${Store.log.map(l => `<tr><td data-l="Quand">${when(l.at)}</td><td data-l="Qui">${esc(l.who)}</td><td data-l="Action">${esc(l.what)}</td></tr>`).join("")}</tbody></table></div>`;
+
+  /* ---------- Dialogs ---------- */
+  function open(t, html) { box.innerHTML = `<header><h2 id="box-t">${t}</h2><button type="button" class="x2" data-x aria-label="Fermer">×</button></header>${html}`; if (!box.open) box.showModal(); box.scrollTop = 0; }
+  const values = () => { const v = Object.fromEntries(new FormData($("form", box))); for (const k in v) if (typeof v[k] === "string") v[k] = v[k].trim(); return v; };
+  /* `save` answers with a sentence when something must be corrected */
+  function form(t, fields, button, save, yes) {
+    open(t, `<form class="form">${fields}<p class="bad full" role="alert"></p><div class="row-acts full"><button type="button" class="line" data-x>Fermer sans enregistrer</button><button class="pill">${button}</button></div></form>`);
+    $("form", box).onsubmit = e => { e.preventDefault(); const r = save(values()); if (r === true) done(true, yes); else $(".bad", box).textContent = r || "Impossible d’enregistrer : la mémoire du navigateur est pleine. Enlevez des photos."; };
+  }
+  function sure(t, text, button, act) { open(t, `<p>${text}</p><div class="row-acts" style="margin-top:20px"><button class="line" data-x>Non, garder</button><button class="pill" data-yes>${button}</button></div>`); $("[data-yes]", box).onclick = act; }
+
+  /* ---------- Page ---------- */
+  const VIEW = { jour, reservations, calendrier, appartements, tarifs, commissions, equipe, chiffres, historique };
+  function draw() {
+    const p = here(), waiting = mine().filter(r => r.status === "new").length;
+    $("#who").innerHTML = Store.staff.filter(s => s.active).map(s => `<option value="${s.id}"${s.id === me.id ? " selected" : ""}>${esc(s.name)}, ${ROLE[s.role].toLowerCase()}</option>`).join("");
+    $("#side").innerHTML = PAGES.filter(x => can(x[0])).map(([k, w]) => `<a href="#/${k}"${k === p ? ' aria-current="page"' : ""}>${w}${k === "reservations" && waiting ? `<b aria-label="${waiting} à traiter">${waiting}</b>` : ""}</a>`).join("");
+    $("#main").innerHTML = VIEW[p](); document.title = `${$("h1").textContent}, HelloRabat`;
+    const c = $("#side [aria-current]"); if (c && $("#side").scrollWidth > $("#side").clientWidth) $("#side").scrollLeft = c.offsetLeft - 20;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if ("x" in d) box.close();
+    else if (d.tab) { tab = d.tab; draw(); $(`[data-tab=${tab}]`).focus(); }
+    else if (d.answer) { const r = Store.requests.find(x => x.key === d.answer), go = () => done(Store.answer(d.answer, d.to), { accepted: "Acceptée. Les nuits sont bloquées sur le site.", refused: "Demande refusée.", cancelled: "Annulée. Les nuits sont de nouveau libres.", done: "Message lu." }[d.to], "Ces nuits viennent d’être prises ou fermées : acceptation impossible."); d.to === "cancelled" ? sure("Annuler ce séjour ?", `${esc(r.name)}, ${esc(Store.label(r.apt))}, ${short(r.from)} – ${short(r.to)}. Les nuits redeviennent libres sur le site.`, "Annuler le séjour", go) : go(); }
+    else if (d.mail) mails(d.mail); else if ("newBooking" in d) newBooking();
+    else if (d.plan) { planFrom = Math.max(Store.today, planFrom + +d.plan); draw(); $(`[data-plan="${d.plan}"]`).focus(); }
+    else if (d.night) { const [id, n, shut] = d.night.split(":"); if (done(Store.close(id, +n, +n + 1, shut === "1"), shut === "1" ? "Nuit fermée sur le site." : "Nuit rouverte.")) $(`[data-night^="${id}:${n}:"]`)?.focus(); }
+    else if ("closeDates" in d) form("Fermer des dates", `<label>Appartement<select name="apt">${homes()}</select></label><label>Action<select name="shut">${opts([["1", "Fermer"], ["", "Rouvrir"]], "1")}</select></label>${input("from", "Première nuit", Store.iso(Store.today), 'type="date" required')}${input("to", "Dernière nuit", Store.iso(Store.today + 6), 'type="date" required')}`, "Enregistrer", v => { const a = Store.num(v.from), z = Store.num(v.to); return z < a || z - a > 400 ? "La dernière nuit doit suivre la première." : Store.close(v.apt, a, z + 1, !!v.shut); }, "Calendrier à jour. Les nuits réservées n’ont pas bougé.");
+    else if (d.flat !== undefined) flat(d.flat);
+    else if (d.online) { const [id, on] = d.online.split(":"); done(Store.online(id, on === "1"), on === "1" ? "L’appartement est de nouveau en ligne." : "L’appartement n’est plus sur le site."); }
+    else if ("newSeason" in d) form("Ajouter une saison", `${input("name", "Nom, par exemple : fêtes", "", 'required maxlength="30"')}${input("pct", "Prix en % (20 : plus cher, -10 : moins cher)", 20, 'type="number" min="-60" max="300" required')}${input("from", "Du", Store.iso(Store.today + 1), 'type="date" required')}${input("to", "Au", Store.iso(Store.today + 14), 'type="date" required')}`, "Ajouter la saison", v => { const a = Store.num(v.from), z = Store.num(v.to); if (z < a) return "La fin doit être après le début."; if (Store.seasons.some(s => a <= s.to && z >= s.from)) return "Ces dates touchent une autre saison."; return Store.addSeason({ name: v.name, pct: +v.pct, from: a, to: z }); }, "Saison ajoutée, les prix du site suivent.");
+    else if (d.dropSeason) done(Store.dropSeason(d.dropSeason), "Saison supprimée.");
+    else if (d.partner !== undefined) partner(d.partner); else if (d.statement) statement(d.statement); else if (d.staff !== undefined) staff(d.staff);
+    else if (d.pay) { if (Store.pay(due(d.pay).map(r => r.key))) { draw(); statement(d.pay); say("Commission notée comme payée."); } }
+    else if (d.copy) navigator.clipboard?.writeText(link(Store.partner(d.copy))).then(() => say("Lien copié."), () => say("Copie impossible, sélectionnez le lien à la main."));
+    else if ("print" in d) print();
+    else if (d.csvPartner) csv(`releve-${Store.partner(d.csvPartner).code}`, listing(brought(d.csvPartner)));
+    else if (d.csv === "bookings") csv("reservations", listing(mine())); else if (d.csv === "log") csv("historique", [["Date", "Qui", "Action"], ...Store.log.map(l => [new Date(l.at).toISOString(), l.who, l.what])]);
+    else if (d.csv === "commissions") csv("commissions", [["Nom", "Type", "Taux", "Réservations", "À payer DH", "À venir DH", "Payé DH"], ...Store.partners.map(p => [p.name, p.kind, rateOf(p), brought(p.id).length, add(due(p.id)), add(later(p.id)), add(brought(p.id).filter(r => r.paid))])]);
+    else if (d.csv === "months") csv("mois", [["Mois", "Séjours", "Chiffre d’affaires", "Commissions", "Reste"], ...$$("#main tbody tr").map(tr => $$("td", tr).map(td => td.textContent.replace(/\s(?=\d)|\s?DH/g, "")))]);
+    else if ("reset" in d) sure("Remettre l’exemple à zéro ?", "Tout ce que vous avez changé ici est effacé : appartements ajoutés, réservations, équipe.", "Tout effacer", () => { const ok = Store.reset(); enter(""); done(ok, "Exemple remis à zéro."); });
+  });
+  document.addEventListener("change", e => {
+    const el = e.target, d = el.dataset, v = +el.value, ok = el.value !== "" && el.validity.valid;
+    if (el.id === "who") { enter(el.value); tab = me.role === "commercial" ? "next" : "new"; draw(); say(`Espace ouvert : ${me.name}, ${ROLE[me.role].toLowerCase()}`); }
+    else if (d.tick) done(Store.tick(d.tick, d.what, el.checked), el.checked ? "Tâche faite." : "Tâche à refaire.");
+    else if (d.assign) done(Store.assign(d.assign, d.what, el.value), "Tâche confiée.");
+    else if (d.credit) done(Store.credit(d.credit, el.value), "Apporteur changé, commission recalculée.");
+    else if (d.price) { if (ok) { const a = Store.apt(d.price); done(Store.saveFlat(d.price, { name: a.name[0], district: a.district[0], sleeps: a.sleeps[0], text: a.text[0], price: v }), "Prix à jour sur le site."); } else { say("Indiquez un prix entre 50 et 50 000 DH."); draw(); } }
+    else if ("weekend" in d) { if (ok) done(Store.setWeekend(v), "Prix du week-end à jour."); else { say("Indiquez un pourcentage entre -50 et 200."); draw(); } }
+    else if ("span" in d) { span = v; draw(); $("[data-span]").focus(); }
+  });
+  /* Tooltip of the chart, by mouse, touch or keyboard */
+  const tip = e => { const g = e.target.closest?.(".chart g[data-tip]"); $(".tip")?.remove(); if (!g) return; const c = g.closest(".chart"), r = c.getBoundingClientRect(), b = (g.querySelector("path") || g).getBoundingClientRect(), t = document.createElement("div"); t.className = "tip"; t.textContent = g.dataset.tip; c.append(t); t.style.left = `${Math.min(r.width - t.offsetWidth / 2 - 8, Math.max(t.offsetWidth / 2 + 8, b.left + b.width / 2 - r.left))}px`; t.style.top = `${b.top - r.top}px`; };
+  document.addEventListener("pointerover", tip); document.addEventListener("focusin", tip);
+  box.addEventListener("click", e => { if (e.target === box && !$("form", box)) box.close(); });
+  addEventListener("hashchange", () => { draw(); $("#main").focus({ preventScroll: true }); scrollTo(0, 0); });
+  addEventListener("storage", () => { Store.reload(); enter(me.id); if (!box.open) draw(); });
+  enter(kept()); if (!Store.requests.some(r => r.status === "new")) tab = "next"; if (me.role === "commercial") tab = "next"; draw();
 })();
