@@ -57,7 +57,7 @@
     $("[data-t=skip]").textContent = t("skip");
     $("#strip").hidden = !CONFIG.demo; $("#strip").textContent = t("proposal");
     document.documentElement.style.setProperty("--strip", `${$("#strip").offsetHeight}px`);
-    const links = [["apts", "navApts"], ["services", "navServices"], ["area", "navCity"], ["galerie", "navGallery"], ["prices", "navPrices"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("") + `<button type="button" data-contact>${t("contact")}</button>`;
+    const links = [["apts", "navApts"], ["services", "navServices"], ["area", "navCity"], ["galerie", "navGallery"], ["prices", "navPrices"], ["lieu", "navPlace"]].map(([id, k]) => `<a href="#/${id}">${t(k)}</a>`).join("") + `<button type="button" data-contact>${t("contact")}</button>`;
     $("#top").innerHTML = `
       <a class="logo" href="#/"><img src="images/icon.svg" alt="" width="30" height="30">${esc(brand())}</a>
       <nav class="links" aria-label="${t("menu")}">${links}</nav>
@@ -79,6 +79,10 @@
   }
 
   /* ---------- Controls used on the building and in the booking box ---------- */
+  /* Map with the exact pin of the apartment, directions, and what is near on foot */
+  const mapOf = a => `<iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(a.pin || a.map)}&hl=${lang}&z=16&output=embed"></iframe>
+            <div class="near"><a class="btn" target="_blank" rel="noopener" href="${a.mapLink}">${t("route")}</a>
+            <ul>${[CONFIG.station, ...CONFIG.places.filter(p => p.min)].map(p => `<li><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}</p></div>`;
   const modeSwitch = where => `<div class="switch" role="radiogroup">${["short", "long"].map(m =>
     `<label><input type="radio" name="mode-${where}" value="${m}"${search.mode === m ? " checked" : ""}><span>${t(m)}</span></label>`).join("")}</div>`;
   const stepper = (key, label, value, min, max) => `<div class="stepper" data-step="${key}" data-min="${min}" data-max="${max}"><span class="field-label">${label}</span>
@@ -269,6 +273,8 @@
           <p>${t("walkLabel")}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Hassan, Rabat")}">${t("map")}</a></p>
         </div>
       </section>
+      <section class="block place" id="lieu"><h2>${t("findUs")}</h2><p class="address"><a href="#/a/${real.id}">${esc(nameOf(real))}</a><br>${esc(pickLang(real.address))}</p>
+        ${mapOf(real)}</section>
       <section class="block longer" id="prices">
         <div class="head"><h2>${t("longerTitle")}</h2><p>${t("longerText")}</p></div>
         <div class="longer-box">
@@ -486,9 +492,7 @@
         <div class="flat-text">
           <div class="lists"><div><h2>${t("included")}</h2><ul>${pickLang(a.included || TEXT.includedList).map(x => `<li>${x}</li>`).join("")}</ul></div><div><h2>${t("rules")}</h2><ul>${pickLang(a.rules || TEXT.rulesList).map(x => `<li>${x}</li>`).join("")}</ul></div></div>
           ${a.address ? `<section class="place"><h2>${t("whereTitle")}</h2><p class="address">${esc(pickLang(a.address))}</p>
-            <iframe title="${t("map")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${encodeURIComponent(a.map)}&hl=${lang}&z=15&output=embed"></iframe>
-            <a class="btn" target="_blank" rel="noopener" href="${a.mapLink}">${t("route")}</a>
-            <ul>${[CONFIG.station, ...CONFIG.places.filter(p => p.min)].map(p => `<li><b>${esc(pickLang(p.name))}</b><span>${t("onFoot", { n: p.min })}</span></li>`).join("")}</ul><p class="fine">${t("aboutWalk")}</p></section>` : `<p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>`}
+            ${mapOf(a)}</section>` : `<p class="where">${esc(area(a))}, ${esc(pickLang(CONFIG.city))}. <a class="under" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.map)}">${t("map")}</a></p>`}
         </div>
         <aside class="book" id="book"></aside>
       </div>

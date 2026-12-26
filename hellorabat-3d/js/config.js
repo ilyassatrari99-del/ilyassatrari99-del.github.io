@@ -30,6 +30,7 @@ const CONFIG = {
       sleeps: ["1 lit double, 1 canapé-lit", "1 double bed, 1 sofa bed", "1 cama doble, 1 sofá cama", "سرير مزدوج وأريكة سرير"],
       floor: ["5e étage avec ascenseur", "5th floor with lift", "5.ª planta con ascensor", "الطابق الخامس مع مصعد"],
       address: ["Avenue Allal Ben Abdellah, Rabat", "Avenue Allal Ben Abdellah, Rabat", "Avenue Allal Ben Abdellah, Rabat", "شارع علال بن عبد الله، الرباط"],
+      pin: "34.021101,-6.836189", // Exact point of the map link below
       mapLink: "https://maps.app.goo.gl/xFrqrqFNibo9G5zT6",
       airbnb: "https://www.airbnb.com/rooms/1373964921296893263",
       rules: [["Deux personnes au maximum", "Arrivée autonome avec un code", "Stationnement gratuit dans la rue", "Non fumeur, sans fête", "Pas d’animaux", "Calme de 22 h à 7 h"],
