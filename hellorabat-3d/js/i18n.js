@@ -82,6 +82,7 @@ const TEXT = {
   errMsg: ["Écrivez votre question.", "Write your question.", "Escriba su pregunta.", "اكتب سؤالك."],
   msgSaved: ["Message enregistré", "Message saved", "Mensaje guardado", "تم حفظ الرسالة"],
   msgDemo: ["Ceci est un exemple : le message reste dans ce navigateur et s’affiche dans l’espace propriétaire.", "This is an example: the message stays in this browser and shows on the owner’s page.", "Esto es un ejemplo: el mensaje se queda en este navegador y aparece en la zona del propietario.", "هذا مثال: تبقى الرسالة في هذا المتصفح وتظهر في فضاء المالك."],
+  navPlace: ["Localisation", "Location", "Ubicación", "الموقع"], findUs: ["Où nous trouver", "Where to find us", "Dónde estamos", "أين تجدنا"],
   whereTitle: ["Où c’est", "Where it is", "Dónde está", "الموقع"],
   route: ["Itinéraire exact", "Exact directions", "Cómo llegar", "الطريق إلى الشقة"],
   aboutWalk: ["Temps de marche estimés", "Estimated walking times", "Tiempos a pie estimados", "أوقات المشي تقديرية"],

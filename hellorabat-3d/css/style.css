@@ -273,6 +273,11 @@ button.date:hover b{text-decoration:underline;text-underline-offset:.25em}
 .place iframe{display:block;width:100%;height:clamp(280px,30vw,440px);border:0;background:var(--line);margin-bottom:14px}
 .place ul{margin-top:22px;columns:2;column-gap:32px}
 .place li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.block.place{margin:auto}
+.block.place h2{font-size:clamp(3rem,7.4vw,7.2rem)}
+.block.place iframe{height:clamp(320px,38vw,560px)}
+.block.place .near{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 56px;align-items:start}
+.block.place .near ul{margin:0}.block.place .near .fine{grid-column:2}
 .place li b{font-weight:500}
 .place li span{color:var(--soft);white-space:nowrap}
 .dock{display:none}
@@ -366,7 +371,7 @@ button.date:hover b{text-decoration:underline;text-underline-offset:.25em}
   .view{margin:0 calc(-1*var(--pad));height:min(118vw,66svh)}
   .plan text{font-size:4px}
   .book{position:static;scroll-margin-top:80px}
-  .place ul{columns:1}
+  .place ul{columns:1}.block.place .near{grid-template-columns:minmax(0,1fr);gap:22px}.block.place .near .fine{grid-column:auto}
   .z{top:auto;bottom:28px;margin:0}
   .prev{inset-inline-start:calc(50% - 64px)}.next{inset-inline-end:calc(50% - 64px)}
   #zoom img{padding-bottom:100px}
