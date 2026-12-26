@@ -72,7 +72,7 @@ main{display:flow-root}
 .nogl #city{display:none}
 .nogl .fallname{display:block;position:absolute;inset:16% 0 auto;text-align:center;font-weight:750;font-size:15.5vw;line-height:.9;letter-spacing:-.045em;color:#fffaf0}
 .nogl .fallname i{font-style:normal}
-.nogl .pin::before{content:"";position:absolute;inset:38% 0 0;background:url(../images/ville/kasbah-s.webp) 40% 0/cover}
+.nogl .pin::before{content:"";position:absolute;inset:38% 0 0;background:url(../images/ville/tour-hassan-s.webp) 22% 0/cover}
 
 /* Through the window of the real apartment */
 .enter{height:420svh;background:#2c3868}
