@@ -89,35 +89,38 @@
     const el = host || openPop(from, "cal"); if (!el) return;
     const first = Store.date(stay.from ?? Store.today); let y = first.getUTCFullYear(), m = first.getUTCMonth(), warn = "";
     let a = stay.from, b = stay.mode === "short" ? stay.to : null; const long = stay.mode === "long";
-    const free = n => id ? +(Store.night(id, n) === "free") : APTS.filter(x => fits(x) && Store.night(x.id, n) === "free").length;
+    const least = () => long || stay.mode === "long" ? 30 : Store.set.minNights;
+    const free = n => host ? +Store.isFree(id, n, n + least()) : id ? +(Store.night(id, n) === "free") : APTS.filter(x => fits(x) && Store.night(x.id, n) === "free").length;
     const grid = (yy, mm) => {
       const one = Date.UTC(yy, mm, 1) / 864e5, count = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(), pad = (Store.date(one).getUTCDay() + 6) % 7; let s = "";
-      for (let i = 0; i < count; i++) {
-        const n = one + i, past = n < Store.today, f = past ? 0 : free(n), out = !long && a !== null && b === null && n > a;
-        s += `<button type="button" data-n="${n}" class="${past ? "past" : f ? "" : "off"}${n === a ? " from" : n === b ? " to" : a !== null && b !== null && n > a && n < b ? " in" : ""}${n === Store.today ? " today" : ""}"${i ? "" : ` style="grid-column:${pad + 1}"`} aria-label="${day(n, LONG)}${past ? "" : f ? (id ? "" : `, ${many("flatsN", f)}`) : `, ${t("taken")}`}"${past || (!f && !out) ? " disabled" : ""}>${i + 1}${!id && f ? `<i>${f}</i>` : ""}</button>`;
+      const top = host && one < Store.today ? Math.max(0, Store.today - one - (Store.date(Store.today).getUTCDay() + 6) % 7) : 0; // weeks gone by are not shown
+      for (let i = top; i < count; i++) {
+        const n = one + i, past = n < Store.today, f = past ? 0 : free(n), out = !host && !long && a !== null && b === null && n > a;
+        s += `<button type="button" data-n="${n}" class="${past ? "past" : f ? "" : "off"}${n === a ? " from" : n === b ? " to" : a !== null && b !== null && n > a && n < b ? " in" : ""}${n === Store.today ? " today" : ""}"${i > top ? "" : ` style="grid-column:${(pad + top) % 7 + 1}"`} aria-label="${day(n, LONG)}${past ? "" : f ? (id ? "" : `, ${many("flatsN", f)}`) : `, ${t("taken")}`}"${past || (!f && !out) ? " disabled" : ""}>${i + 1}${!id && f ? `<i>${f}</i>` : ""}</button>`;
       }
       return `<section><h3>${day(one, { month: "long", year: "numeric" })}</h3><div class="days">${Array.from({ length: 7 }, (_, i) => `<span>${day(4 + i, { weekday: "short" })}</span>`).join("")}${s}</div></section>`;
     };
     const draw = focus => {
       const nx = new Date(Date.UTC(y, m + 1, 1));
       el.innerHTML = `<button type="button" class="go-l" data-m="-1" aria-label="${t("prev")}"${Date.UTC(y, m, 1) / 864e5 <= Store.today ? " disabled" : ""}>‹</button><button type="button" class="go-r" data-m="1" aria-label="${t("next")}">›</button>
-        <div class="two">${grid(y, m)}${host ? "" : grid(nx.getUTCFullYear(), nx.getUTCMonth())}</div><footer><p role="status"><b>${warn || (host && a !== null && (long || b !== null) ? `${day(a)}${b === null ? "" : ` – ${day(b)}`}` : t(!long && a !== null && b === null ? "pickOut" : "pickIn"))}</b><br>${t(id ? "calOne" : "calAll")}</p>${a === null ? "" : `<button type="button" class="line" data-clear>${t("clear")}</button>`}</footer>`;
+        <div class="two">${grid(y, m)}${host && nx / 864e5 - Store.today > 14 ? "" : host && Date.UTC(y, m, 1) / 864e5 > Store.today ? "" : grid(nx.getUTCFullYear(), nx.getUTCMonth())}</div>${host ? `<p class="fine">${t("calOne")}</p>` : `<footer><p role="status"><b>${warn || t(!long && a !== null && b === null ? "pickOut" : "pickIn")}</b><br>${t(id ? "calOne" : "calAll")}</p>${a === null ? "" : `<button type="button" class="line" data-clear>${t("clear")}</button>`}</footer>`}`;
       if (focus || !host) $(focus ? `[data-n="${focus}"]` : "[data-n]:not(:disabled)", el)?.focus({ preventScroll: true });
     };
-    const end = () => { stay.from = a; stay.to = b; if (host) { done(); return draw(b ?? a); } closePop(true); done(); };
+    const end = () => { stay.from = a; stay.to = b; closePop(true); done(); };
     el.onclick = e => {
       const c = e.target.closest("[data-n]"), g = e.target.closest("[data-m]");
       if (e.target.closest("[data-clear]")) { a = b = null; return end(); }
       if (g) { const d = new Date(Date.UTC(y, m + +g.dataset.m, 1)); y = d.getUTCFullYear(); m = d.getUTCMonth(); draw(); return ($(`[data-m="${g.dataset.m}"]:not(:disabled)`, el) || $("[data-m]:not(:disabled)", el)).focus({ preventScroll: true }); }
-      if (!c) return; const n = +c.dataset.n; warn = "";
+      if (!c) return; const n = +c.dataset.n; warn = ""; if (host) return done(n);
       if (long) { a = n; return end(); }
       if (a === null || b !== null || n <= a) { a = n; b = null; stay.from = a; stay.to = null; done(true); return draw(n); }
-      if (n - a < Store.set.minNights) { warn = t("atLeast", { n: many("nights", Store.set.minNights) }); return draw(n); }
-      if (id && !Store.isFree(id, a, n)) { warn = t("calBlocked"); return draw(a); }
-      b = n; end();
+      const last = Math.max(n, a + Store.set.minNights); // too short a stay is lengthened, never refused
+      if (id && !Store.isFree(id, a, last)) { warn = t("calBlocked"); return draw(a); }
+      b = last; end();
     };
     el.onkeydown = e => { const c = e.target.closest?.("[data-n]"), k = rtl() ? -1 : 1, by = { ArrowRight: k, ArrowLeft: -k, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (!c || !by) return; e.preventDefault(); for (let n = +c.dataset.n + by, i = 0; i < 40; i++, n += by) { const x = $(`[data-n="${n}"]`, el); if (!x) break; if (!x.disabled) { x.focus(); break; } } };
     draw(host ? 0 : stay.from);
+    return n => { a = stay.from; b = stay.to; draw(n); };
   }
   function counter(from, key, max, done) {
     const el = openPop(from, "count"); if (!el) return;
@@ -277,17 +280,30 @@
       const q = Store.quote(a.id, p.from, p.to); return `<p class="ask"><b>${money(q.total)}</b> ${span(p)}<br><small>${day(p.from)} – ${day(p.to)}, ${euro ? dirham(q.total) : t("aboutEuro", { p: inEuro(q.total) })}</small>${a.sample ? ` <small class="ex">${t("exPrice")}</small>` : ""}</p>`;
     };
     const go = () => { const p = period(); if (!p || Store.isFree(a.id, p.from, p.to)) return ""; const nx = Store.nextFree(a.id, p.from, p.to - p.from); return nx === null ? "" : `<button type="button" class="pill" data-nx="${nx}">${t("useNext", { d: day(nx) })}</button>`; };
-    const step = (k, label, max) => `<div class="step"><span>${label}</span><button type="button" data-step="${k},-1" aria-label="${t("less")}"${stay[k] <= 1 ? " disabled" : ""}>−</button><b aria-live="polite">${stay[k]}</b><button type="button" data-step="${k},1" aria-label="${t("more")}"${stay[k] >= max ? " disabled" : ""}>+</button></div>`;
-    /* Everything to book stands in this box: the dates, the total, a name, a phone number, one button */
-    const draw = soft => {
+    let nights = stay.from !== null && stay.to !== null ? stay.to - stay.from : Math.max(2, Store.set.minNights), shown;
+    /* How many nights in a row are free from this day */
+    const run = n => { let k = 0; while (k < 90 && Store.night(a.id, n + k) === "free") k++; return k; };
+    const step = (k, words, value, least, max) => `<div class="step"><span>${words}</span><button type="button" data-step="${k},-1" aria-label="${t("less")}"${value <= least ? " disabled" : ""}>−</button><b aria-live="polite">${value}</b><button type="button" data-step="${k},1" aria-label="${t("more")}"${value >= max ? " disabled" : ""}>+</button></div>`;
+    /* Three steps, always all in sight: the day, how long, who. One button. */
+    const draw = focus => {
+      const long = stay.mode === "long"; if (stay.from !== null && !long) { nights = Math.max(Store.set.minNights, Math.min(nights, run(stay.from))); stay.to = stay.from + nights; }
       const p = period(), ok = p && Store.isFree(a.id, p.from, p.to);
-      if (!soft) { box.innerHTML = `<div data-a></div>${modes()}<div class="cal in-page"></div><div data-steps></div><div data-b></div><div data-c></div>${Store.whatsapp ? `<a class="line ask-wa" target="_blank" rel="noopener" href="${chat(`${t("waHello")} (${nameOf(a)})`)}">${t("waLabel")}</a>` : ""}`; calendar(null, a.id, soft => draw(true), $(".in-page", box)); }
-      $("[data-a]", box).innerHTML = body(); $("[data-steps]", box).innerHTML = (stay.mode === "long" ? step("months", t("duration"), CONFIG.maxMonths) : "") + step("guests", t("guests"), a.guests); $("[data-c]", box).innerHTML = go(); const b = $("[data-b]", box);
-      if (!ok) b.innerHTML = ""; else if (!$("form", b)) { b.innerHTML = `<details class="sum"><summary>${t("detail")}</summary><div data-bill></div></details>${bookForm()}`; request(a, $("form", b)); if (soft && innerWidth < 901) $("form .field", b).scrollIntoView({ block: "center" }); }
-      if (ok) $("[data-bill]", b).innerHTML = bill(a, p);
+      if (!shown) {
+        box.innerHTML = `<div data-a></div><h3><i>1</i>${t("step1")}</h3><div class="cal in-page"></div><h3 data-how><i>2</i>${t("step2")}</h3><div data-steps></div><h3><i>3</i>${t("step3")}</h3>${bookForm()}${Store.whatsapp ? `<a class="line ask-wa" target="_blank" rel="noopener" href="${chat(`${t("waHello")} (${nameOf(a)})`)}">${t("waLabel")}</a>` : ""}`;
+        shown = calendar(null, a.id, n => { stay.from = n; $("#e-all").textContent = ""; draw(n); if (innerWidth < 901) $("[data-how]", box).scrollIntoView({ block: "start" }); }, $(".in-page", box)); request(a, $("form", box));
+      } else shown(focus);
+      $("[data-a]", box).innerHTML = body();
+      $("[data-steps]", box).innerHTML = `<div class="modes" role="group">${["short", "long"].map(k => `<button type="button" data-mode="${k}" aria-pressed="${stay.mode === k}">${t(k === "short" ? "byNight" : "byMonth")}</button>`).join("")}</div>${long ? step("months", t("byMonth"), stay.months, 1, CONFIG.maxMonths) : step("nights", t("byNight"), nights, Store.set.minNights, stay.from === null ? 90 : run(stay.from))}${step("guests", t("guests"), stay.guests, 1, a.guests)}
+        ${!p ? "" : ok ? `<p class="when"><b>${day(p.from)} – ${day(p.to)}</b></p><details class="sum"><summary>${t("detail")}</summary>${bill(a, p)}</details>` : go()}`;
+      $("form .pill", box).innerHTML = ok ? `${t("book")}, ${money(Store.quote(a.id, p.from, p.to).total)}` : t("book");
     };
-    wire(box, a.id, draw); draw();
-    box.addEventListener("click", e => { const s = e.target.closest("[data-step]"); if (s) { const [k, by] = s.dataset.step.split(","); stay[k] += +by; draw(true); const same = $(`[data-step="${s.dataset.step}"]`, box); (same.disabled ? $("[data-step]:not(:disabled)", same.parentNode) : same)?.focus({ preventScroll: true }); return; } const x = e.target.closest("[data-nx]"); if (x) { const p = period(); stay.from = +x.dataset.nx; if (stay.mode === "short") stay.to = stay.from + p.to - p.from; draw(); } });
+    draw();
+    box.addEventListener("click", e => {
+      const m = e.target.closest("[data-mode]"), s = e.target.closest("[data-step]"), x = e.target.closest("[data-nx]");
+      if (m) { stay.mode = m.dataset.mode; stay.to = null; draw(); $(`[data-mode=${stay.mode}]`, box).focus({ preventScroll: true }); }
+      if (s) { const [k, by] = s.dataset.step.split(","); if (k === "nights") nights += +by; else stay[k] += +by; draw(); const same = $(`[data-step="${s.dataset.step}"]`, box); (same.disabled ? $("[data-step]:not(:disabled)", same.parentNode) : same)?.focus({ preventScroll: true }); }
+      if (x) { stay.from = +x.dataset.nx; draw(); }
+    });
     if (location.hash === "#box") requestAnimationFrame(() => box.scrollIntoView({ behavior: "instant", block: "start" }));
     $(".mosaic").onclick = e => {
       const b = e.target.closest("[data-big]"), l = e.target.closest(".lamp"); if (l) { night = !night; l.setAttribute("aria-checked", night); $$(".mosaic [data-big] img").forEach((x, i) => { x.src = src(i); }); return; }
@@ -335,8 +351,9 @@
     for (const k of ["name", "phone", "mail", "note"]) $(`#f-${k}`).value = draft[k] || "";
     form.addEventListener("input", e => { draft[e.target.id.slice(2)] = e.target.value; });
     form.onsubmit = async e => {
-      e.preventDefault(); if (busy(form)) return; const p = period(), guests = stay.guests, q = Store.quote(a.id, p.from, p.to), name = value("name"), phone = value("phone"), mail = value("mail"), note = value("note"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
-      busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note, total: q.total, site: value("site") }); busy(form, false);
+      e.preventDefault(); if (busy(form)) return; const p = period(), guests = stay.guests, name = value("name"), phone = value("phone"), mail = value("mail"), note = value("note"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
+      if (!p || !Store.isFree(a.id, p.from, p.to)) { $("#e-all").textContent = t(p ? "calBlocked" : "errDay"); return $(p ? "[data-how]" : "#box h3").scrollIntoView({ block: "center" }); }
+      const q = Store.quote(a.id, p.from, p.to); busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note, total: q.total, site: value("site") }); busy(form, false);
       if (r.key) asked = { key: r.key, phone, mail, note }; if (r.key) { chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
       /* The dates or the price moved while the form was open: show what is true now */
       if (r.error === "price") { route(true); say(problem(r)); return $("#e-all").textContent = problem(r); }
@@ -369,9 +386,9 @@
     if (!r) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("noPass")}</p><a class="pill" href="/hellorabat-site/appartements">${t("aptsAll")}</a></section>`; return; }
     const a = r.flat || { id: "", name: Array(4).fill(CONFIG.brand), district: Array(4).fill("Rabat"), city: "Rabat" }, cover = r.flat && shots(a)[0], ref = r.ref.toUpperCase(), n = r.to - r.from;
     const msg = summary(r, a, ref);
-    $("#main").innerHTML = `<section class="block page pass"><h1>${t("passTitle")}</h1><div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${t(`st_${r.status}`)}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
-        <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div>
-      <p><b>${["Dernière étape : envoyez votre demande sur WhatsApp.", "Last step: send your request on WhatsApp.", "Último paso: envíe su solicitud por WhatsApp.", "الخطوة الأخيرة: أرسل طلبك عبر واتساب."][LANGS.indexOf(lang)]}</b></p><div class="acts">${Store.whatsapp ? `<a class="pill" target="_blank" rel="noopener" href="${chat(msg)}">${["Envoyer sur WhatsApp", "Send on WhatsApp", "Enviar por WhatsApp", "أرسل عبر واتساب"][LANGS.indexOf(lang)]}</a>` : ""}<button type="button" class="pill ghost" data-ics>${t("toCal")}</button></div></section>`;
+    const acts = `<p>${["WhatsApp s’ouvre avec votre demande déjà écrite. Appuyez sur la flèche d’envoi : l’agence la reçoit.", "WhatsApp opens with your request already written. Press the send arrow: the agency receives it.", "WhatsApp se abre con su solicitud ya escrita. Pulse la flecha de envío: la agencia la recibe.", "يفتح واتساب وطلبك مكتوب مسبقا. اضغط على سهم الإرسال لتتوصل به الوكالة."][LANGS.indexOf(lang)]}</p><div class="acts">${Store.whatsapp ? `<a class="pill" target="_blank" rel="noopener" href="${chat(msg)}">${["Envoyer sur WhatsApp", "Send on WhatsApp", "Enviar por WhatsApp", "أرسل عبر واتساب"][LANGS.indexOf(lang)]}</a>` : ""}<button type="button" class="pill ghost" data-ics>${t("toCal")}</button></div>`;
+    $("#main").innerHTML = `<section class="block page pass"><h1>${["Envoyez votre demande", "Send your request", "Envíe su solicitud", "أرسل طلبك"][LANGS.indexOf(lang)]}</h1>${acts}<div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${["Demande à envoyer", "Request to send", "Solicitud por enviar", "طلب في انتظار الإرسال"][LANGS.indexOf(lang)]}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
+        <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div></section>`;
     if (direct) { direct = false; const w = window.open(chat(msg), "_blank"); if (w) w.opener = null; else location.href = chat(msg); }
     $("[data-ics]").onclick = () => {
       const d = x => Store.date(x).toISOString().slice(0, 10).replaceAll("-", ""), clean = s => s.replace(/([,;\\])/g, "\\$1");
