@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vernisse, luxury cars by the day</title>
+<meta name="description" content="Six luxury cars to hire by the day. Slide the light over the paint, sit inside, pick your dates and book in one step.">
+<meta name="theme-color" content="#a3101c">
+<meta property="og:title" content="Vernisse, luxury cars by the day">
+<meta property="og:description" content="Slide the light over the paint, sit inside, pick your dates.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/cars/red.webp" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#prices">Skip to the price list</a>
+<main id="top">
+  <h1 class="away">Vernisse, luxury cars to hire by the day</h1>
+  <section class="hall" id="hall" aria-label="The cars">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <img class="flat" id="flat" alt="" hidden>
+
+      <header class="top">
+        <a class="mark" href="#top">Vernisse</a>
+        <nav aria-label="Main"><a href="#prices">Prices</a><a href="#terms">Terms</a></nav>
+      </header>
+
+      <div class="card" aria-live="polite">
+        <h2 id="name" class="away"></h2>
+        <p class="kind" id="kind"></p>
+        <p id="holds"></p>
+      </div>
+
+      <div class="buy">
+        <p class="cost" id="cost"></p>
+        <div class="does">
+          <button class="btn" type="button" id="book">Book</button>
+          <button class="btn plain" type="button" id="sit">Sit inside</button>
+        </div>
+      </div>
+
+      <div class="rail">
+        <label class="lamp"><span>Slide the light</span><input type="range" id="lamp" min="0" max="100" value="0"></label>
+        <ul class="chips" id="chips" aria-label="Choose a car by its colour"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="list" id="prices" aria-labelledby="prices-title">
+    <h2 id="prices-title">Prices by the day</h2>
+    <p class="lead" id="lead"></p>
+    <ul id="rows"></ul>
+  </section>
+
+  <section class="terms" id="terms" aria-labelledby="terms-title">
+    <h2 id="terms-title">What to know before you drive</h2>
+    <dl>
+      <div><dt>Who can drive</dt><dd>Anyone over 25 who has held a licence for three years.</dd></div>
+      <div><dt>What is included</dt><dd id="included"></dd></div>
+      <div><dt>Deposit</dt><dd>Held on your card at handover, released when the car is back.</dd></div>
+      <div><dt>If plans change</dt><dd>Cancel free of charge until 48 hours before the first day.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><p>Vernisse is an example site. The company, prices and terms are invented, and the cars stand for the kind of car on offer.</p></footer>
+
+<div class="cabin" id="cabin" role="dialog" aria-modal="true" aria-label="Inside the car" hidden>
+  <canvas id="seat" aria-hidden="true"></canvas>
+  <img class="flat" id="seatflat" alt="" hidden>
+  <p id="seatname"></p>
+  <button class="btn" type="button" id="out">Get out</button>
+</div>
+
+<dialog id="form" aria-labelledby="form-title">
+  <form method="dialog" id="ask" novalidate>
+    <div class="head"><h2 id="form-title">Book</h2><button type="button" class="close" id="close" aria-label="Close">&times;</button></div>
+    <fieldset class="paints"><legend>Car</legend><div id="paints"></div></fieldset>
+    <div class="two">
+      <label>First day<input type="date" id="from" required></label>
+      <div class="field"><span id="days-label">Days</span><div class="step" role="group" aria-labelledby="days-label"><button type="button" id="less" aria-label="One day less">&minus;</button><output id="days">3</output><button type="button" id="more" aria-label="One day more">+</button></div></div>
+    </div>
+    <fieldset class="where"><legend>Where do you want the car?</legend><div id="where"></div></fieldset>
+    <label>Your name<input type="text" id="who" autocomplete="name" required></label>
+    <p class="sum"><strong id="total"></strong><span id="how"></span></p>
+    <button class="btn" type="submit">Send on WhatsApp</button>
+    <p class="note" id="note" role="status"></p>
+  </form>
+</dialog>
+<script src="js/config.js" defer></script>
+<script src="js/shells.js" defer></script>
+<script src="js/hall.js" defer></script>
+<script src="js/depth.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
