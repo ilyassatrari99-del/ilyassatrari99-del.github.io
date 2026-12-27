@@ -326,7 +326,7 @@
     form.onsubmit = async e => {
       e.preventDefault(); if (busy(form)) return; const name = value("name"), phone = value("phone"), mail = value("mail"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
       busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note: value("note"), total: q.total, site: value("site") }); busy(form, false);
-      if (r.key) { d.close(); chrome(); return go(`/hellorabat-site/billet/?t=${r.key}`); }
+      if (r.key) { d.close(); chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
       /* The dates or the price moved while the form was open: show what is true now */
       if (r.error === "price") { q = Store.quote(a.id, p.from, p.to); $(".bill", d).outerHTML = bill(a, p); }
       $("#e-all").textContent = problem(r); if (r.error === "taken") { d.close(); route(true); say(problem(r)); $("#box .ask").textContent = problem(r); }
@@ -344,6 +344,7 @@
     if (r.error && r.error !== "gone") { if (!ticket) $("#main p").textContent = t("errNet"); return; }
     ticket = r.key ? r : null; gone = r.key ? "" : key; if (r.key) Store.remember(key); if (JSON.stringify(was) !== JSON.stringify(ticket) || gone) { chrome(); pass(key); }
   }
+  let direct = false; // opens WhatsApp once, right after the request
   function pass(key) {
     document.title = `${t("passTitle")}, ${CONFIG.brand}`; const r = ticket?.key === key ? ticket : null;
     if (!r && gone !== key) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("loading")}</p></section>`; return look(key); }
@@ -353,6 +354,7 @@
     $("#main").innerHTML = `<section class="block page pass"><h1>${t("passTitle")}</h1><div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${t(`st_${r.status}`)}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
         <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div>
       <p><b>${["Dernière étape : envoyez votre demande sur WhatsApp.", "Last step: send your request on WhatsApp.", "Último paso: envíe su solicitud por WhatsApp.", "الخطوة الأخيرة: أرسل طلبك عبر واتساب."][LANGS.indexOf(lang)]}</b></p><div class="acts">${Store.whatsapp ? `<a class="pill" target="_blank" rel="noopener" href="${chat(msg)}">${["Envoyer sur WhatsApp", "Send on WhatsApp", "Enviar por WhatsApp", "أرسل عبر واتساب"][LANGS.indexOf(lang)]}</a>` : ""}<button type="button" class="pill ghost" data-ics>${t("toCal")}</button></div></section>`;
+    if (direct) { direct = false; const w = window.open(chat(msg), "_blank"); if (w) w.opener = null; else location.href = chat(msg); }
     $("[data-ics]").onclick = () => {
       const d = x => Store.date(x).toISOString().slice(0, 10).replaceAll("-", ""), clean = s => s.replace(/([,;\\])/g, "\\$1");
       const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HelloRabat//FR", "BEGIN:VEVENT", `UID:${r.ref}@hellorabat`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${d(r.from)}`, `DTEND;VALUE=DATE:${d(r.to)}`, `SUMMARY:${clean(`${CONFIG.brand}, ${nameOf(a)}`)}`, `LOCATION:${clean(a.address ? pick(a.address) : area(a))}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
