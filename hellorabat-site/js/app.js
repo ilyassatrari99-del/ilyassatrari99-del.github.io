@@ -84,10 +84,10 @@
     const el = document.createElement("div"); el.className = `pop ${cls}`; el.setAttribute("role", "dialog"); from.closest(".holds-pop").append(el); from.setAttribute("aria-expanded", "true");
     pop = { el, from }; return el;
   }
-  function calendar(from, id, done) {
-    const el = openPop(from, "cal"); if (!el) return;
+  /* In a popover, or always open inside the booking box (host) */
+  function calendar(from, id, done, host) {
+    const el = host || openPop(from, "cal"); if (!el) return;
     const first = Store.date(stay.from ?? Store.today); let y = first.getUTCFullYear(), m = first.getUTCMonth(), warn = "";
-    if (stay.to !== null && from.dataset.open === "in") { /* start again from the arrival */ }
     let a = stay.from, b = stay.mode === "short" ? stay.to : null; const long = stay.mode === "long";
     const free = n => id ? +(Store.night(id, n) === "free") : APTS.filter(x => fits(x) && Store.night(x.id, n) === "free").length;
     const grid = (yy, mm) => {
@@ -101,10 +101,10 @@
     const draw = focus => {
       const nx = new Date(Date.UTC(y, m + 1, 1));
       el.innerHTML = `<button type="button" class="go-l" data-m="-1" aria-label="${t("prev")}"${Date.UTC(y, m, 1) / 864e5 <= Store.today ? " disabled" : ""}>‹</button><button type="button" class="go-r" data-m="1" aria-label="${t("next")}">›</button>
-        <div class="two">${grid(y, m)}${grid(nx.getUTCFullYear(), nx.getUTCMonth())}</div><footer><p role="status"><b>${warn || t(!long && a !== null && b === null ? "pickOut" : "pickIn")}</b><br>${t(id ? "calOne" : "calAll")}</p>${a === null ? "" : `<button type="button" class="line" data-clear>${t("clear")}</button>`}</footer>`;
-      $(focus ? `[data-n="${focus}"]` : "[data-n]:not(:disabled)", el)?.focus({ preventScroll: true });
+        <div class="two">${grid(y, m)}${host ? "" : grid(nx.getUTCFullYear(), nx.getUTCMonth())}</div><footer><p role="status"><b>${warn || (host && a !== null && (long || b !== null) ? `${day(a)}${b === null ? "" : ` – ${day(b)}`}` : t(!long && a !== null && b === null ? "pickOut" : "pickIn"))}</b><br>${t(id ? "calOne" : "calAll")}</p>${a === null ? "" : `<button type="button" class="line" data-clear>${t("clear")}</button>`}</footer>`;
+      if (focus || !host) $(focus ? `[data-n="${focus}"]` : "[data-n]:not(:disabled)", el)?.focus({ preventScroll: true });
     };
-    const end = () => { stay.from = a; stay.to = b; closePop(true); done(); };
+    const end = () => { stay.from = a; stay.to = b; if (host) { done(); return draw(b ?? a); } closePop(true); done(); };
     el.onclick = e => {
       const c = e.target.closest("[data-n]"), g = e.target.closest("[data-m]");
       if (e.target.closest("[data-clear]")) { a = b = null; return end(); }
@@ -117,7 +117,7 @@
       b = n; end();
     };
     el.onkeydown = e => { const c = e.target.closest?.("[data-n]"), k = rtl() ? -1 : 1, by = { ArrowRight: k, ArrowLeft: -k, ArrowDown: 7, ArrowUp: -7 }[e.key]; if (!c || !by) return; e.preventDefault(); for (let n = +c.dataset.n + by, i = 0; i < 40; i++, n += by) { const x = $(`[data-n="${n}"]`, el); if (!x) break; if (!x.disabled) { x.focus(); break; } } };
-    draw(stay.from); 
+    draw(host ? 0 : stay.from);
   }
   function counter(from, key, max, done) {
     const el = openPop(from, "count"); if (!el) return;
@@ -147,16 +147,22 @@
   function card(a) {
     const p = period(), ok = open(a), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), next = p && fits(a) && !ok ? Store.nextFree(a.id, p.from, p.to - p.from) : null;
     const q = p && ok ? Store.quote(a.id, p.from, p.to) : null, on = compare.includes(a.id);
-    return `<article class="card${ok ? "" : " no"}" data-card="${a.id}"><div class="pics"><a href="/hellorabat-site/appartement/${a.id}" tabindex="-1" aria-hidden="true"><img src="${photo(a, evening && list[0].night || list[0].file, false)}" alt="" loading="lazy" data-k="0"></a>
+    return `<article class="card${ok ? "" : " no"}" data-card="${a.id}"><div class="pics"><a href="/hellorabat-site/appartement/${a.id}" tabindex="-1" aria-hidden="true"><img src="${photo(a, evening && list[0].night || list[0].file, true)}" alt="" loading="lazy" decoding="async" data-k="0"></a>
         <button type="button" class="round l" data-pic="-1" aria-label="${t("prevPhoto")}">‹</button><button type="button" class="round r" data-pic="1" aria-label="${t("nextPhoto")}">›</button><span class="dots" aria-hidden="true">${list.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span></div>
       <div class="card-in"><p>${esc(area(a))}</p><h3><a href="/hellorabat-site/appartement/${a.id}">${esc(nameOf(a))}</a></h3><p>${many("people", a.guests)}, ${many("bedrooms", a.beds)}<br>${esc(pick(a.sleeps))}</p>
         <div class="card-end"><p class="cost">${!fits(a) ? t("tooSmall", { n: a.guests }) : q ? `<b>${money(q.total)}</b> <span>${span(p)}</span>` : p ? `${t("taken")}${next === null ? "" : `. ${t("freeFrom", { d: day(next) })}`}` : `<b>${t("fromPrice", { p: money(Store.price(a.id)) })}</b> <span>${t("perNight")}</span>`}${a.sample ? ` <small class="ex">${t("exPrice")}</small>` : ""}</p>
-        <button type="button" class="cmp" data-cmp="${a.id}" aria-pressed="${on}">${t("compare")}</button></div></div></article>`;
+        <button type="button" class="cmp" data-cmp="${a.id}" aria-pressed="${on}">${t("compare")}</button></div><a class="pill" href="/hellorabat-site/appartement/${a.id}#box">${t("book")}</a></div></article>`;
+  }
+  /* New dates change the words of a card, not its photographs: nothing blinks, nothing loads again */
+  function fillCards(box, list) {
+    const old = new Map($$(".card", box).map(c => [c.dataset.card, c])), hold = document.createElement("div"); hold.innerHTML = list.map(card).join("");
+    const next = [...hold.children].map(n => { const o = old.get(n.dataset.card); if (!o || o.dataset.night !== String(evening)) { n.dataset.night = evening; return n; } if (o.innerHTML !== n.innerHTML) { o.className = n.className; $(".card-in", o).replaceWith($(".card-in", n)); } return o; });
+    if (next.length !== box.children.length || next.some((n, i) => box.children[i] !== n)) box.replaceChildren(...next);
   }
   function wireCards(box) {
     box.addEventListener("click", e => {
       const p = e.target.closest("[data-pic]"), c = e.target.closest("[data-cmp]");
-      if (p) { const el = p.closest(".card"), a = Store.apt(el.dataset.card), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), img = $("img", el), k = (+img.dataset.k + +p.dataset.pic + list.length) % list.length; img.dataset.k = k; img.src = photo(a, evening && list[k].night || list[k].file); if (!calm.matches) img.animate([{ opacity: .3 }, { opacity: 1 }], 260); $$(".dots i", el).forEach((d, i) => d.classList.toggle("on", i === k)); }
+      if (p) { const el = p.closest(".card"), a = Store.apt(el.dataset.card), list = shots(a).filter(s => s.wide || !a.gallery || s.file !== "cupboard").slice(0, 5), img = $("img", el), k = (+img.dataset.k + +p.dataset.pic + list.length) % list.length; img.dataset.k = k; img.src = photo(a, evening && list[k].night || list[k].file, true); if (!calm.matches) img.animate([{ opacity: .3 }, { opacity: 1 }], 260); $$(".dots i", el).forEach((d, i) => d.classList.toggle("on", i === k)); }
       if (c) { const id = c.dataset.cmp; compare = compare.includes(id) ? compare.filter(x => x !== id) : [...compare.slice(-2), id]; $$("[data-cmp]").forEach(b => b.setAttribute("aria-pressed", compare.includes(b.dataset.cmp))); tray(); }
     });
   }
@@ -198,33 +204,31 @@
     document.title = `${CONFIG.brand}, ${t("title").toLowerCase()}`;
     $("#main").innerHTML = `<section class="hero"><div class="sky" aria-hidden="true"><i class="stars"></i><i class="sun"></i><i class="moon"></i></div>
         <h1 aria-label="${esc(CONFIG.brand)}. ${t("title")}"><span class="name" dir="ltr" aria-hidden="true"><span>Hello</span><span>Rabat</span></span></h1>
-        <div class="town" aria-hidden="true"><img class="by-day" src="/hellorabat-site/images/ville/jour.webp" srcset="/hellorabat-site/images/ville/jour-s.webp 1500w, /hellorabat-site/images/ville/jour.webp 2600w" sizes="(max-width:760px) 1000px, 130vw" alt="" fetchpriority="high"><img class="by-night" src="/hellorabat-site/images/ville/nuit.webp" srcset="/hellorabat-site/images/ville/nuit-s.webp 1500w, /hellorabat-site/images/ville/nuit.webp 2600w" sizes="(max-width:760px) 1000px, 130vw" alt=""></div>
+        <div class="town" aria-hidden="true"><img class="by-day" src="/hellorabat-site/images/ville/jour.webp" srcset="/hellorabat-site/images/ville/jour-s.webp 1500w, /hellorabat-site/images/ville/jour-m.webp 1900w, /hellorabat-site/images/ville/jour.webp 2600w" sizes="(max-width:760px) 620px, 130vw" alt="" fetchpriority="high"><img class="by-night" alt=""></div>
         <p class="tagline">${t("tagline")}</p>
         <label class="hour"><span></span><input type="range" min="7" max="23" step="0.05" value="${hourNow}" aria-label="${t("hourLabel")}"></label>
         <div class="bar holds-pop" id="bar"></div></section>
       <section class="block" id="appartements"><div class="head"><h2>${t("aptsTitle")}</h2><a class="line" href="/hellorabat-site/appartements">${t("aptsAll")}</a></div><p class="found" role="status"></p><div class="cards"></div></section>
-      <section class="block grey" id="services"><h2>${t("servicesTitle")}</h2><ul class="five">${pick(TEXT.services).map(([h, p], i) => `<li><img src="${photo(ROOMS, five[i])}" alt="" loading="lazy"><h3>${h}</h3><p>${p}</p></li>`).join("")}</ul></section>
+      <section class="block grey" id="services"><h2>${t("servicesTitle")}</h2><ul class="five">${pick(TEXT.services).map(([h, p], i) => `<li><img src="${photo(ROOMS, five[i], true)}" alt="" loading="lazy" decoding="async"><h3>${h}</h3><p>${p}</p></li>`).join("")}</ul></section>
       ${ROOMS.pin ? walk() : ""}
-      ${s ? `<section class="block where-is" id="adresse"><div><h2>${t("findUs")}</h2><p>${esc(nameOf(s))}<br>${esc(pick(s.address))}</p>${s.mapLink ? `<a class="pill" target="_blank" rel="noopener" href="${esc(s.mapLink)}">${t("route")}</a>` : ""}</div><iframe title="${t("map")}" loading="lazy" referrerpolicy="strict-origin" src="https://www.google.com/maps?q=${encodeURIComponent(s.pin)}&hl=${lang}&z=16&output=embed"></iframe></section>` : ""}
+      ${s ? `<section class="block where-is" id="adresse"><div><h2>${t("findUs")}</h2><p>${esc(nameOf(s))}<br>${esc(pick(s.address))}</p>${s.mapLink ? `<a class="pill" target="_blank" rel="noopener" href="${esc(s.mapLink)}">${t("route")}</a>` : ""}</div><button type="button" class="map" data-map="https://www.google.com/maps?q=${encodeURIComponent(s.pin)}&hl=${lang}&z=16&output=embed"><span class="pill light">${t("showMap")}</span></button></section>` : ""}
       <section class="block grey faq"><h2>${t("faqTitle")}</h2><div>${pick(TEXT.faq).map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${fill(a, { m: Store.set.monthDiscount })}</p></details>`).join("")}</div></section>
       <section class="end"><img class="d" src="${photo(ROOMS, "room")}" alt="" loading="lazy"><img class="n" src="${photo(ROOMS, "room-night")}" alt="" loading="lazy"><div><h2>${t("endTitle")}</h2><a class="pill light" href="${APTS[0] ? `/appartement/${APTS[0].id}` : "/contact"}">${t("endCta")}</a></div></section>`;
-    hero = Hero($(".hero"), { calm: calm.matches });
-    const range = $(".hour input"), clock = h => { hourNow = h; const was = evening; hero.set(h); evening = h >= 19.35; const H = `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor(h % 1 * 4) * 15).padStart(2, "0")}`; $(".hour span").innerHTML = t("hour", { h: `<bdi>${H}</bdi>` }); range.setAttribute("aria-valuetext", H); range.style.setProperty("--p", (h - 7) / 16); if (was !== evening) cards(); };
+    hero = Hero($(".hero"));
+    const range = $(".hour input"), moon = () => { const i = $(".by-night"); if (!i.getAttribute("src")) { i.sizes = $(".by-day").sizes; i.srcset = "/hellorabat-site/images/ville/nuit-s.webp 1500w, /hellorabat-site/images/ville/nuit-m.webp 1900w, /hellorabat-site/images/ville/nuit.webp 2600w"; i.src = "/hellorabat-site/images/ville/nuit-m.webp"; } }, clock = h => { hourNow = h; if (h > 15) moon(); const was = evening; hero.set(h); evening = h >= 19.35; const H = `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor(h % 1 * 4) * 15).padStart(2, "0")}`; $(".hour span").innerHTML = t("hour", { h: `<bdi>${H}</bdi>` }); range.setAttribute("aria-valuetext", H); range.style.setProperty("--p", (h - 7) / 16); if (was !== evening) cards(); };
     const bar = $("#bar"), cards = () => {
-      const p = period(), n = APTS.filter(open).length, box = $(".cards"); box.innerHTML = [...APTS].sort((a, b) => open(b) - open(a)).map(card).join("");
+      const p = period(), n = APTS.filter(open).length, box = $(".cards"); fillCards(box, [...APTS].sort((a, b) => open(b) - open(a)));
       $(".found").textContent = p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : "";
     };
     const draw = soft => {
       if (!soft) bar.innerHTML = `${modes()}${fields()}<button type="button" class="pill light" data-search></button>`;
       $("[data-search]", bar).textContent = period() || stay.guests > 2 ? t("see", { n: many("flatsN", APTS.filter(open).length) }) : t("search"); cards();
     };
-    wire(bar, null, draw); wireCards($(".cards")); draw(); clock(hourNow); range.oninput = () => clock(+range.value);
+    wire(bar, null, draw); wireCards($(".cards")); draw(); clock(hourNow); let next = 0; range.oninput = () => { if (!next) next = requestAnimationFrame(() => { next = 0; clock(+range.value); }); }; range.onpointerenter = range.onfocus = moon;
     bar.addEventListener("click", e => { if (!e.target.closest("[data-search]")) return; if (!period()) return $("[data-open=in]", bar).click(); $("#appartements").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }); });
-    wireWalk(); intro();
+    wireWalk();
   }
-  let hourNow = 10, seen = false;
-  /* First visit: the page appears through a door that grows */
-  function intro() { if (seen || calm.matches || scrollY > 40) return; seen = true; const h = $(".hero"); h.classList.add("opening"); setTimeout(() => h.classList.remove("opening"), 2300); }
+  let hourNow = 10;
 
   /* ---------- All apartments, with filters ---------- */
   const want = { city: "", district: "", beds: "", max: 0, sort: "" };
@@ -243,7 +247,7 @@
     const results = () => {
       const p = period(), max = want.max || top, keep = APTS.filter(a => (!want.city || a.city === want.city) && (!want.district || a.district[0] === want.district) && (want.beds === "" || a.beds === +want.beds) && Store.price(a.id) <= max), n = keep.filter(open).length, by = want.sort === "up" ? 1 : -1;
       keep.sort((a, b) => want.sort ? by * (Store.price(a.id) - Store.price(b.id)) : open(b) - open(a));
-      $("output", form).innerHTML = money(max); $(".cards").innerHTML = keep.map(card).join("");
+      $("output", form).innerHTML = money(max); fillCards($(".cards"), keep);
       $(".found").textContent = !keep.length ? t("noneFound") : p ? t("foundFor", { n: many("flatsN", n), p: many("people", stay.guests), a: day(p.from), b: day(p.to) }) : many("flatsN", n);
     };
     form.oninput = e => { const k = e.target.name; want[k] = k === "max" ? (+e.target.value === top ? 0 : +e.target.value) : e.target.value; if (k === "city") { want.district = ""; want.beds = ""; fields2(); $("[name=city]", form).focus(); } results(); };
@@ -257,29 +261,34 @@
     document.title = `${nameOf(a)}, ${CONFIG.brand}`; stay.guests = Math.min(stay.guests, a.guests);
     const list = shots(a), total = list.length + list.filter(s => s.night).length, hasNight = list.some(s => s.night), ul = (items, c) => `<ul class="${c}">${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     let night = evening && hasNight; const five = [0, 1, 2, 3, 4].map(i => list[i % list.length]);
-    const src = i => photo(a, night && five[i].night || five[i].file);
-    $("#main").innerHTML = `<article class="block page flat"><div class="mosaic n${Math.min(5, list.length)}">${five.slice(0, list.length < 5 ? Math.min(3, list.length) : 5).map((s, i) => `<button type="button" data-big="${i}" aria-label="${esc(t("openPhoto", { n: s.label }))}"><img src="${src(i)}" alt=""></button>`).join("")}
+    const src = i => photo(a, night && five[i].night || five[i].file, i > 0 || innerWidth < 761);
+    $("#main").innerHTML = `<article class="block page flat"><div class="cols"><div class="intro-flat"><div class="mosaic n${Math.min(5, list.length)}">${five.slice(0, list.length < 5 ? Math.min(3, list.length) : 5).map((s, i) => `<button type="button" data-big="${i}" aria-label="${esc(t("openPhoto", { n: s.label }))}"><img src="${src(i)}" alt=""${i ? "" : ' fetchpriority="high"'}></button>`).join("")}
           <div class="mosaic-bar">${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}${has3d(a) ? `<button type="button" class="pill" data-3d>${t("enter3d")}</button>` : ""}<button type="button" class="pill light" data-big="0">${t("photosN", { n: total })}</button></div></div>
-        <p class="where">${esc(area(a))}</p><h1>${esc(nameOf(a))}</h1><p class="facts">${[`${many("people", a.guests)}, ${many("bedrooms", a.beds)}`, pick(a.sleeps), a.floor && pick(a.floor), a.size && `${a.size} m²`].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p>
-        <div class="cols"><div><p class="big">${esc(pick(a.text))}</p>
+        <p class="where">${esc(area(a))}</p><h1>${esc(nameOf(a))}</h1><p class="facts">${[`${many("people", a.guests)}, ${many("bedrooms", a.beds)}`, pick(a.sleeps), a.floor && pick(a.floor), a.size && `${a.size} m²`].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</p></div>
+          <aside class="box holds-pop" id="box"></aside>
+          <div><p class="big">${esc(pick(a.text))}</p>
             <div class="lists"><div><h2>${t("included")}</h2>${ul(a.included ? pick(a.included) : pick(TEXT.includedList), "yes")}</div><div><h2>${t("rules")}</h2>${ul([...(Store.set.minNights > 1 ? [t("atLeast", { n: many("nights", Store.set.minNights) })] : []), ...pick(a.rules || TEXT.rulesList)], "")}</div></div>
-            <h2 class="addr">${esc(a.address ? pick(a.address) : area(a))}</h2><iframe title="${t("map")}" loading="lazy" referrerpolicy="strict-origin" src="https://www.google.com/maps?q=${encodeURIComponent(a.pin || `${a.district[0]}, ${a.city}`)}&hl=${lang}&z=${a.pin ? 16 : 14}&output=embed"></iframe>
-            ${a.mapLink ? `<a class="line" target="_blank" rel="noopener" href="${esc(a.mapLink)}">${t("route")}</a>` : ""}${a.airbnb ? ` <a class="line" target="_blank" rel="noopener" href="${esc(a.airbnb)}">${t("airbnb")}</a>` : ""}</div>
-          <aside class="box holds-pop" id="box"></aside></div></article>
+            <h2 class="addr">${esc(a.address ? pick(a.address) : area(a))}</h2><button type="button" class="map" data-map="https://www.google.com/maps?q=${encodeURIComponent(a.pin || `${a.district[0]}, ${a.city}`)}&hl=${lang}&z=${a.pin ? 16 : 14}&output=embed"><span class="pill light">${t("showMap")}</span></button>
+            ${a.mapLink ? `<a class="line" target="_blank" rel="noopener" href="${esc(a.mapLink)}">${t("route")}</a>` : ""}${a.airbnb ? ` <a class="line" target="_blank" rel="noopener" href="${esc(a.airbnb)}">${t("airbnb")}</a>` : ""}</div></div></article>
       ${a.id === "secret" ? walk() : ""}<section class="block"><h2>${t("others")}</h2><div class="cards">${APTS.filter(x => x !== a).slice(0, 3).map(card).join("")}</div></section>`;
     const box = $("#box"), body = () => {
       const p = period(), ok = p && Store.isFree(a.id, p.from, p.to); if (!p) return `<p class="ask"><b>${money(Store.price(a.id))}</b> ${t("perNight")}<br><small>${euro ? dirham(Store.price(a.id)) : t("aboutEuro", { p: inEuro(Store.price(a.id)) })}</small>${a.sample ? ` <small class="ex">${t("exPrice")}</small>` : ""}</p>`;
       if (!ok) return `<p class="ask">${t("notFree", { n: esc(nameOf(a)) })}</p>`;
       const q = Store.quote(a.id, p.from, p.to); return `<p class="ask"><b>${money(q.total)}</b> ${span(p)}<br><small>${day(p.from)} – ${day(p.to)}, ${euro ? dirham(q.total) : t("aboutEuro", { p: inEuro(q.total) })}</small>${a.sample ? ` <small class="ex">${t("exPrice")}</small>` : ""}</p>`;
     };
-    const lines = () => { const p = period(); if (!p || !Store.isFree(a.id, p.from, p.to)) return ""; return bill(a, p); };
-    const go = () => { const p = period(); if (!p) return `<button type="button" class="pill" data-dates>${t("endCta")}</button>`; if (Store.isFree(a.id, p.from, p.to)) return `<button type="button" class="pill" data-ask>${t("book")}</button>`; const nx = Store.nextFree(a.id, p.from, p.to - p.from); return nx === null ? "" : `<button type="button" class="pill" data-nx="${nx}">${t("useNext", { d: day(nx) })}</button>`; };
-    const draw = soft => { if (!soft) box.innerHTML = `${modes()}<div data-a></div><div class="fields">${fields()}</div><div data-b></div><div data-c></div><p class="fine">${t("noPay")}</p>`; $("[data-a]", box).innerHTML = body(); $("[data-b]", box).innerHTML = lines(); $("[data-c]", box).innerHTML = go(); };
+    const go = () => { const p = period(); if (!p || Store.isFree(a.id, p.from, p.to)) return ""; const nx = Store.nextFree(a.id, p.from, p.to - p.from); return nx === null ? "" : `<button type="button" class="pill" data-nx="${nx}">${t("useNext", { d: day(nx) })}</button>`; };
+    const step = (k, label, max) => `<div class="step"><span>${label}</span><button type="button" data-step="${k},-1" aria-label="${t("less")}"${stay[k] <= 1 ? " disabled" : ""}>−</button><b aria-live="polite">${stay[k]}</b><button type="button" data-step="${k},1" aria-label="${t("more")}"${stay[k] >= max ? " disabled" : ""}>+</button></div>`;
+    /* Everything to book stands in this box: the dates, the total, a name, a phone number, one button */
+    const draw = soft => {
+      const p = period(), ok = p && Store.isFree(a.id, p.from, p.to);
+      if (!soft) { box.innerHTML = `<div data-a></div>${modes()}<div class="cal in-page"></div><div data-steps></div><div data-b></div><div data-c></div>${Store.whatsapp ? `<a class="line ask-wa" target="_blank" rel="noopener" href="${chat(`${t("waHello")} (${nameOf(a)})`)}">${t("waLabel")}</a>` : ""}`; calendar(null, a.id, soft => draw(true), $(".in-page", box)); }
+      $("[data-a]", box).innerHTML = body(); $("[data-steps]", box).innerHTML = (stay.mode === "long" ? step("months", t("duration"), CONFIG.maxMonths) : "") + step("guests", t("guests"), a.guests); $("[data-c]", box).innerHTML = go(); const b = $("[data-b]", box);
+      if (!ok) b.innerHTML = ""; else if (!$("form", b)) { b.innerHTML = `<details class="sum"><summary>${t("detail")}</summary><div data-bill></div></details>${bookForm()}`; request(a, $("form", b)); if (soft && innerWidth < 901) $("form .field", b).scrollIntoView({ block: "center" }); }
+      if (ok) $("[data-bill]", b).innerHTML = bill(a, p);
+    };
     wire(box, a.id, draw); draw();
-    box.addEventListener("click", e => {
-      if (e.target.closest("[data-dates]")) return $("[data-open=in]", box).click(); if (e.target.closest("[data-ask]")) return request(a);
-      const x = e.target.closest("[data-nx]"); if (x) { const p = period(); stay.from = +x.dataset.nx; if (stay.mode === "short") stay.to = stay.from + p.to - p.from; draw(); $("[data-ask]", box).focus({ preventScroll: true }); }
-    });
+    box.addEventListener("click", e => { const s = e.target.closest("[data-step]"); if (s) { const [k, by] = s.dataset.step.split(","); stay[k] += +by; draw(true); const same = $(`[data-step="${s.dataset.step}"]`, box); (same.disabled ? $("[data-step]:not(:disabled)", same.parentNode) : same)?.focus({ preventScroll: true }); return; } const x = e.target.closest("[data-nx]"); if (x) { const p = period(); stay.from = +x.dataset.nx; if (stay.mode === "short") stay.to = stay.from + p.to - p.from; draw(); } });
+    if (location.hash === "#box") requestAnimationFrame(() => box.scrollIntoView({ behavior: "instant", block: "start" }));
     $(".mosaic").onclick = e => {
       const b = e.target.closest("[data-big]"), l = e.target.closest(".lamp"); if (l) { night = !night; l.setAttribute("aria-checked", night); $$(".mosaic [data-big] img").forEach((x, i) => { x.src = src(i); }); return; }
       if (e.target.closest("[data-3d]")) return visit(a, night); if (b) zoom(list.flatMap(s => [{ src: photo(a, s.file), label: s.label }, ...(s.night ? [{ src: photo(a, s.night), label: `${s.label}, ${t("nightLight").toLowerCase()}` }] : [])]), list.slice(0, +b.dataset.big).reduce((n, s) => n + (s.night ? 2 : 1), 0) + (night && five[+b.dataset.big].night ? 1 : 0), nameOf(a));
@@ -319,19 +328,20 @@
     let bad = null; rules.forEach(([id, wrong, text]) => { $(`#e-${id}`).textContent = wrong ? t(text) : ""; $(`#f-${id}`).setAttribute("aria-invalid", wrong); if (wrong && !bad) bad = id; }); if (bad) $(`#f-${bad}`).focus(); return !bad;
   }
   const value = id => $(`#f-${id}`).value.trim(), phoneWrong = v => v.replace(/\D/g, "").length < 8 || /[^\d\s+().-]/.test(v);
-  function request(a) {
-    const p = period(), guests = stay.guests; let q = Store.quote(a.id, p.from, p.to);
-    const d = sheet(`${top(t("yourRequest"))}<div class="ask-cols"><div class="recap"><img src="${photo(a, shots(a)[0].file, true)}" alt=""><h3>${esc(nameOf(a))}</h3><p>${day(p.from, LONG)}<br>${day(p.to, LONG)}<br>${many("people", guests)}${a.sample ? `<br><small class="ex">${t("exPrice")}</small>` : ""}</p>${bill(a, p)}</div><form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}${TRAP}<button class="pill">${t("send")}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${t("noPay")} ${t("privacyShort")} <a href="/hellorabat-site/confidentialite">${t("privacy")}</a></p></form></div>`);
-    const form = $("form", d);
+  let asked = {}; // the last request sent from this page
+  const draft = {}; // what the visitor typed, kept when the dates change
+  const bookForm = () => `<form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}<details${draft.mail || draft.note ? " open" : ""}><summary>${t("moreFields")}</summary>${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}</details>${TRAP}<button class="pill">${t("book")}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${t("noPay")} ${t("privacyShort")} <a href="/hellorabat-site/confidentialite">${t("privacy")}</a></p></form>`;
+  function request(a, form) {
+    for (const k of ["name", "phone", "mail", "note"]) $(`#f-${k}`).value = draft[k] || "";
+    form.addEventListener("input", e => { draft[e.target.id.slice(2)] = e.target.value; });
     form.onsubmit = async e => {
-      e.preventDefault(); if (busy(form)) return; const name = value("name"), phone = value("phone"), mail = value("mail"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
-      busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note: value("note"), total: q.total, site: value("site") }); busy(form, false);
-      if (r.key) { d.close(); chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
+      e.preventDefault(); if (busy(form)) return; const p = period(), guests = stay.guests, q = Store.quote(a.id, p.from, p.to), name = value("name"), phone = value("phone"), mail = value("mail"), note = value("note"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
+      busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note, total: q.total, site: value("site") }); busy(form, false);
+      if (r.key) asked = { key: r.key, phone, mail, note }; if (r.key) { chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
       /* The dates or the price moved while the form was open: show what is true now */
-      if (r.error === "price") { q = Store.quote(a.id, p.from, p.to); $(".bill", d).outerHTML = bill(a, p); }
-      $("#e-all").textContent = problem(r); if (r.error === "taken") { d.close(); route(true); say(problem(r)); $("#box .ask").textContent = problem(r); }
+      if (r.error === "price") { route(true); say(problem(r)); return $("#e-all").textContent = problem(r); }
+      $("#e-all").textContent = problem(r); if (r.error === "taken") { route(true); say(problem(r)); $("#box .ask").textContent = problem(r); }
     };
-    $("#f-name").focus();
   }
   /* While the answer is on its way the button waits, so nothing is sent twice */
   function busy(form, on) { const b = $("button.pill", form); if (on === undefined) return b.disabled; if (on) { b.dataset.word = b.textContent; b.textContent = t("sending"); } else b.textContent = b.dataset.word; b.disabled = on; return on; }
@@ -344,13 +354,21 @@
     if (r.error && r.error !== "gone") { if (!ticket) $("#main p").textContent = t("errNet"); return; }
     ticket = r.key ? r : null; gone = r.key ? "" : key; if (r.key) Store.remember(key); if (JSON.stringify(was) !== JSON.stringify(ticket) || gone) { chrome(); pass(key); }
   }
+  /* The whole request in one WhatsApp message, line by line. Phone, e-mail and note are known only to the browser that asked. */
+  function summary(r, a, ref) {
+    const mine = r.key === asked.key ? asked : {}, date = n => day(n, { ...LONG, year: "numeric" }), q = Store.apt(a.id) && Store.quote(a.id, r.from, r.to), line = (k, v) => v ? `${k} : ${v}` : "";
+    return [`*${t("waTitle")}*`, "", line(t("waFlat"), `*${nameOf(a)}*, ${a.address ? pick(a.address) : area(a)}`), line(t("arrival"), date(r.from)), line(t("departure"), date(r.to)), line(t("duration"), many("nights", r.to - r.from)), line(t("guests"), r.guests), "",
+      line(t("waName"), r.name), line(t("waPhone"), mine.phone), line(t("waMail"), mine.mail), line(t("waNote"), mine.note), "",
+      ...(q && q.total === r.total ? [...q.lines.map(l => `${dirham(l.price)} × ${many("nights", l.nights)} = ${dirham(l.price * l.nights)}`), q.discount ? `${t("discount", { n: Math.round(q.rate * 100) })} : −${dirham(q.discount)}` : "", line(t("cleaning"), q.cleaning ? dirham(q.cleaning) : "")] : []).filter(Boolean),
+      `*${t("totalLabel")} : ${dirham(r.total)}*`, Store.apt(a.id)?.sample ? t("exPrice") : "", "", t("ref", { r: ref })].filter((x, i, all) => x || all[i - 1]).join("\n");
+  }
   let direct = false; // opens WhatsApp once, right after the request
   function pass(key) {
     document.title = `${t("passTitle")}, ${CONFIG.brand}`; const r = ticket?.key === key ? ticket : null;
     if (!r && gone !== key) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("loading")}</p></section>`; return look(key); }
     if (!r) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("noPass")}</p><a class="pill" href="/hellorabat-site/appartements">${t("aptsAll")}</a></section>`; return; }
     const a = r.flat || { id: "", name: Array(4).fill(CONFIG.brand), district: Array(4).fill("Rabat"), city: "Rabat" }, cover = r.flat && shots(a)[0], ref = r.ref.toUpperCase(), n = r.to - r.from;
-    const msg = `${t("wa", { name: r.name, apt: nameOf(a), a: day(r.from, LONG), b: day(r.to, LONG), g: many("people", r.guests), t: dirham(r.total) })}\n${t("ref", { r: ref })}`;
+    const msg = summary(r, a, ref);
     $("#main").innerHTML = `<section class="block page pass"><h1>${t("passTitle")}</h1><div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${t(`st_${r.status}`)}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
         <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div>
       <p><b>${["Dernière étape : envoyez votre demande sur WhatsApp.", "Last step: send your request on WhatsApp.", "Último paso: envíe su solicitud por WhatsApp.", "الخطوة الأخيرة: أرسل طلبك عبر واتساب."][LANGS.indexOf(lang)]}</b></p><div class="acts">${Store.whatsapp ? `<a class="pill" target="_blank" rel="noopener" href="${chat(msg)}">${["Envoyer sur WhatsApp", "Send on WhatsApp", "Enviar por WhatsApp", "أرسل عبر واتساب"][LANGS.indexOf(lang)]}</a>` : ""}<button type="button" class="pill ghost" data-ics>${t("toCal")}</button></div></section>`;
@@ -403,7 +421,7 @@
     document.body.dataset.page = page; mark(); tray();
     if (stayHere) return;
     const part = ["services", "rabat", "adresse"].includes(page) && $(`#${page}`);
-    if (part) { seen = true; $(".hero").classList.remove("opening"); part.scrollIntoView({ behavior: "instant" }); } else { scrollTo({ top: 0, behavior: "instant" }); if (page) $("#main").focus({ preventScroll: true }); }
+    if (part) { part.scrollIntoView({ behavior: "instant" }); } else { scrollTo({ top: 0, behavior: "instant" }); if (page) $("#main").focus({ preventScroll: true }); }
   }
   $("#skip").onclick = e => { e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); };
   /* Links inside the site change the page without reloading it */
@@ -412,6 +430,8 @@
     const l = e.target.closest('a[href^="/hellorabat-site/"]'); if (!l || l.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || l.pathname.startsWith("/gestion")) return;
     e.preventDefault(); if (l.href === location.href) route(); else go(l.getAttribute("href"));
   });
+  /* Google's map is the heaviest thing here: it comes when it is asked for */
+  document.addEventListener("click", e => { const m = e.target.closest("[data-map]"); if (m) { const f = document.createElement("iframe"); f.title = t("map"); f.referrerPolicy = "strict-origin"; f.src = m.dataset.map; m.replaceWith(f); f.focus(); } });
   addEventListener("popstate", () => { $$("dialog[open]").forEach(d => d.close()); route(); });
   addEventListener("scroll", () => document.body.classList.toggle("moved", scrollY > 30), { passive: true });
   /* Coming back to the page: prices and nights may have changed meanwhile */
