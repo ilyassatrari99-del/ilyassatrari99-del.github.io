@@ -122,6 +122,8 @@ const TEXT = {
   endCta: ["Choisir mes dates","Choose my dates","Elegir mis fechas","اختيار التواريخ"],
   photosN: ["Les {n} photos","All {n} photos","Las {n} fotos","كل الصور ({n})"],
   enter3d: ["Entrer en 3D","Step inside in 3D","Entrar en 3D","ادخل بتقنية 3D"],
+  prevRoom: ["Pièce précédente","Previous room","Habitación anterior","الغرفة السابقة"],
+  nextRoom: ["Pièce suivante","Next room","Habitación siguiente","الغرفة التالية"],
   hint3d: ["Bougez la souris ou le doigt pour regarder autour de vous","Move the mouse or your finger to look around","Mueva el ratón o el dedo para mirar alrededor","حرك الفأرة أو الإصبع للنظر حولك"],
   yourStay: ["Votre séjour","Your stay","Su estancia","إقامتك"],
   discount: ["Remise {n} %","{n}% discount","Descuento {n} %","خصم {n}٪"],

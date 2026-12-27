@@ -304,6 +304,7 @@
       if (s) { const [k, by] = s.dataset.step.split(","); if (k === "nights") nights += +by; else stay[k] += +by; draw(); const same = $(`[data-step="${s.dataset.step}"]`, box); (same.disabled ? $("[data-step]:not(:disabled)", same.parentNode) : same)?.focus({ preventScroll: true }); }
       if (x) { stay.from = +x.dataset.nx; draw(); }
     });
+    const door3d = $("[data-3d]"); if (door3d) { const first = () => { warm(); fetchRoom(scene3d(a, night && list[0].night || list[0].file)); }; for (const ev of ["pointerenter", "touchstart", "focus"]) door3d.addEventListener(ev, first, { once: true, passive: true }); setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 1500); }
     if (location.hash === "#box") requestAnimationFrame(() => box.scrollIntoView({ behavior: "instant", block: "start" }));
     $(".mosaic").onclick = e => {
       const b = e.target.closest("[data-big]"), l = e.target.closest(".lamp"); if (l) { night = !night; l.setAttribute("aria-checked", night); $$(".mosaic [data-big] img").forEach((x, i) => { x.src = src(i); }); return; }
@@ -322,17 +323,38 @@
   }
 
   /* The camera walks into the photos: each one has a depth map (walk.js, tour.js) */
+  /* One canvas for every visit. It gets ready while the page is read, so the room opens at once. */
+  let room = null;
+  function warm() { if (room) return; try { const c = document.createElement("canvas"); room = { canvas: c, walk: new Walk(c, () => {}) }; const w = room.walk, prime = () => { if (!w.primed && !$("#visit").open && !(w.primed = w.prime())) setTimeout(prime, 120); }; setTimeout(prime, 60); } catch (e) { room = { canvas: document.createElement("canvas"), walk: null }; console.warn("3D:", e.message); } }
+  const scene3d = (a, name) => { const f = `/hellorabat-site/images/apt/${a.id}-${name}`; return { photo: `${f}.webp`, depth: `${f}-d.webp`, behind: `${f}-b.webp`, small: `${f}-s.webp`, goal: [.5, .52], reach: .22, far: .34 }; };
+  const fetchRoom = s => [s.photo, s.depth, s.behind].forEach(x => { new Image().src = x; });
   function visit(a, night) {
-    const d = $("#visit"), list = shots(a).filter(s => !s.added), file = i => list[i >> 1][i % 2 ? "night" : "file"] || list[i >> 1].file, hasNight = list.some(s => s.night); let now = 0, tour = null;
-    const scenes = list.flatMap((s, i) => [0, 1].map(k => { const f = `/hellorabat-site/images/apt/${a.id}-${file(2 * i + k)}`; return { photo: `${f}.webp`, depth: `${f}-d.webp`, behind: `${f}-b.webp`, goal: [.5, .52], reach: .22, far: .34 }; }));
-    d.innerHTML = `<img class="flat-pic" src="${scenes[0].photo}" alt=""><canvas aria-hidden="true"></canvas><header><h2 id="visit-t"></h2>${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="x" data-close aria-label="${t("close")}">×</button></header><p>${t("hint3d")}</p><nav>${list.map((s, i) => `<button type="button" data-to="${i}">${esc(s.label)}</button>`).join("")}</nav>`;
-    const go = i => { now = i; const n = 2 * i + (night && list[i].night ? 1 : 0); $("#visit-t").textContent = `${nameOf(a)}, ${list[i].label}`; $$("[data-to]", d).forEach((b, k) => { b.setAttribute("aria-current", k === i); if (k === i) b.scrollIntoView({ block: "nearest", inline: "center" }); }); if (tour) tour.go(n); else $(".flat-pic", d).src = scenes[n].photo; };
-    d.showModal();
-    try { tour = new Tour($("canvas", d), scenes, { still: calm.matches, start: night && list[0].night ? 1 : 0, onReady: () => d.classList.add("live3d") }); tour.near = false; } catch (e) { console.warn("3D:", e.message); }
-    d.onpointermove = e => { if (!tour) return; const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; tour.look = [x * 1.5, -y * 1.2]; tour.turnTo(x); tour.redraw(); };
-    d.onclick = e => { const b = e.target.closest("[data-to]"), l = e.target.closest(".lamp"); if (b) go(+b.dataset.to); if (l) { night = !night; l.setAttribute("aria-checked", night); go(list[now].night ? now : 0); } if (e.target.closest("[data-close]")) d.close(); };
-    d.onkeydown = e => { let by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) go((now + (rtl() ? -by : by) + list.length) % list.length); };
-    d.onclose = () => { tour?.stop(); d.classList.remove("live3d"); d.innerHTML = ""; }; go(0);
+    if (!room) { warm(); room ??= { canvas: document.createElement("canvas"), walk: null }; }
+    const d = $("#visit"), list = shots(a).filter(s => !s.added), hasNight = list.some(s => s.night), last = list.length - 1; let now = 0, tour = null, swing = 0, drag = null, wait = 0;
+    const scenes = list.flatMap(s => [scene3d(a, s.file), scene3d(a, s.night || s.file)]), at = i => 2 * i + (night && list[i].night ? 1 : 0);
+    d.innerHTML = `<img class="flat-pic" src="${scenes[at(0)].small}" alt=""><header><h2 id="visit-t"></h2><span class="nth"></span>${hasNight ? `<button type="button" class="lamp" role="switch" aria-checked="${night}">${t("nightLight")}</button>` : ""}<button type="button" class="x" data-close aria-label="${t("close")}">×</button></header>
+      <button type="button" class="step-l" data-by="-1" aria-label="${t("prevRoom")}">‹</button><button type="button" class="step-r" data-by="1" aria-label="${t("nextRoom")}">›</button><p>${t("hint3d")}</p><nav>${list.map((s, i) => `<button type="button" data-to="${i}"><img src="${scenes[2 * i].small}" alt="" loading="lazy">${esc(s.label)}</button>`).join("")}</nav>`;
+    const pic = $(".flat-pic", d), ready = s => !tour || tour.walk.ready(s), canvas = room.canvas; canvas.setAttribute("aria-hidden", "true"); pic.after(canvas);
+    const go = i => {
+      now = (i + list.length) % list.length; const s = scenes[at(now)]; $("#visit-t").textContent = `${nameOf(a)}, ${list[now].label}`; $(".nth", d).textContent = `${now + 1} / ${list.length}`;
+      $$("[data-to]", d).forEach((b, k) => { b.setAttribute("aria-current", k === now); if (k === now) b.parentNode.scrollTo({ left: b.offsetLeft - (b.parentNode.clientWidth - b.clientWidth) / 2, behavior: "smooth" }); });
+      clearInterval(wait); if (!tour) { pic.src = s.photo; return; }
+      tour.ahead = [at((now + 1) % list.length), at((now + last) % list.length)];
+      /* The room is not here yet: its small photograph shows at once and the depth joins it */
+      if (tour.last === null || !ready(s)) { pic.src = s.small; d.classList.remove("live3d"); tour.hop = null; tour.shown = tour.target = at(now); wait = setInterval(() => { if (ready(s)) { clearInterval(wait); tour.intro = 0; tour.started = performance.now(); tour.dirty = true; requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("live3d"))); } }, 40); } else tour.go(at(now));
+    };
+    d.showModal(); $("[data-close]", d).blur();
+    if (room.walk && !room.walk.lost) { tour = new Tour(canvas, scenes, { still: calm.matches, start: at(0), walk: room.walk }); tour.near = false; } else d.classList.add("no3d");
+    const look = (x, y) => { if (!tour) return; x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); tour.look = [x * 1.5, -y * 1.2]; tour.turnTo(x); tour.redraw(); }, eye = [0, 0];
+    /* A slow look from side to side until the visitor takes over */
+    if (tour && !calm.matches) { const t0 = performance.now(); swing = setInterval(() => { const q = (performance.now() - t0) / 1000; if (q > 7 || tour.walk.scale < .6) { clearInterval(swing); swing = 0; return look(0, 0); } look(Math.sin(q * .9) * .55, 0); }, 33); }
+    const mine = () => { if (swing) { clearInterval(swing); swing = 0; } d.classList.add("moved3d"); };
+    d.onpointerdown = e => { if (e.pointerType === "mouse" || e.target.closest("button, nav")) return; mine(); drag = [e.clientX, e.clientY, eye[0], eye[1]]; };
+    d.onpointermove = e => { if (e.pointerType === "mouse") { mine(); eye[0] = e.clientX / innerWidth * 2 - 1; eye[1] = e.clientY / innerHeight * 2 - 1; } else if (drag) { eye[0] = Math.max(-1, Math.min(1, drag[2] - (e.clientX - drag[0]) / innerWidth * 2.4)); eye[1] = Math.max(-1, Math.min(1, drag[3] - (e.clientY - drag[1]) / innerHeight * 2)); } else return; look(...eye); };
+    d.onpointerup = d.onpointercancel = () => { drag = null; };
+    d.onclick = e => { const b = e.target.closest("[data-to]"), l = e.target.closest(".lamp"), s = e.target.closest("[data-by]"); if (b) go(+b.dataset.to); if (s) go(now + +s.dataset.by); if (l) { night = !night; l.setAttribute("aria-checked", night); go(list[now].night ? now : 0); } if (e.target.closest("[data-close]")) d.close(); };
+    d.onkeydown = e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); go(now + (rtl() ? -by : by)); } };
+    d.onclose = () => { clearInterval(wait); clearInterval(swing); tour?.stop(); canvas.remove(); d.classList.remove("live3d", "moved3d", "no3d"); d.innerHTML = ""; }; go(0);
   }
 
   /* ---------- Booking, then the ticket ---------- */

@@ -21,15 +21,17 @@
     vec2 at0 = vec2(.5 + dir.x / c.size.x, .5 - dir.y / c.size.y), go = vec2((c.eye.x - dir.x * walked) / c.size.x, -(c.eye.y - dir.y * walked) / c.size.y);
     /* photo position moves in a straight line while the ray goes from near to far */
     float top = walked > .0 ? min(1., (1. / (walked * 1.03) - f) / (1. - f)) : 1.; if (top <= 0.) return vec4(0., 0., 0., -1.);
-    float len = length(go * (1. - f) * vec2(1200., 800.)); int n = int(clamp(len * top * .8, 8., 130.));
+    float len = length(go * (1. - f) * vec2(1200., 800.)); int n = int(clamp(len * top * .22, 6., 24.)); /* few steps: any phone keeps up; the halving below finds the exact edge */
     float dm = top / float(n), hi = top, lo = top; bool found = deep(map, at0 + go * (top * (1. - f) + f)) >= top + .004;
     if (found && top < 1.) return vec4(0., 0., 0., -1.); /* already behind you */
     for (int i = 1; i <= n && !found; i++) { lo = max(0., top - dm * float(i)); if (deep(map, at0 + go * (lo * (1. - f) + f)) >= lo) found = true; else hi = lo; }
-    for (int i = 0; i < 7; i++) { float c = (hi + lo) * .5; if (deep(map, at0 + go * (c * (1. - f) + f)) >= c) lo = c; else hi = c; }
+    for (int i = 0; i < 6; i++) { float c = (hi + lo) * .5; if (deep(map, at0 + go * (c * (1. - f) + f)) >= c) lo = c; else hi = c; }
     float m = lo; vec2 t = at0 + go * (m * (1. - f) + f), z = fold(t);
     /* Along the ray, a sudden step in depth is the side of something near. Nothing was photographed there: show what lies behind. */
     float by = min(.2, 2.5 / max(len, .01)), far = deep(map, at0 + go * ((m + by) * (1. - f) + f)), step_ = deep(map, at0 + go * ((m - by) * (1. - f) + f)) - far, wall = len < 1. ? 0. : smoothstep(.05, .1, step_ - by * .3);
     vec2 gx = dFdx(at0), gy = dFdy(at0); vec3 col = mix(textureGrad(photo, z, gx, gy).rgb, textureGrad(behind, z, gx, gy).rgb, wall); m = mix(m, min(m, far), wall); side = wall;
+    /* Past the edge of the photograph: the same room, out of focus and dark */
+    vec2 out_ = max(abs(t - .5) - .5, 0.); float past = smoothstep(0., .004, max(out_.x, out_.y)); if (past > 0.) col = mix(col, textureLod(photo, vec2(s.x, 1. - s.y), 6.).rgb * .32, past);
     return vec4(col, m);
   }
   vec3 finish(vec4 c, Scene k, sampler2D word) {
@@ -64,10 +66,16 @@
       const gl = this.gl, p = this.program = gl.createProgram(), u = this.u = {};
       [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([k, src]) => { const x = gl.createShader(k); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); });
       gl.bindAttribLocation(p, 0, "uv"); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "shader");
-      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+      this.linking = gl.getExtension("KHR_parallel_shader_compile"); this.built = false;
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       this.aniso = gl.getExtension("EXT_texture_filter_anisotropic"); this.blank = this.upload(new ImageData(1, 1));
+    }
+    /* The graphics card prepares the program on its own; the page never waits for it */
+    finish() {
+      if (this.built) return true; const gl = this.gl, p = this.program, u = this.u; if (this.linking && !gl.getProgramParameter(p, this.linking.COMPLETION_STATUS_KHR)) return false;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "shader");
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+      return this.built = true;
     }
     upload(img, map) {
       const gl = this.gl, t = gl.createTexture();
@@ -80,12 +88,19 @@
     }
     get(src, map) {
       const c = this.cache, had = c.get(src); if (had) { had.used = this.clock; return had.t; }
-      const e = { t: null, used: this.clock }, i = new Image(); c.set(src, e); i.decoding = "async";
-      i.onload = () => { const up = () => { if (c.get(src) === e && !this.lost) { e.t = this.upload(i, map); e.aspect = i.naturalWidth / i.naturalHeight; this.wake(); } }; i.decode().then(up, up); };
-      i.onerror = () => { c.delete(src); }; i.src = src; return null;
+      const e = { t: null, used: this.clock }; c.set(src, e);
+      const put = (pic, w, h) => { if (c.get(src) !== e || this.lost) return; e.t = this.upload(pic, map); e.aspect = w / h; this.wake(); };
+      /* Unpacked away from the page, so that nothing stutters when a room arrives */
+      const old = () => {
+        const i = new Image(); i.decoding = "async";
+        i.onload = () => { const up = () => put(i, i.naturalWidth, i.naturalHeight); i.decode().then(up, up); };
+        i.onerror = () => { c.delete(src); }; i.src = src;
+      };
+      if (window.createImageBitmap) { fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(x => createImageBitmap(x, { colorSpaceConversion: "none", premultiplyAlpha: "none" })).then(x => { put(x, x.width, x.height); x.close(); }).catch(() => old()); return null; }
+      old(); return null;
     }
     /* True once everything a scene needs is on the graphics card */
-    ready(s) { if (s.flat) return !!this.get(s.photo); const a = this.get(s.photo), b = this.get(s.depth, true), c = this.get(s.behind); return !!(a && b && c); }
+    ready(s) { if (!this.finish()) { this.wake(); return false; } if (s.flat) return !!this.get(s.photo); const a = this.get(s.photo), b = this.get(s.depth, true), c = this.get(s.behind); return !!(a && b && c); }
     /* Pictures not used for a while leave the memory */
     tidy(keep = 21) {
       if (this.cache.size <= keep) return;
@@ -101,7 +116,7 @@
       w = { t: this.upload(c), aspect: c.width / c.height }; this.words.set(key, w); return w;
     }
     resize() {
-      const c = this.canvas, big = c.clientWidth > 900, D = Math.max(big ? 1 : 1.25, Math.min(big ? 1.5 : 1.75, devicePixelRatio || 1)) * this.scale, w = Math.round(c.clientWidth * D), h = Math.round(c.clientHeight * D);
+      const c = this.canvas, big = c.clientWidth > 900, D = Math.min(1.5, Math.max(1, devicePixelRatio || 1)) * (this.sharp ? 1 : this.scale), w = Math.round(c.clientWidth * D), h = Math.round(c.clientHeight * D);
       if (!w || !h) return false; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return true;
     }
     /* s: photo, depth, behind, goal [x, y] in the photo, reach (depth of the goal), far (0 deep to 1 flat), focus (part kept in view on narrow screens)
@@ -109,7 +124,9 @@
     lay(name, s, pose, unit) {
       const gl = this.gl, u = this.u, as = this.canvas.width / this.canvas.height; gl.activeTexture(gl.TEXTURE0);
       const photo = this.cache.get(s.photo), far = s.far ?? .16;
-      const base = TAN * 1.03 * Math.max(1, as / photo.aspect), w = base * photo.aspect * 2, h = base * 2;
+      /* A tall photograph on a wide screen (or the opposite) keeps most of itself in view */
+      const seen = Math.min(as / photo.aspect, photo.aspect / as), least = as > 1 ? .74 : .52;
+      const base = TAN * 1.03 * Math.max(1, as / photo.aspect) * Math.min(1, seen / least), w = base * photo.aspect * 2, h = base * 2;
       const roomX = Math.max(0, w / 2 / (TAN * as) - 1.01), roomY = Math.max(0, h / 2 / TAN - 1.01), gd = 1 / ((s.reach ?? .3) * (1 - far) + far);
       const goal = [(s.goal[0] - .5) * w * gd, (.5 - s.goal[1]) * h * gd, -gd], k = pose.k, lean = .05, hold = 2.2;
       const eye = [goal[0] * k + pose.x * lean, goal[1] * k + pose.y * lean * .6, goal[2] * k, 0];
@@ -132,6 +149,14 @@
       this.lay("A", a.scene, a.pose, 0); this.lay("B", (b || a).scene, (b || a).pose, 4);
       gl.uniform4f(u.state, edge, b ? 1 : 0, 0, 0); gl.uniform2f(u.shade, ...shade); gl.uniform3f(u.rim, ...rim); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    /* One tiny picture nobody sees: the card finishes its preparation before the visit, not during it */
+    prime() {
+      if (this.lost || !this.finish()) return false; const gl = this.gl, u = this.u; this.canvas.width = this.canvas.height = 8; gl.viewport(0, 0, 8, 8); gl.useProgram(this.program);
+      for (const n of ["A", "B"]) { for (const k of ["size", "eye", "lens", "box", "show"]) gl.uniform4f(u[`${n}.${k}`], 1, 1, k === "eye" ? 0 : .5, 0); ["photo", "depth", "behind", "word"].forEach((k, i) => { const at = i + (n === "B" ? 4 : 0); gl.activeTexture(gl.TEXTURE0 + at); gl.bindTexture(gl.TEXTURE_2D, this.blank); gl.uniform1i(u[k + n], at); }); }
+      gl.uniform4f(u.state, .5, 1, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true;
+    }
+    /* Between two visits: the program stays ready, the pictures leave the memory */
+    rest() { [...this.cache.values()].forEach(e => { if (e.t) this.gl.deleteTexture(e.t); }); this.cache.clear(); this.wake = () => {}; }
     stop() {
       this.canvas.removeEventListener("webglcontextlost", this.onlost); this.canvas.removeEventListener("webglcontextrestored", this.onback);
       this.lost = true; this.cache.clear(); this.words.clear(); this.gl.getExtension("WEBGL_lose_context")?.loseContext();

@@ -195,3 +195,8 @@ select{width:100%;min-height:48px;font:inherit;color:#111;border:1px solid #bdbd
 .pass h1+p{margin-top:14px}.pass .acts{margin:16px 0 30px}
 .box .field label{color:var(--ink)}.box .field :is(input,textarea){width:100%;min-height:50px;margin-top:4px;padding:10px 14px;border:1px solid #8f8f89;border-radius:12px;background:#fff}
 .box form .pill{gap:.35em}.pass .acts a.pill{background:#0f7a41}
+/* The 3D visit */
+#visit>canvas{touch-action:none;transition:opacity .25s}#visit .nth{margin-inline-start:auto;font-variant-numeric:tabular-nums;white-space:nowrap}#visit>p{bottom:124px;transition:opacity .5s}#visit.moved3d>p,#visit.no3d>p{opacity:0}
+#visit .step-l,#visit .step-r{position:absolute;top:calc(50% - 40px);width:54px;height:54px;border-radius:50%;background:#fffffff2;color:#111;font-size:1.9rem;line-height:1;box-shadow:0 6px 22px #0006}#visit .step-l{inset-inline-start:20px}#visit .step-r{inset-inline-end:20px}[dir=rtl] #visit :is(.step-l,.step-r){transform:scaleX(-1)}
+#visit nav{border-radius:20px;padding:7px;gap:6px}#visit nav button{flex:none;display:flex;align-items:center;gap:10px;min-height:58px;padding:0 14px 0 0;padding-inline:0 14px;border-radius:14px;overflow:hidden}#visit nav img{width:76px;height:58px;object-fit:cover}
+@media(max-width:760px){#visit .step-l,#visit .step-r{width:46px;height:46px}#visit .step-l{inset-inline-start:10px}#visit .step-r{inset-inline-end:10px}#visit nav{bottom:14px}#visit nav img{width:62px;height:52px}#visit nav button{min-height:52px;font-size:.95rem}#visit>p{bottom:98px}}
