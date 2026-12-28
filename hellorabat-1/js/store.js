@@ -40,6 +40,6 @@ const Store = (() => {
     payAgain: key => call("payer", { key }), write: r => call("messages", r), ticket: key => call(`demandes/${encodeURIComponent(key)}`)
   };
   /* Preview: plays the bank’s answer */
-  store.demo = (key, how) => { const L = "hellorabat-preview", all = read(L) || {}; if (all[key]) { Object.assign(all[key], how === "paid" ? { status: "accepted", card: "paid" } : { status: "unpaid", card: "" }); keep(L, all); } };
+  store.demo = key => { const L = "hellorabat-preview", all = read(L) || {}; if (all[key]) { Object.assign(all[key], { status: "accepted", card: "paid" }); keep(L, all); } };
   return store;
 })();
