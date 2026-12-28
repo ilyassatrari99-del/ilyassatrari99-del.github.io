@@ -270,7 +270,7 @@
       <section class="services" id="services"><h2>${t("servicesTitle")}</h2><div class="panes">${pick(TEXT.services).map(([h, p], i) => `<button type="button" class="pane" aria-expanded="${!i}"><img src="${photo(ROOMS, five[i], true)}" alt="" loading="lazy" decoding="async"><span><b>${h}</b><em>${p}</em></span></button>`).join("")}</div></section>
       ${ROOMS.pin ? walk() : ""}
       ${s ? `<section class="block where-is" id="adresse"><div><h2>${t("findUs")}</h2><p>${esc(nameOf(s))}<br>${esc(pick(s.address))}</p>${s.mapLink ? `<a class="pill" target="_blank" rel="noopener" href="${esc(s.mapLink)}">${t("route")}</a>` : ""}</div><button type="button" class="map" data-map="https://www.google.com/maps?q=${encodeURIComponent(s.pin)}&hl=${lang}&z=16&output=embed"><span class="pill light">${t("showMap")}</span></button></section>` : ""}
-      <section class="block grey faq"><h2>${t("faqTitle")}</h2><div>${pick(TEXT.faq).map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${fill(a, { m: Store.set.monthDiscount })}</p></details>`).join("")}</div></section>
+      <section class="block grey faq"><h2>${t("faqTitle")}</h2><div>${pick(TEXT.faq).map(([q, a], i) => [q, Store.pay && i < 2 ? pick(TEXT.faqPay)[i] : a]).map(([q, a]) => `<details name="faq"><summary>${q}</summary><p>${fill(a, { m: Store.set.monthDiscount })}</p></details>`).join("")}</div></section>
       <section class="town-night"><picture><source media="(max-aspect-ratio:4/5)" srcset="${NIGHT("p")}"><img src="${NIGHT("l")}" alt="" loading="lazy" decoding="async"></picture><h2>${t("endTitle")}</h2><div><a class="pill" href="/hellorabat-1/appartements">${t("endCta")}</a><a class="pill ghost" href="/hellorabat-1/contact">${t("navContact")}</a></div></section>`;
     const first = $(".hero"), stage = $("#stage"), bar = $("#bar"), show = opening(first, $("#enter")); hero = show;
     const cards = () => {
@@ -356,7 +356,8 @@
       $("[data-a]", box).innerHTML = body();
       $("[data-steps]", box).innerHTML = `<div class="modes" role="group">${["short", "long"].map(k => `<button type="button" data-mode="${k}" aria-pressed="${stay.mode === k}">${t(k === "short" ? "byNight" : "byMonth")}</button>`).join("")}</div>${long ? step("months", t("byMonth"), stay.months, 1, CONFIG.maxMonths) : step("nights", t("byNight"), nights, Store.set.minNights, stay.from === null ? 90 : run(stay.from))}${step("guests", t("guests"), stay.guests, 1, a.guests)}
         ${!p ? "" : ok ? `<p class="when"><b>${day(p.from)} – ${day(p.to)}</b></p><details class="sum"><summary>${t("detail")}</summary>${bill(a, p)}</details>` : go()}`;
-      $("form .pill", box).innerHTML = ok ? `${t("book")}, ${money(Store.quote(a.id, p.from, p.to).total)}` : t("book");
+      $("form .pill", box).innerHTML = ok ? `${t(Store.pay ? "payBook" : "book")}, ${money(Store.quote(a.id, p.from, p.to).total)}` : t(Store.pay ? "payBook" : "book");
+      if (Store.pay) $("[data-pay-note]", box).textContent = ok ? t("payNote", { p: dirham(Store.quote(a.id, p.from, p.to).total) }) : t("payNoteNone");
     };
     draw();
     box.addEventListener("click", e => {
@@ -429,7 +430,7 @@
   const value = id => $(`#f-${id}`).value.trim(), phoneWrong = v => v.replace(/\D/g, "").length < 8 || /[^\d\s+().-]/.test(v);
   let asked = {}; // the last request sent from this page
   const draft = {}; // what the visitor typed, kept when the dates change
-  const bookForm = () => `<form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}<details${draft.mail || draft.note ? " open" : ""}><summary>${t("moreFields")}</summary>${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}</details>${TRAP}<button class="pill">${t("book")}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${t("noPay")} ${t("privacyShort")} <a href="/hellorabat-1/confidentialite">${t("privacy")}</a></p></form>`;
+  const bookForm = () => `<form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}<details${draft.mail || draft.note ? " open" : ""}><summary>${t("moreFields")}</summary>${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}</details>${TRAP}<button class="pill">${t(Store.pay ? "payBook" : "book")}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${Store.pay ? `<span data-pay-note>${t("payNoteNone")}</span>${Store.pay === "test" ? ` <b>${t("payTest")}</b>` : ""}` : t("noPay")} ${t("privacyShort")} <a href="/hellorabat-1/confidentialite">${t("privacy")}</a></p></form>`;
   function request(a, form) {
     for (const k of ["name", "phone", "mail", "note"]) $(`#f-${k}`).value = draft[k] || "";
     form.addEventListener("input", e => { draft[e.target.id.slice(2)] = e.target.value; });
@@ -437,12 +438,15 @@
       e.preventDefault(); if (busy(form)) return; const p = period(), guests = stay.guests, name = value("name"), phone = value("phone"), mail = value("mail"), note = value("note"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
       if (!p || !Store.isFree(a.id, p.from, p.to)) { $("#e-all").textContent = t(p ? "calBlocked" : "errDay"); return $(p ? "[data-how]" : "#box h3").scrollIntoView({ block: "center" }); }
       const q = Store.quote(a.id, p.from, p.to); busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note, total: q.total, site: value("site") }); busy(form, false);
-      if (r.key) asked = { key: r.key, phone, mail, note }; if (r.key) { chrome(); direct = true; return go(`/hellorabat-1/billet/?t=${r.key}`); }
+      if (r.key) asked = { key: r.key, phone, mail, note }; if (r.pay) { busy(form, true); return leave(r.pay); } if (r.key) { chrome(); direct = true; return go(`/hellorabat-1/billet/?t=${r.key}`); }
       /* The dates or the price moved while the form was open: show what is true now */
       if (r.error === "price") { route(true); say(problem(r)); return $("#e-all").textContent = problem(r); }
       $("#e-all").textContent = problem(r); if (r.error === "taken") { route(true); say(problem(r)); $("#box .ask").textContent = problem(r); }
     };
   }
+  /* To the bank's page. Coming back with the browser's arrow shows the ticket, where payment can go on. */
+  const leave = url => { location.href = url; };
+  addEventListener("pageshow", e => { if (e.persisted) { if (asked.key) go(`/hellorabat-1/billet/?t=${asked.key}`); else route(true); } });
   /* While the answer is on its way the button waits, so nothing is sent twice */
   function busy(form, on) { const b = $("button.pill", form); if (on === undefined) return b.disabled; if (on) { b.dataset.word = b.textContent; b.textContent = t("sending"); } else b.textContent = b.dataset.word; b.disabled = on; return on; }
   const problem = r => ({ taken: t("errTaken"), price: t("errPrice"), many: t("errMany"), net: t("errNet") })[r.error] || (lang === "fr" && r.error) || t("errNet");
@@ -454,13 +458,24 @@
     if (r.error && r.error !== "gone") { if (!ticket) $("#main p").textContent = t("errNet"); return; }
     ticket = r.key ? r : null; gone = r.key ? "" : key; if (r.key) Store.remember(key); if (JSON.stringify(was) !== JSON.stringify(ticket) || gone) { chrome(); pass(key); }
   }
+  /* The ticket while the payment is not done */
+  let watch = 0;
+  const tick = key => { clearTimeout(watch); watch = setTimeout(async () => { if (!$(".till")) return; if (!document.hidden) await look(key); if (ticket?.key === key && ticket.status === "paying" && $(".till")) tick(key); }, 4000); };
+  function till(r, a, ref) {
+    const wait = r.status === "paying", again = `<button type="button" class="pill" data-again>${t("payAgain")}</button>`; clearTimeout(watch);
+    $("#main").innerHTML = `<section class="block page pass till"><h1>${t(wait ? "payTitle" : "payFail")}</h1><p>${t(wait ? "payWait" : "payFailText")}</p>${Store.pay === "test" ? `<p><b>${t("payTest")}</b></p>` : ""}
+      <div class="till-box"><p><strong>${money(r.total)}</strong> ${esc(nameOf(a))}<br>${day(r.from)} – ${day(r.to)}, ${many("nights", r.to - r.from)}</p>${wait && Store.pay === "demo" ? `<div class="demo"><p><b>${t("demoPay")}</b></p><p>${t("demoText")}</p><button type="button" class="pill" data-demo="paid">${t("demoYes")}</button><button type="button" class="line" data-demo="no">${t("demoNo")}</button></div>` : wait && r.payUrl ? `<a class="pill" href="${esc(r.payUrl)}">${t("payNow", { p: dirham(r.total) })}</a>` : Store.pay ? again : ""}<p class="err" role="alert"></p>${Store.whatsapp ? `<a class="line" target="_blank" rel="noopener" href="${chat(summary(r, a, ref))}">${t("writeUs")}</a>` : ""}</div></section>`;
+    $$("[data-demo]").forEach(b => { b.onclick = async () => { await Store.demo(r.key, b.dataset.demo); look(r.key); }; });
+    const b = $("[data-again]"); if (b) b.onclick = async () => { b.disabled = true; const x = await Store.payAgain(r.key); if (x.pay) return leave(x.pay); b.disabled = false; if (x.error) $(".till .err").textContent = t(x.error === "taken" ? "payGone" : x.error === "many" ? "errMany" : "payNet"); if (x.error !== "taken") look(r.key); };
+    if (wait && Store.pay !== "demo") tick(r.key);
+  }
   /* The whole request in one WhatsApp message, line by line. Phone, e-mail and note are known only to the browser that asked. */
   function summary(r, a, ref) {
     const mine = r.key === asked.key ? asked : {}, date = n => day(n, { ...LONG, year: "numeric" }), q = Store.apt(a.id) && Store.quote(a.id, r.from, r.to), line = (k, v) => v ? `${k} : ${v}` : "";
     return [`*${t("waTitle")}*`, "", line(t("waFlat"), `*${nameOf(a)}*, ${a.address ? pick(a.address) : area(a)}`), line(t("arrival"), date(r.from)), line(t("departure"), date(r.to)), line(t("duration"), many("nights", r.to - r.from)), line(t("guests"), r.guests), "",
       line(t("waName"), r.name), line(t("waPhone"), mine.phone), line(t("waMail"), mine.mail), line(t("waNote"), mine.note), "",
       ...(q && q.total === r.total ? [...q.lines.map(l => `${dirham(l.price)} × ${many("nights", l.nights)} = ${dirham(l.price * l.nights)}`), q.discount ? `${t("discount", { n: Math.round(q.rate * 100) })} : −${dirham(q.discount)}` : "", line(t("cleaning"), q.cleaning ? dirham(q.cleaning) : "")] : []).filter(Boolean),
-      `*${t("totalLabel")} : ${dirham(r.total)}*`, Store.apt(a.id)?.sample ? t("exPrice") : "", "", t("ref", { r: ref })].filter((x, i, all) => x || all[i - 1]).join("\n");
+      `*${t("totalLabel")} : ${dirham(r.total)}*`, r.card === "paid" ? `*${t("paidLine")}${Store.pay === "demo" ? ` (${t("demoPay")})` : ""}*` : "", Store.apt(a.id)?.sample ? t("exPrice") : "", "", t("ref", { r: ref })].filter((x, i, all) => x || all[i - 1]).join("\n");
   }
   let direct = false; // opens WhatsApp once, right after the request
   function pass(key) {
@@ -468,10 +483,11 @@
     if (!r && gone !== key) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("loading")}</p></section>`; return look(key); }
     if (!r) { $("#main").innerHTML = `<section class="block page"><h1>${t("passTitle")}</h1><p>${t("noPass")}</p><a class="pill" href="/hellorabat-1/appartements">${t("aptsAll")}</a></section>`; return; }
     const a = r.flat || { id: "", name: Array(4).fill(CONFIG.brand), district: Array(4).fill("Rabat"), city: "Rabat" }, cover = r.flat && shots(a)[0], ref = r.ref.toUpperCase(), n = r.to - r.from;
-    const msg = summary(r, a, ref);
+    if (["paying", "unpaid"].includes(r.status)) return till(r, a, ref);
+    const msg = summary(r, a, ref), how = ["paid", "late"].includes(r.card) ? r.card : r.status;
     const acts = `<p>${["WhatsApp s’ouvre avec votre demande déjà écrite. Appuyez sur la flèche d’envoi : l’agence la reçoit.", "WhatsApp opens with your request already written. Press the send arrow: the agency receives it.", "WhatsApp se abre con su solicitud ya escrita. Pulse la flecha de envío: la agencia la recibe.", "يفتح واتساب وطلبك مكتوب مسبقا. اضغط على سهم الإرسال لتتوصل به الوكالة."][LANGS.indexOf(lang)]}</p><div class="acts">${Store.whatsapp ? `<a class="pill" target="_blank" rel="noopener" href="${chat(msg)}">${["Envoyer sur WhatsApp", "Send on WhatsApp", "Enviar por WhatsApp", "أرسل عبر واتساب"][LANGS.indexOf(lang)]}</a>` : ""}<button type="button" class="pill ghost" data-ics>${t("toCal")}</button></div>`;
-    $("#main").innerHTML = `<section class="block page pass"><h1>${["Envoyez votre demande", "Send your request", "Envíe su solicitud", "أرسل طلبك"][LANGS.indexOf(lang)]}</h1>${acts}<div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${["Demande à envoyer", "Request to send", "Solicitud por enviar", "طلب في انتظار الإرسال"][LANGS.indexOf(lang)]}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
-        <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div></section>`;
+    $("#main").innerHTML = `<section class="block page pass"><h1>${r.card === "paid" ? `${t("paidLine")}. ${t("demoPay")}` : ["Envoyez votre demande", "Send your request", "Envíe su solicitud", "أرسل طلبك"][LANGS.indexOf(lang)]}</h1>${acts}<div class="ticket ${r.status}"><div class="door">${cover ? `<img src="${photo(a, cover.file)}" alt="">` : ""}</div><div class="ticket-in"><p class="state" role="status">${r.card === "paid" ? `${t("paidLine")} (${t("demoPay")})` : ["Demande à envoyer", "Request to send", "Solicitud por enviar", "طلب في انتظار الإرسال"][LANGS.indexOf(lang)]}</p><h2>${esc(nameOf(a))}</h2><p>${esc(a.address ? pick(a.address) : area(a))}</p>
+        <dl><div><dt>${t("arrival")}</dt><dd>${day(r.from, SHORT)}<small>${t("from15")}</small></dd></div><div><dt>${t("departure")}</dt><dd>${day(r.to, SHORT)}<small>${t("before11")}</small></dd></div><div><dt>${t("guests")}</dt><dd>${r.guests}<small>${esc(r.name)}</small></dd></div><div><dt>${t("totalLabel")}</dt><dd>${money(r.total)}<small>${r.card === "paid" ? t("paidLine") : many("nights", n)}</small></dd></div></dl></div><div class="stub"><bdi>${ref}</bdi></div></div></section>`;
     if (direct) { direct = false; const w = window.open(chat(msg), "_blank"); if (w) w.opener = null; else location.href = chat(msg); }
     $("[data-ics]").onclick = () => {
       const d = x => Store.date(x).toISOString().slice(0, 10).replaceAll("-", ""), clean = s => s.replace(/([,;\\])/g, "\\$1");
@@ -510,7 +526,7 @@
 
   function privacy() {
     document.title = `${t("privacy")}, ${CONFIG.brand}`;
-    $("#main").innerHTML = `<section class="block page prose"><h1>${t("privacy")}</h1>${pick(TEXT.privacyText).map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}<p>${esc([Store.owner, Store.mail].filter(Boolean).join(", "))}</p><a class="pill" href="/hellorabat-1/contact">${t("navContact")}</a></section>`;
+    $("#main").innerHTML = `<section class="block page prose"><h1>${t("privacy")}</h1>${pick(TEXT.privacyText).map(([h, p]) => `<h2>${h}</h2><p>${p}</p>`).join("")}${Store.pay ? `<p>${t("privacyPay")}</p>` : ""}<p>${esc([Store.owner, Store.mail].filter(Boolean).join(", "))}</p><a class="pill" href="/hellorabat-1/contact">${t("navContact")}</a></section>`;
   }
   function lost() { document.title = `${t("notFound")}, ${CONFIG.brand}`; $("#main").innerHTML = `<section class="block page"><h1>${t("notFound")}</h1><a class="pill" href="/hellorabat-1/appartements">${t("aptsAll")}</a></section>`; }
 
