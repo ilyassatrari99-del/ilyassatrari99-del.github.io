@@ -295,8 +295,8 @@
       $("[data-a]", box).innerHTML = body();
       $("[data-steps]", box).innerHTML = `<div class="modes" role="group">${["short", "long"].map(k => `<button type="button" data-mode="${k}" aria-pressed="${stay.mode === k}">${t(k === "short" ? "byNight" : "byMonth")}</button>`).join("")}</div>${long ? step("months", t("byMonth"), stay.months, 1, CONFIG.maxMonths) : step("nights", t("byNight"), nights, Store.set.minNights, stay.from === null ? 90 : run(stay.from))}${step("guests", t("guests"), stay.guests, 1, a.guests)}
         ${!p ? "" : ok ? `<p class="when"><b>${day(p.from)} – ${day(p.to)}</b></p><details class="sum"><summary>${t("detail")}</summary>${bill(a, p)}</details>` : go()}`;
-      $("form .pill", box).innerHTML = ok ? `${t(Store.pay ? "payBook" : "book")}, ${money(Store.quote(a.id, p.from, p.to).total)}` : t(Store.pay ? "payBook" : "book");
-      if (Store.pay) $("[data-pay-note]", box).textContent = ok ? t("payNote", { p: dirham(Store.quote(a.id, p.from, p.to).total) }) : t("payNoteNone");
+      $("form .pill", box).innerHTML = ok ? `${t(bookWord())}, ${money(Store.quote(a.id, p.from, p.to).total)}` : t(bookWord());
+      if ($("[data-pay-note]", box)) $("[data-pay-note]", box).textContent = ok ? t("payNote", { p: dirham(Store.quote(a.id, p.from, p.to).total) }) : t("payNoteNone");
     };
     draw();
     box.addEventListener("click", e => {
@@ -369,7 +369,8 @@
   const value = id => $(`#f-${id}`).value.trim(), phoneWrong = v => v.replace(/\D/g, "").length < 8 || /[^\d\s+().-]/.test(v);
   let asked = {}; // the last request sent from this page
   const draft = {}; // what the visitor typed, kept when the dates change
-  const bookForm = () => `<form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}<details${draft.mail || draft.note ? " open" : ""}><summary>${t("moreFields")}</summary>${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}</details>${TRAP}<button class="pill">${t(Store.pay ? "payBook" : "book")}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${Store.pay ? `<span data-pay-note>${t("payNoteNone")}</span>${Store.pay === "test" ? ` <b>${t("payTest")}</b>` : ""}` : t("noPay")} ${t("privacyShort")} <a href="/hellorabat-site/confidentialite">${t("privacy")}</a></p></form>`;
+  const bookWord = () => Store.pay === "demo" ? "cardNext" : Store.pay ? "payBook" : "book";
+  const bookForm = () => `<form novalidate>${field("name", t("name"), 'autocomplete="name"')}${field("phone", t("phone"), 'type="tel" autocomplete="tel" dir="ltr"')}<details${draft.mail || draft.note ? " open" : ""}><summary>${t("moreFields")}</summary>${field("mail", t("mail"), 'type="email" autocomplete="email" dir="ltr"')}${field("note", t("note"), null)}</details>${TRAP}<button class="pill">${t(bookWord())}</button><p class="err" id="e-all" role="alert"></p><p class="fine">${Store.pay ? `${Store.pay === "demo" ? t("cardNote") : `<span data-pay-note>${t("payNoteNone")}</span>`}${Store.pay === "test" ? ` <b>${t("payTest")}</b>` : ""}` : t("noPay")} ${t("privacyShort")} <a href="/hellorabat-site/confidentialite">${t("privacy")}</a></p></form>`;
   function request(a, form) {
     for (const k of ["name", "phone", "mail", "note"]) $(`#f-${k}`).value = draft[k] || "";
     form.addEventListener("input", e => { draft[e.target.id.slice(2)] = e.target.value; });
@@ -377,7 +378,7 @@
       e.preventDefault(); if (busy(form)) return; const p = period(), guests = stay.guests, name = value("name"), phone = value("phone"), mail = value("mail"), note = value("note"); if (!check(form, [["name", name.length < 2, "errName"], ["phone", phoneWrong(phone), "errPhone"], ["mail", mail && !/^\S+@\S+\.\S+$/.test(mail), "errMail"]])) return;
       if (!p || !Store.isFree(a.id, p.from, p.to)) { $("#e-all").textContent = t(p ? "calBlocked" : "errDay"); return $(p ? "[data-how]" : "#box h3").scrollIntoView({ block: "center" }); }
       const q = Store.quote(a.id, p.from, p.to); busy(form, true); const r = await Store.ask({ apt: a.id, from: p.from, to: p.to, guests, name, phone, mail, lang, note, total: q.total, site: value("site") }); busy(form, false);
-      if (r.key) asked = { key: r.key, phone, mail, note }; if (r.pay) { busy(form, true); return leave(r.pay); } if (r.key) { chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
+      if (r.key) asked = { key: r.key, phone, mail, note }; if (r.pay) { busy(form, true); return leave(r.pay); } if (r.key && Store.pay === "demo") return inside(a, { key: r.key, total: q.total, from: p.from, to: p.to }); if (r.key) { chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); }
       /* The dates or the price moved while the form was open: show what is true now */
       if (r.error === "price") { route(true); say(problem(r)); return $("#e-all").textContent = problem(r); }
       $("#e-all").textContent = problem(r); if (r.error === "taken") { route(true); say(problem(r)); $("#box .ask").textContent = problem(r); }
@@ -397,14 +398,35 @@
     if (r.error && r.error !== "gone") { if (!ticket) $("#main p").textContent = t("errNet"); return; }
     ticket = r.key ? r : null; gone = r.key ? "" : key; if (r.key) Store.remember(key); if (JSON.stringify(was) !== JSON.stringify(ticket) || gone) { chrome(); pass(key); }
   }
+  /* The card form, inside the site. Demonstration only: a test card that cannot be changed, so nobody types a real one here.
+     On the real site the payment company draws its own form in this same place. */
+  function payForm(el, r) {
+    const box = (id, label, v, more = "") => `<label class="${id}">${label}<input value="${v}" readonly autocomplete="off" dir="ltr">${more}</label>`, price = t("cardPay", { p: dirham(r.total) });
+    el.innerHTML = `<div class="card-pay"><p class="demo"><b>${t("demoPay")}.</b> ${t("demoText")}</p>${box("no", t("cardNo"), "4242 4242 4242 4242", '<span aria-hidden="true">VISA</span>')}${box("exp", t("cardExp"), "12 / 29")}${box("cvc", t("cardCvc"), "123")}<p class="err" role="alert"></p><button type="button" class="pill" data-demo="paid">${price}</button><p class="fine">${t("cardNote")}</p><button type="button" class="line" data-demo="no">${t("demoNo")}</button></div>`;
+    const pay = $("[data-demo=paid]", el), all = $$("button", el), err = $(".err", el);
+    all.forEach(b => { b.onclick = () => {
+      all.forEach(x => { x.disabled = true; }); err.textContent = ""; pay.textContent = t("cardBusy");
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        if (b === pay) { Store.demo(r.key); ticket = null; if (r.key) { chrome(); direct = true; return go(`/hellorabat-site/billet/?t=${r.key}`); } }
+        all.forEach(x => { x.disabled = false; }); pay.textContent = price; err.textContent = t("cardBad");
+      }, 1200);
+    }; });
+  }
+  /* Fourth step, in the same box as the dates and the name */
+  function inside(a, r) {
+    const box = $("#box"); box.innerHTML = `<p class="ask"><b>${money(r.total)}</b> ${span(r)}<br><small>${day(r.from)} – ${day(r.to)}, ${esc(nameOf(a))}</small></p><button type="button" class="line" data-edit>${t("cardEdit")}</button><h3 tabindex="-1"><i>4</i>${t("cardTitle")}</h3><div data-card></div>`;
+    payForm($("[data-card]", box), r); $("[data-edit]", box).onclick = () => { route(true); $("#box").scrollIntoView({ block: "start" }); };
+    $("h3", box).focus({ preventScroll: true }); box.scrollIntoView({ block: "start" });
+  }
   /* The ticket while the payment is not done */
   let watch = 0;
   const tick = key => { clearTimeout(watch); watch = setTimeout(async () => { if (!$(".till")) return; if (!document.hidden) await look(key); if (ticket?.key === key && ticket.status === "paying" && $(".till")) tick(key); }, 4000); };
   function till(r, a, ref) {
     const wait = r.status === "paying", again = `<button type="button" class="pill" data-again>${t("payAgain")}</button>`; clearTimeout(watch);
     $("#main").innerHTML = `<section class="block page pass till"><h1>${t(wait ? "payTitle" : "payFail")}</h1><p>${t(wait ? "payWait" : "payFailText")}</p>${Store.pay === "test" ? `<p><b>${t("payTest")}</b></p>` : ""}
-      <div class="till-box"><p><strong>${money(r.total)}</strong> ${esc(nameOf(a))}<br>${day(r.from)} – ${day(r.to)}, ${many("nights", r.to - r.from)}</p>${wait && Store.pay === "demo" ? `<div class="demo"><p><b>${t("demoPay")}</b></p><p>${t("demoText")}</p><button type="button" class="pill" data-demo="paid">${t("demoYes")}</button><button type="button" class="line" data-demo="no">${t("demoNo")}</button></div>` : wait && r.payUrl ? `<a class="pill" href="${esc(r.payUrl)}">${t("payNow", { p: dirham(r.total) })}</a>` : Store.pay ? again : ""}<p class="err" role="alert"></p>${Store.whatsapp ? `<a class="line" target="_blank" rel="noopener" href="${chat(summary(r, a, ref))}">${t("writeUs")}</a>` : ""}</div></section>`;
-    $$("[data-demo]").forEach(b => { b.onclick = async () => { await Store.demo(r.key, b.dataset.demo); look(r.key); }; });
+      <div class="till-box"><p><strong>${money(r.total)}</strong> ${esc(nameOf(a))}<br>${day(r.from)} – ${day(r.to)}, ${many("nights", r.to - r.from)}</p>${wait && Store.pay === "demo" ? `<div data-card></div>` : wait && r.payUrl ? `<a class="pill" href="${esc(r.payUrl)}">${t("payNow", { p: dirham(r.total) })}</a>` : Store.pay ? again : ""}<p class="err" role="alert"></p>${Store.whatsapp ? `<a class="line" target="_blank" rel="noopener" href="${chat(summary(r, a, ref))}">${t("writeUs")}</a>` : ""}</div></section>`;
+    if ($("[data-card]")) payForm($("[data-card]"), r);
     const b = $("[data-again]"); if (b) b.onclick = async () => { b.disabled = true; const x = await Store.payAgain(r.key); if (x.pay) return leave(x.pay); b.disabled = false; if (x.error) $(".till .err").textContent = t(x.error === "taken" ? "payGone" : x.error === "many" ? "errMany" : "payNet"); if (x.error !== "taken") look(r.key); };
     if (wait && Store.pay !== "demo") tick(r.key);
   }
