@@ -38,7 +38,7 @@
 
 <main id="contenu">
 <section class="accueil" id="haut">
-  <picture><source media="(max-width: 700px)" srcset="images/hero-m.webp"><img src="images/hero.webp" width="1200" height="1600" alt="La piscine des Dômes Relax au coucher du soleil, avec un palmier et un dôme" data-ta="a_hero" fetchpriority="high"></picture>
+  <div class="fond"><img src="images/hero.webp" srcset="images/p-hero.webp 720w, images/hero.webp 1440w, images/4k/hero.webp 2880w" sizes="100vw" width="1440" height="1920" alt="La piscine des Dômes Relax au coucher du soleil, avec un palmier et un dôme" data-ta="a_hero" fetchpriority="high"><img class="soleil" src="images/soleil.svg" width="1200" height="1600" alt=""></div>
   <div class="mots">
     <h1 data-t="h1">Dormez dans un dôme, au bord de la piscine</h1>
     <p data-t="lead">À Aïn Chkef, à 12 km de Fès. Des dômes tressés de roseaux, une villa avec sa piscine privée, et des quads pour partir en balade.</p>
@@ -70,41 +70,41 @@
     <div class="monnaie" role="group" aria-label="Monnaie" data-ta="cur"><button type="button" data-cur="eur" aria-pressed="true">€</button><button type="button" data-cur="mad" aria-pressed="false">DH</button></div>
   </div>
   <article class="lieu dome">
-    <img src="images/dome-table.webp" width="1200" height="1600" loading="lazy" alt="Intérieur d'un dôme : table en zellige, lit et tapis tissé" data-ta="a_dome">
+    <img src="images/dome-table.webp" srcset="images/p-dome-table.webp 720w, images/dome-table.webp 1440w, images/4k/dome-table.webp 2880w" sizes="(max-width: 900px) 92vw, 38vw" width="1440" height="1920" loading="lazy" alt="Intérieur d'un dôme : table en zellige, lit et tapis tissé" data-ta="a_dome">
     <div><h3 data-t="dome">Dôme</h3><p data-t="dome_p">Une chambre ronde pour deux, dans le jardin, à quelques pas de la piscine.</p>
       <p class="prix"><b data-price="dome"></b> <span data-t="night2">la nuit, pour 2 personnes</span></p>
       <button type="button" class="bouton" data-pick="dome" data-t="pick_dome">Choisir ce dôme</button></div>
   </article>
   <article class="lieu villa">
-    <div class="film"><video muted loop playsinline preload="none" poster="video/villa.webp" data-src="video/villa.mp4" aria-label="La piscine privée de la villa" data-ta="a_villa"></video></div>
-    <img class="second" src="images/villa-terrasse.webp" width="1696" height="960" loading="lazy" alt="La terrasse de la villa et ses transats" data-ta="a_terr">
+    <img class="film" src="images/villa-piscine.webp" srcset="images/p-villa-piscine.webp 960w, images/villa-piscine.webp 1920w, images/4k/villa-piscine.webp 3392w" sizes="(max-width: 900px) 92vw, 54vw" width="1920" height="1087" loading="lazy" alt="La piscine privée de la villa" data-ta="a_villa">
+    <img class="second" src="images/villa-terrasse.webp" srcset="images/p-villa-terrasse.webp 960w, images/villa-terrasse.webp 1920w, images/4k/villa-terrasse.webp 3392w" sizes="(max-width: 900px) 92vw, 24vw" width="1920" height="1087" loading="lazy" alt="La terrasse de la villa et ses transats" data-ta="a_terr">
     <div><h3 data-t="villa">Villa avec piscine privée</h3><p data-t="villa_p">300 m² en pierre pour toute la famille ou un groupe d'amis, avec son jardin fleuri.</p>
       <p class="prix"><b data-price="villa"></b> <span data-t="night8">la nuit, jusqu'à 8 personnes</span></p>
       <button type="button" class="bouton" data-pick="villa" data-t="pick_villa">Choisir la villa</button></div>
   </article>
   <ul class="autres">
-    <li><figure><img src="images/duplex.webp" width="960" height="729" loading="lazy" alt="Un dôme derrière la grande piscine" data-ta="a_duplex"><figcaption data-t="cap1">Un dôme au bord de la grande piscine</figcaption></figure><h3 data-t="duplex">Dôme duplex</h3><p data-t="duplex_p">Sur deux niveaux, pour 4 personnes</p><p class="prix"><b data-price="duplex"></b> <span data-t="night">la nuit</span></p><button type="button" class="lien" data-pick="duplex" data-t="pick">Choisir</button></li>
-    <li><figure><img src="images/suite.webp" width="1696" height="960" loading="lazy" alt="La maison en pierre et ses arbres" data-ta="a_suite"><figcaption data-t="cap2">La maison en pierre</figcaption></figure><h3 data-t="suite">Chambre ou suite parentale</h3><p data-t="suite_p">Pour 2 personnes</p><p class="prix"><b data-price="suite"></b> <span data-t="night">la nuit</span></p><button type="button" class="lien" data-pick="suite" data-t="pick">Choisir</button></li>
-    <li><figure><img src="images/camping.webp" width="1696" height="960" loading="lazy" alt="L'entrée du jardin sous les bougainvilliers" data-ta="a_camping"><figcaption data-t="cap3">L'entrée du jardin</figcaption></figure><h3 data-t="camper">Votre camping-car</h3><p data-t="camper_p">10 emplacements avec eau et électricité</p><p class="prix"><span data-t="onreq">Prix sur demande</span></p><button type="button" class="lien" data-pick="camper" data-t="pick">Choisir</button></li>
+    <li><figure><img src="images/duplex.webp" srcset="images/p-duplex.webp 960w, images/duplex.webp 1920w, images/4k/duplex.webp 1920w" sizes="(max-width: 900px) 92vw, 34vw" width="1920" height="1458" loading="lazy" alt="Un dôme derrière la grande piscine" data-ta="a_duplex"><figcaption data-t="cap1">Un dôme au bord de la grande piscine</figcaption></figure><h3 data-t="duplex">Dôme duplex</h3><p data-t="duplex_p">Sur deux niveaux, pour 4 personnes</p><p class="prix"><b data-price="duplex"></b> <span data-t="night">la nuit</span></p><button type="button" class="lien" data-pick="duplex" data-t="pick">Choisir</button></li>
+    <li><figure><img src="images/suite.webp" srcset="images/p-suite.webp 960w, images/suite.webp 1920w, images/4k/suite.webp 3392w" sizes="(max-width: 900px) 92vw, 28vw" width="1920" height="1087" loading="lazy" alt="La maison en pierre et ses arbres" data-ta="a_suite"><figcaption data-t="cap2">La maison en pierre</figcaption></figure><h3 data-t="suite">Chambre ou suite parentale</h3><p data-t="suite_p">Pour 2 personnes</p><p class="prix"><b data-price="suite"></b> <span data-t="night">la nuit</span></p><button type="button" class="lien" data-pick="suite" data-t="pick">Choisir</button></li>
+    <li><figure><img src="images/camping.webp" srcset="images/p-camping.webp 960w, images/camping.webp 1920w, images/4k/camping.webp 3392w" sizes="(max-width: 900px) 92vw, 28vw" width="1920" height="1087" loading="lazy" alt="L'entrée du jardin sous les bougainvilliers" data-ta="a_camping"><figcaption data-t="cap3">L'entrée du jardin</figcaption></figure><h3 data-t="camper">Votre camping-car</h3><p data-t="camper_p">10 emplacements avec eau et électricité</p><p class="prix"><span data-t="onreq">Prix sur demande</span></p><button type="button" class="lien" data-pick="camper" data-t="pick">Choisir</button></li>
   </ul>
 </section>
 
 <section class="jardin" id="jardin">
   <div class="film haut"><video muted loop playsinline preload="none" poster="video/allee.webp" data-src="video/allee.mp4" aria-label="L'allée fleurie qui mène aux dômes" data-ta="a_allee"></video></div>
   <div class="texte"><h2 data-t="g_h">Une allée de zinnias mène à votre porte</h2><p data-t="g_p">Bougainvilliers, palmiers, pelouse et transats autour de la grande piscine. Le soir, les dômes s'allument et l'eau devient verte.</p></div>
-  <img class="nuit" src="images/piscine-nuit.webp" width="1600" height="1010" loading="lazy" alt="La piscine et deux dômes éclairés, la nuit" data-ta="a_nuit">
+  <div class="nuit" data-lueur><img src="images/piscine-nuit.webp" srcset="images/p-piscine-nuit.webp 960w, images/piscine-nuit.webp 1920w, images/4k/piscine-nuit.webp 3840w" sizes="(max-width: 900px) 92vw, 62vw" width="1920" height="1212" loading="lazy" alt="La piscine et deux dômes éclairés, la nuit" data-ta="a_nuit"><svg viewBox="0 0 1200 758" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="blanc"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#e8f1ff" stop-opacity=".9"/><stop offset=".4" stop-color="#a9c6ff" stop-opacity=".28"/><stop offset="1" stop-color="#7da5ff" stop-opacity="0"/></radialGradient></defs><circle class="phare" cx="253" cy="341" r="190" fill="url(#blanc)"/><g class="eau"><ellipse cx="595" cy="640" rx="42" ry="1.5" style="animation-delay:-3.6s"/><ellipse cx="185" cy="616" rx="39" ry="1.5" style="animation-delay:-3.1s"/><ellipse cx="69" cy="708" rx="40" ry="1.5" style="animation-delay:-0.5s"/><ellipse cx="549" cy="619" rx="39" ry="1.5" style="animation-delay:-1.9s"/><ellipse cx="270" cy="640" rx="45" ry="1.5" style="animation-delay:-0.6s"/><ellipse cx="163" cy="666" rx="42" ry="1.5" style="animation-delay:-3.1s"/><ellipse cx="451" cy="712" rx="39" ry="1.5" style="animation-delay:-0.4s"/><ellipse cx="853" cy="583" rx="24" ry="1.5" style="animation-delay:-5.0s"/><ellipse cx="440" cy="701" rx="19" ry="1.5" style="animation-delay:-5.2s"/><ellipse cx="219" cy="574" rx="30" ry="1.5" style="animation-delay:-2.0s"/><ellipse cx="548" cy="721" rx="37" ry="1.5" style="animation-delay:-0.0s"/><ellipse cx="341" cy="651" rx="30" ry="1.5" style="animation-delay:-4.3s"/><ellipse cx="496" cy="560" rx="22" ry="1.5" style="animation-delay:-5.1s"/><ellipse cx="381" cy="695" rx="46" ry="1.5" style="animation-delay:-3.8s"/><ellipse cx="669" cy="664" rx="24" ry="1.5" style="animation-delay:-5.5s"/><ellipse cx="480" cy="723" rx="24" ry="1.5" style="animation-delay:-5.2s"/><ellipse cx="768" cy="665" rx="28" ry="1.5" style="animation-delay:-0.8s"/><ellipse cx="754" cy="616" rx="35" ry="1.5" style="animation-delay:-0.8s"/><ellipse cx="134" cy="573" rx="40" ry="1.5" style="animation-delay:-1.1s"/><ellipse cx="872" cy="618" rx="32" ry="1.5" style="animation-delay:-2.1s"/><ellipse cx="619" cy="563" rx="27" ry="1.5" style="animation-delay:-5.6s"/><ellipse cx="222" cy="673" rx="24" ry="1.5" style="animation-delay:-1.8s"/><ellipse cx="81" cy="549" rx="44" ry="1.5" style="animation-delay:-5.0s"/><ellipse cx="781" cy="702" rx="45" ry="1.5" style="animation-delay:-1.0s"/><ellipse cx="586" cy="642" rx="32" ry="1.5" style="animation-delay:-5.6s"/><ellipse cx="744" cy="734" rx="18" ry="1.5" style="animation-delay:-3.9s"/><ellipse cx="668" cy="690" rx="34" ry="1.5" style="animation-delay:-5.0s"/><ellipse cx="333" cy="726" rx="27" ry="1.5" style="animation-delay:-3.6s"/><ellipse cx="867" cy="682" rx="24" ry="1.5" style="animation-delay:-1.4s"/><ellipse cx="354" cy="667" rx="46" ry="1.5" style="animation-delay:-5.4s"/><ellipse cx="420" cy="623" rx="40" ry="1.5" style="animation-delay:-1.7s"/><ellipse cx="430" cy="548" rx="20" ry="1.5" style="animation-delay:-3.2s"/><ellipse cx="684" cy="665" rx="26" ry="1.5" style="animation-delay:-5.7s"/><ellipse cx="621" cy="575" rx="16" ry="1.5" style="animation-delay:-5.8s"/><ellipse cx="949" cy="724" rx="33" ry="1.5" style="animation-delay:-1.9s"/><ellipse cx="142" cy="595" rx="21" ry="1.5" style="animation-delay:-5.6s"/><ellipse cx="863" cy="697" rx="19" ry="1.5" style="animation-delay:-1.4s"/><ellipse cx="329" cy="730" rx="19" ry="1.5" style="animation-delay:-4.7s"/></g></svg></div>
   <div class="film bas"><video muted loop playsinline preload="none" poster="video/jardin.webp" data-src="video/jardin.mp4" aria-label="Le jardin et ses bougainvilliers" data-ta="a_jardin"></video></div>
 </section>
 
 <section class="table" id="table">
-  <img class="vue" src="images/pergola.webp" width="1800" height="670" loading="lazy" alt="La pergola en roseaux, face aux palmiers et aux dômes" data-ta="a_pergola">
-  <img class="plat" src="images/repas.webp" width="933" height="1400" loading="lazy" alt="Un tajine et ses salades marocaines" data-ta="a_repas">
+  <div class="vue"><img src="images/pergola.webp" srcset="images/p-pergola.webp 960w, images/pergola.webp 1920w, images/4k/pergola.webp 3840w" sizes="(max-width: 700px) 190vw, 100vw" width="1920" height="715" loading="lazy" alt="La pergola en roseaux, face aux palmiers et aux dômes" data-ta="a_pergola"><img class="soir" src="images/pergola-soir.webp" srcset="images/p-pergola-soir.webp 960w, images/pergola-soir.webp 1920w, images/4k/pergola-soir.webp 3840w" sizes="(max-width: 700px) 190vw, 100vw" width="1920" height="715" loading="lazy" alt=""><svg viewBox="0 0 1600 596" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="ambre"><stop offset="0" stop-color="#fffbe8"/><stop offset=".12" stop-color="#ffd98a" stop-opacity=".9"/><stop offset=".4" stop-color="#ff9d3a" stop-opacity=".28"/><stop offset="1" stop-color="#ff8a1c" stop-opacity="0"/></radialGradient></defs><circle cx="33" cy="309" r="42" fill="url(#ambre)" style="--n:0"/><circle cx="109" cy="346" r="42" fill="url(#ambre)" style="--n:1"/><circle cx="164" cy="364" r="42" fill="url(#ambre)" style="--n:2"/><circle cx="203" cy="372" r="42" fill="url(#ambre)" style="--n:3"/><circle cx="338" cy="352" r="58" fill="url(#ambre)" style="--n:4"/><circle cx="1034" cy="412" r="58" fill="url(#ambre)" style="--n:5"/><circle cx="1153" cy="394" r="42" fill="url(#ambre)" style="--n:6"/><circle cx="1193" cy="403" r="42" fill="url(#ambre)" style="--n:7"/><circle cx="1243" cy="391" r="42" fill="url(#ambre)" style="--n:8"/><circle cx="1286" cy="349" r="42" fill="url(#ambre)" style="--n:9"/><circle cx="1348" cy="333" r="42" fill="url(#ambre)" style="--n:10"/><circle cx="1423" cy="324" r="42" fill="url(#ambre)" style="--n:11"/><circle cx="1508" cy="281" r="42" fill="url(#ambre)" style="--n:12"/></svg><button type="button" class="lampe" data-t="l_on">Allumer les lumières</button></div>
+  <img class="plat" src="images/repas.webp" srcset="images/p-repas.webp 640w, images/repas.webp 1280w, images/4k/repas.webp 2560w" sizes="(max-width: 900px) 92vw, 34vw" width="1280" height="1920" loading="lazy" alt="Un tajine et ses salades marocaines" data-ta="a_repas">
   <div><h2 data-t="r_h">Manger sous la pergola</h2><p data-t="r_p">Les repas se préparent sur demande. Dites-nous ce qui vous ferait plaisir.</p><button type="button" class="bouton" data-wish="see:2" data-t="r_b">Ajouter un repas à ma demande</button></div>
-  <img class="the" src="images/the.webp" width="900" height="1350" loading="lazy" alt="Thé à la menthe" data-ta="a_the">
+  <img class="the" src="images/the.webp" srcset="images/p-the.webp 641w, images/the.webp 1281w, images/4k/the.webp 2563w" sizes="(max-width: 900px) 62vw, 24vw" width="1281" height="1920" loading="lazy" alt="Thé à la menthe" data-ta="a_the">
 </section>
 
 <section class="quad" id="quad">
-  <div class="photos"><img src="images/balade-quad.webp" width="1100" height="1467" loading="lazy" alt="Balade en quad dans la campagne" data-ta="a_balade"><img class="rond" src="images/quad.webp" width="400" height="400" loading="lazy" alt="Un des quads des Dômes Relax" data-ta="a_quad"></div>
+  <div class="photos"><img src="images/balade-quad.webp" srcset="images/p-balade-quad.webp 721w, images/balade-quad.webp 1442w, images/4k/balade-quad.webp 2883w" sizes="(max-width: 900px) 92vw, 32vw" width="1442" height="1920" loading="lazy" alt="Balade en quad dans la campagne" data-ta="a_balade"><img class="rond" src="images/quad.webp" width="400" height="400" loading="lazy" alt="Un des quads des Dômes Relax" data-ta="a_quad"></div>
   <div><h2 data-t="q_h">En quad, avec un guide</h2>
     <p data-t="q_p">Groupe de six quads maximum, à partir de 16 ans. Un enfant ou votre moitié peut monter derrière vous.</p>
     <ol>
@@ -120,12 +120,12 @@
   <h2 data-t="e_h">Qu'est-ce qui vous ferait envie ?</h2>
   <p data-t="e_p">Touchez ce qui vous tente : nous l'ajoutons à votre demande et nous vous répondons avec un prix.</p>
   <div class="listes">
-    <fieldset><img src="images/montgolfiere.webp" width="900" height="720" loading="lazy" alt="Vol en montgolfière au-dessus des champs" data-ta="a_montgolfiere"><legend data-t="e1">En balade</legend><div class="puces" data-list="ride"></div></fieldset>
-    <fieldset><img src="images/fes.webp" width="1000" height="1333" loading="lazy" alt="La porte Bab Boujloud, à Fès" data-ta="a_fes"><legend data-t="e2">Découvrir</legend><div class="puces" data-list="see"></div></fieldset>
-    <fieldset><img src="images/hammam.webp" width="900" height="1350" loading="lazy" alt="Un hammam aux bougies" data-ta="a_hammam"><legend data-t="e3">Bien-être</legend><div class="puces" data-list="spa"></div></fieldset>
+    <fieldset><img src="images/montgolfiere.webp" srcset="images/p-montgolfiere.webp 960w, images/montgolfiere.webp 1920w, images/4k/montgolfiere.webp 2601w" sizes="(max-width: 900px) 92vw, 32vw" width="1920" height="1667" loading="lazy" alt="Vol en montgolfière au-dessus des champs" data-ta="a_montgolfiere"><legend data-t="e1">En balade</legend><div class="puces" data-list="ride"></div></fieldset>
+    <fieldset><img src="images/fes.webp" srcset="images/p-fes.webp 723w, images/fes.webp 1446w, images/4k/fes.webp 2891w" sizes="(max-width: 900px) 92vw, 32vw" width="1446" height="1920" loading="lazy" alt="La porte Bab Boujloud, à Fès" data-ta="a_fes"><legend data-t="e2">Découvrir</legend><div class="puces" data-list="see"></div></fieldset>
+    <fieldset><img src="images/hammam.webp" srcset="images/p-hammam.webp 640w, images/hammam.webp 1280w, images/4k/hammam.webp 2560w" sizes="(max-width: 900px) 92vw, 32vw" width="1280" height="1920" loading="lazy" alt="Un hammam aux bougies" data-ta="a_hammam"><legend data-t="e3">Bien-être</legend><div class="puces" data-list="spa"></div></fieldset>
     <fieldset class="pratique"><legend data-t="e4">Pratique</legend><div class="puces" data-list="rent"></div></fieldset>
   </div>
-  <p class="petit" data-t="illus">Repas, balades, Fès et hammam : photos d'illustration. Les dômes, la villa, les piscines et le jardin sont photographiés chez nous.</p>
+  <p class="petit" data-t="illus">Repas, balades, Fès et hammam : photos d'illustration. Les dômes, la villa, les piscines et le jardin sont photographiés chez nous ; la pergola le soir est sa photo de jour, retouchée.</p>
 </section>
 
 <section class="demande" id="demande">
@@ -159,9 +159,10 @@
     <p data-t="w_p">À 12 km de Fès, en pleine campagne. Nous pouvons venir vous chercher à la gare, au port ou à l'aéroport.</p>
     <p class="routes"><a class="bouton" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Auberge+D%C3%B4mes+Relaxe+Ain+Chkef+F%C3%A8s" data-t="w_map">Ouvrir dans Google Maps</a> <a class="lien" target="_blank" rel="noopener" href="https://waze.com/ul?ll=33.93803,-5.10484&navigate=yes" data-t="w_waze">Y aller avec Waze</a></p>
   </div>
-  <img src="images/jardin-nuit.webp" width="1600" height="1010" loading="lazy" alt="Les dômes et le jardin vus d'en haut, la nuit" data-ta="a_haut">
+  <img data-lueur src="images/jardin-nuit.webp" srcset="images/p-jardin-nuit.webp 960w, images/jardin-nuit.webp 1920w, images/4k/jardin-nuit.webp 3840w" sizes="(max-width: 900px) 100vw, 60vw" width="1920" height="1212" loading="lazy" alt="Les dômes et le jardin vus d'en haut, la nuit" data-ta="a_haut">
 </section>
 </main>
+<dialog id="grand" aria-label="Photo en grand" data-ta="big"><button type="button" class="bouton" data-t="x">Fermer</button><div><img alt=""></div></dialog>
 
 <footer>
   <p class="marque" lang="fr" dir="ltr">Dômes Relax</p>
@@ -177,6 +178,6 @@
 <script src="js/i18n.js"></script>
 <script src="js/depth.js"></script>
 <script src="js/main.js"></script>
-<script src="js/visit.js"></script>
+<script src="js/visit.js"></script><script src="js/light.js"></script>
 </body>
 </html>

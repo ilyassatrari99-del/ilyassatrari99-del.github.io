@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = { get: k => { try { return localStorage.getItem('dr-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('dr-' + k, v); } catch { /* private mode */ } } };
   const form = $('#sejour'), quick = $('.vite'), F = form.elements, error = $('#erreur'), wishes = new Set();
-  const french = { title: document.title }; $$('[data-t]').forEach(e => { french[e.dataset.t] = e.textContent; });
+  const french = { title: document.title }; $$('[data-t]').forEach(e => { french[e.dataset.t] = e.textContent; }); french.l_off = 'Revenir en plein jour';
   $$('[data-ta]').forEach(e => { french[e.dataset.ta] = e.tagName === 'IMG' ? e.alt : e.getAttribute('aria-label'); });
   let lang = 'fr', cur = 'eur', tried = false;
   const W = () => WORDS.ui[lang];
