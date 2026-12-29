@@ -59,6 +59,8 @@
   quick.addEventListener('submit', e => { e.preventDefault(); copy(quick, form); refresh(); go(); });
   $$('[data-pick]').forEach(b => b.addEventListener('click', () => { F.stay.value = b.dataset.pick; refresh(); go(); }));
 
+  $$('[data-wish]').forEach(b => b.addEventListener('click', () => { wishes.add(b.dataset.wish); chips(); refresh(); go(); }));
+
   form.addEventListener('submit', e => {
     e.preventDefault(); tried = true; const bad = refresh(); if (bad) { bad[1].focus(); return; }
     const w = W(), { eur, mad } = sums(), wish = wishText(), t = [w.hello, '', w.stays[F.stay.value], `${w.from} ${pretty(F.in.value)} ${w.to} ${pretty(F.out.value)} (${w.nights(count())})`, `${w.who} : ${F.who.value}`];
