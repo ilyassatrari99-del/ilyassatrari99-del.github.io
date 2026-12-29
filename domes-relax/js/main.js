@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const store = { get: k => { try { return localStorage.getItem('dr-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('dr-' + k, v); } catch { /* private mode */ } } };
   const form = $('#sejour'), quick = $('.vite'), F = form.elements, error = $('#erreur'), wishes = new Set();
-  const french = { title: document.title }; $$('[data-t]').forEach(e => { french[e.dataset.t] = e.textContent; }); french.l_off = 'Revenir en plein jour';
+  const french = { title: document.title }; $$('[data-t]').forEach(e => { french[e.dataset.t] = e.textContent; });
   $$('[data-ta]').forEach(e => { french[e.dataset.ta] = e.tagName === 'IMG' ? e.alt : e.getAttribute('aria-label'); });
   let lang = 'fr', cur = 'eur', tried = false;
   const W = () => WORDS.ui[lang];
@@ -59,7 +59,8 @@
   quick.addEventListener('submit', e => { e.preventDefault(); copy(quick, form); refresh(); go(); });
   $$('[data-pick]').forEach(b => b.addEventListener('click', () => { F.stay.value = b.dataset.pick; refresh(); go(); }));
 
-  $$('[data-wish]').forEach(b => b.addEventListener('click', () => { wishes.add(b.dataset.wish); chips(); refresh(); go(); }));
+  $$('[data-ride]').forEach(b => b.addEventListener('click', () => { F.ride.value = b.dataset.ride; refresh(); go(); }));
+  $$('[data-wish]').forEach(b => b.addEventListener('click', () => { wishes.add(b.dataset.wish); $('.plus').open = true; chips(); refresh(); go(); }));
 
   form.addEventListener('submit', e => {
     e.preventDefault(); tried = true; const bad = refresh(); if (bad) { bad[1].focus(); return; }
@@ -94,19 +95,24 @@
   $$('[data-lang]').forEach(b => b.addEventListener('click', () => { speak(b.dataset.lang); store.set('lang', lang); }));
   $$('[data-cur]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cur; store.set('cur', cur); prices(); refresh(); }));
 
-  /* films load and play only while they are on screen */
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
-  const films = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => {
-    if (calm) { v.controls = true; if (on && !v.src) v.src = v.dataset.src; return; }
-    if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => { v.controls = true; }); } else v.pause();
-  }), { threshold: .15 }); $$('video').forEach(v => films.observe(v));
-
   const menu = $('.menu'); document.addEventListener('click', e => { if (!e.target.closest('summary')) menu.open = false; }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
 
   const cta = $('.collant'), seen = new Set();
   const near = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); cta.classList.toggle('cache', seen.size > 0); });
-  [$('.accueil'), $('.visite'), $('#demande'), $('footer')].forEach(e => near.observe(e));
+  [$('.accueil'), $('.rideau'), $('#demande'), $('footer')].forEach(e => near.observe(e));
 
   cur = store.get('cur') === 'mad' ? 'mad' : 'eur'; dates(form); dates(quick);
   const asked = new URLSearchParams(location.search).get('lang'); speak(asked || store.get('lang') || 'fr');
+
+  /* the brass door: opens once the two leaves are ready, once per visit */
+  const root = document.documentElement, leaves = $$('.porte img');
+  const open = () => { root.classList.add('ouvre'); try { sessionStorage.setItem('dr-porte', '1'); } catch { /* private mode */ } };
+  if (!root.classList.contains('vu')) Promise.race([Promise.all([...leaves, $('.fond')].map(i => i.decode().catch(() => 0))), new Promise(r => setTimeout(r, 4000))]).then(() => setTimeout(open, 700));
+  $('.porte').addEventListener('transitionend', () => root.classList.add('vu'));
+
+  const bar = $('.tete'), top = new IntersectionObserver(([e]) => bar.classList.toggle('pose', !e.isIntersecting), { rootMargin: '-90px 0px 0px 0px' }); top.observe($('.scene'));
+
+  /* the four rooms: one panel is open at a time */
+  const rooms = $$('.rideau article'), show = a => rooms.forEach(r => { r.classList.toggle('ouvert', r === a); $('.titre', r).setAttribute('aria-expanded', r === a); });
+  rooms.forEach(a => { a.addEventListener('click', () => show(a)); a.addEventListener('focusin', () => show(a)); a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(a); }); });
 })();
