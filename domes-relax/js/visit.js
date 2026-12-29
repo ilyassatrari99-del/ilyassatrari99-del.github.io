@@ -9,7 +9,7 @@
 
   const wake = () => { if (!raf && on) raf = requestAnimationFrame(draw); };
   const big = Math.min(innerWidth, 2560) * devicePixelRatio > 1500 ? '4k/' : ''; // large screens get the 3840 px file
-  const src = v => `images/${big}${v.src}.webp`, dep = v => `images/${v.src}-depth.webp`;
+  const src = v => `images/${big}${v.src}.webp?v=4`, dep = v => `images/${v.src}-depth.webp?v=4`;
 
   function measure() {
     const r = S.getBoundingClientRect(), run = r.height - innerHeight;
