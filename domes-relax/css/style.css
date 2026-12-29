@@ -51,18 +51,21 @@ input:disabled { background: #e4ece8; color: #5c736c; border-color: var(--trait)
 .lieu h3 { font-size: clamp(28px, 2.6vw, 38px); margin-top: 22px; } .lieu p { margin-top: 8px; } .prix b { font: 500 clamp(30px, 2.8vw, 42px)/1.2 Kufi, Readex; } .lieu .bouton { margin-top: 18px; }
 .dome { grid-column: 1 / 6; } .dome img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 70%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; border-bottom: 10px solid var(--plinthe); }
 .villa { grid-column: 6 / 13; align-self: end; } .film video { width: 100%; height: 100%; object-fit: cover; } .villa .film { aspect-ratio: 16 / 9; }
-.autres { grid-column: 1 / -1; margin-top: 24px; border-top: 1px solid var(--trait); } .autres li { display: grid; grid-template-columns: 1.3fr 1.5fr 1fr auto; gap: 6px 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--trait); } .autres .prix b { font-size: 28px; } .autres .lien { padding-inline: 8px; }
+.villa { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 32px; } .villa .film { grid-column: 1 / -1; } .villa .second { grid-area: 2 / 2; width: 100%; height: 100%; object-fit: cover; margin-top: 32px; } .villa > div:last-child { grid-area: 2 / 1; }
+.autres { grid-column: 1 / -1; margin-top: 40px; display: grid; grid-template-columns: 5fr 4fr 4fr; gap: 32px; } .autres figure img { width: 100%; height: clamp(200px, 21vw, 320px); object-fit: cover; } figcaption { font-size: 15px; color: var(--pin2); padding-top: 8px; } .autres h3 { margin-top: 16px; } .autres .prix { margin-top: 6px; } .autres .prix b { font-size: 30px; }
 
 .jardin { padding: 0 var(--bord) clamp(72px, 9vw, 130px); display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; }
 .jardin .haut { grid-column: 1 / 5; grid-row: 1 / 3; } .jardin .haut video { aspect-ratio: 9 / 16; } .jardin .texte { grid-column: 5 / 13; align-self: end; } .jardin .texte p { margin-top: 18px; }
 .jardin .nuit { grid-column: 5 / 13; width: 100%; height: 100%; object-fit: cover; align-self: end; }
-.jardin .bas { grid-column: 1 / 6; min-height: 280px; } .pergola { grid-column: 6 / 13; } .pergola img { width: 100%; } .pergola figcaption { padding-top: 18px; } .pergola p { margin-top: 6px; }
+.jardin .bas { display: none; }
+.table { background: var(--roseau); display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 32px; padding-bottom: clamp(56px, 7vw, 100px); } .vue { grid-column: 1 / -1; width: 100%; height: clamp(240px, 34vw, 560px); object-fit: cover; } .plat { grid-column: 2 / 6; margin-top: -120px; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 100%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
+.table > div { grid-column: 6 / 10; padding-top: clamp(40px, 5vw, 72px); } .table p { margin: 16px 0 24px; } .the { grid-column: 10 / 13; margin-top: 32px; width: calc(100% - var(--bord)); aspect-ratio: 3 / 4; object-fit: cover; align-self: end; }
 
 .quad { background: var(--pin); color: #fff; padding: clamp(64px, 8vw, 120px) var(--bord); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
-.quad img { width: 100%; max-width: 400px; border-radius: 50%; } .quad h2 + p { margin-top: 18px; } .quad ol { margin: 34px 0 26px; display: grid; gap: 14px; }
+.photos { position: relative; } .photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 100%; } .photos .rond { position: absolute; width: 44%; aspect-ratio: 1; border-radius: 50%; bottom: -32px; inset-inline-end: -32px; border: 8px solid var(--pin); } .quad h2 + p { margin-top: 18px; } .quad ol { margin: 34px 0 26px; display: grid; gap: 14px; }
 .quad li { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: calc(46% + var(--h) * 18%); min-height: 58px; padding: 8px 20px; background: var(--plinthe-l); color: var(--pin); border-start-end-radius: 40px; border-end-end-radius: 40px; } .quad li b { font: 500 28px Kufi, Readex; white-space: nowrap; } .plus b { font-weight: 500; }
 
-.envies { padding: clamp(72px, 9vw, 130px) var(--bord); } .envies > p { margin-top: 14px; } .listes { margin-top: 40px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px clamp(32px, 6vw, 96px); }
+.envies { padding: clamp(72px, 9vw, 130px) var(--bord); } .envies > p { margin-top: 14px; } .listes { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; } .listes img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; margin-bottom: 18px; } .pratique { grid-column: 1 / -1; } .envies .petit { max-width: 70ch; }
 fieldset { border: 0; padding: 0; min-width: 0; } legend { font: 500 24px Kufi, Readex; padding: 0; margin-bottom: 14px; } .puces { display: flex; flex-wrap: wrap; gap: 10px; }
 .puces label { position: relative; } .puces input { position: absolute; inset: 0; opacity: 0; min-height: 0; height: 100%; cursor: pointer; } .puces span { margin: 0; font-size: 16px; font-weight: 400; padding: 10px 18px; border: 1px solid #7d978f; border-radius: 10px; background: #fff; }
 .puces input:hover + span { border-color: var(--pin); background: var(--plinthe-l); } .puces input:checked + span { background: var(--pin); color: #fff; border-color: var(--pin); } .puces input:focus-visible + span { outline: 3px solid var(--zinnia); outline-offset: 3px; }
@@ -85,10 +88,12 @@ footer { background: var(--pin); color: #fff; border-top: 14px solid var(--plint
   .accueil { min-height: calc(100svh - 110px); }
   .vite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .vite input[type=date], .vite input[type=number] { width: 100%; min-width: 0; padding-inline: 10px; } .vite button { padding-inline: 12px; }
   .titre { grid-template-columns: 1fr; } .scene { clip-path: ellipse(calc(46% + 70% * var(--e)) calc(54% + 110% * var(--e)) at 50% 100%); } .vues { width: calc(100% - 24px); } .vues button { flex: 1 1 auto; padding: 6px 6px; font-size: 15px; white-space: nowrap; }
-  .dormir, .jardin { gap: 28px 16px; } .dome, .villa, .jardin .texte, .jardin .nuit, .jardin .bas, .pergola { grid-column: 1 / -1; } .villa { margin-top: 20px; }
-  .autres li { grid-template-columns: 1fr auto; } .autres li p:nth-of-type(1) { grid-column: 1 / -1; } .autres .prix { align-self: center; }
+  .dormir, .jardin { gap: 28px 16px; } .dome, .villa, .jardin .texte, .jardin .nuit, .jardin .bas { grid-column: 1 / -1; } .jardin .bas { display: block; aspect-ratio: 4 / 3; } .villa { margin-top: 20px; }
+  .autres { grid-template-columns: 1fr; gap: 40px; } .autres figure img { height: 58vw; max-height: 380px; } .villa { grid-template-columns: 1fr; } .villa .second { grid-area: auto; margin-top: 16px; aspect-ratio: 2 / 1; } .villa > div:last-child { grid-area: auto; }
+  .table { column-gap: 0; } .table .bouton { white-space: normal; }
+  .plat, .table > div, .the { grid-column: 1 / -1; } .plat { width: calc(100% - 2 * var(--bord)); margin-inline: var(--bord); margin-top: -70px; } .table > div { padding: 32px var(--bord) 0; } .the { width: 62%; margin-inline-start: auto; }
   .jardin .texte { grid-row: 1; padding: 0; } .jardin .haut { grid-column: 1 / -1; grid-row: auto; } .jardin .haut video { aspect-ratio: 4 / 5; }
-  .quad, #sejour, .venir { grid-template-columns: minmax(0, 1fr); } .quad img { max-width: 260px; } .quad li { width: calc(64% + var(--h) * 12%); } .listes { grid-template-columns: 1fr; } .note { position: static; } .venir img { min-height: 0; }
+  .quad, #sejour, .venir { grid-template-columns: minmax(0, 1fr); } .photos .rond { inset-inline-end: -8px; } .quad li { width: calc(64% + var(--h) * 12%); } .listes { grid-template-columns: 1fr; } .note { position: static; } .venir img { min-height: 0; }
   footer ul { grid-template-columns: 1fr; } footer { padding-bottom: 110px; }
   .collant { display: flex; position: fixed; bottom: 14px; inset-inline: 16px; z-index: 15; box-shadow: 0 6px 24px #10332c59; transition: transform .25s, visibility .25s, background .18s; } .collant.cache { transform: translateY(100px); visibility: hidden; }
 }
@@ -97,3 +102,5 @@ footer { background: var(--pin); color: #fff; border-top: 14px solid var(--plint
 @media (max-width: 700px) { .accueil picture img { object-position: 60% 100%; } }
 @media (max-width: 350px) { .tete { padding-inline: 10px; gap: 4px; } .tete .marque { font-size: 18px; } .tete .marque svg { display: none; } }
 [hidden] { display: none !important; }
+
+legend, address { word-spacing: .12em; }
