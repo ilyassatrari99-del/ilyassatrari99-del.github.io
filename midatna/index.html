@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midatna, cuisine beldia marocaine</title>
+<meta name="description" content="Tagine, harira, couscous du vendredi, seffa, chebakia et thé à la menthe. Composez votre table et réservez sur WhatsApp.">
+<meta name="theme-color" content="#1d3f9e">
+<meta property="og:title" content="Midatna, cuisine beldia marocaine">
+<meta property="og:description" content="Composez votre table, elle tourne, puis réservez sur WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ilyassatrari99-del.github.io/midatna/">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/midatna/images/share.jpg">
+<link rel="canonical" href="https://ilyassatrari99-del.github.io/midatna/">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/rakkas-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/tajine.webp" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#mida" data-t="skip">Aller à la carte</a>
+<header id="top">
+  <a class="logo" href="#repas" aria-label="Midatna"><b>Midatna</b></a>
+  <nav><a href="#mida" data-t="nMenu">La carte</a><a href="#salon" data-t="nRoom">Le salon</a></nav>
+  <button type="button" id="lang" lang="en">English</button>
+  <a class="btn" href="#reserver"><span data-t="book">Réserver</span><i id="count" hidden></i></a>
+</header>
+
+<main>
+<section id="repas" aria-labelledby="h1">
+  <div id="stage">
+    <h1 id="h1" class="sr" data-t="h1">Midatna, cuisine beldia marocaine à partager</h1>
+    <canvas id="tiles" aria-hidden="true"></canvas>
+    <div id="words" aria-hidden="true"></div>
+    <div id="far" aria-hidden="true"></div>
+    <img class="flatp" id="p0" src="images/tajine.webp" alt="Tagine de poulet aux olives violettes et citron confit, vu de dessus" width="1100" height="1100">
+    <img class="flatp" id="p1" src="images/harira.webp" alt="Bol de harira" width="1100" height="1100" loading="lazy">
+    <img class="flatp" id="p2" src="images/couscous.webp" alt="Couscous aux sept légumes dans un plat en terre" width="1100" height="1100" loading="lazy">
+    <img class="flatp" id="p3" src="images/seffa.webp" alt="Seffa à la cannelle et aux amandes" width="1100" height="1100" loading="lazy">
+    <img class="flatp" id="p4" src="images/chebakia.webp" alt="Chebakia au sésame et boutons de rose" width="1100" height="1100" loading="lazy">
+    <img class="flatp" id="p5" src="images/pot.webp" alt="Théière marocaine en métal argenté" width="1100" height="1100" loading="lazy">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div id="near" aria-hidden="true"></div>
+    <img id="lid" src="images/lid.webp" alt="" width="1336" height="1700" aria-hidden="true">
+    <div id="info">
+      <p id="say"></p>
+      <button type="button" class="btn" id="put"></button>
+    </div>
+    <p id="ar" lang="ar" dir="rtl" aria-hidden="true"></p>
+    <div id="steps"></div>
+  </div>
+</section>
+
+<section id="maison">
+  <h2 data-t="h2a">Ici, personne ne mange seul.</h2>
+  <p data-t="pa">On pose les plats au milieu, on rompt le pain, et chacun mange devant soi. C’est la règle à la maison, c’est la règle ici.</p>
+  <img src="images/mains.webp" alt="Une table vue de dessus, deux mains se passent un verre de thé à la menthe au-dessus des plats" width="1800" height="1510" loading="lazy">
+</section>
+
+<section id="mida" aria-labelledby="h2b">
+  <div class="tray">
+    <div id="spin"><div id="plate3d"><img id="brass" src="images/tray.webp" alt="" width="1400" height="1400" loading="lazy" draggable="false"><div id="on"></div></div></div>
+    <p id="hint" aria-live="polite"></p>
+    <div id="sum"><b id="total"></b><button type="button" id="clear" data-t="clear">Vider la table</button><a class="btn" href="#reserver" data-t="next">Choisir l’heure</a></div>
+  </div>
+  <div class="card">
+    <h2 id="h2b" data-t="h2b">Dressez votre table.</h2>
+    <p class="lead" data-t="pb">Touchez un plat, il arrive sur le plateau. Faites tourner le plateau du doigt.</p>
+    <div id="sets" role="group" aria-label="Tables proposées"></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section id="salon">
+  <figure class="room"><img src="images/salon.webp" alt="Salon marocain, banquettes le long des murs et tables dressées" width="2000" height="1333" loading="lazy"></figure>
+  <div class="tea">
+    <figure class="arch"><img src="images/atay-man.webp" alt="Un serveur en djellaba verse le thé de haut" width="1000" height="1500" loading="lazy"></figure>
+    <div>
+      <h2 data-t="h2c">Le thé se verse de haut.</h2>
+      <p data-t="pc">Pour la mousse, et pour le bruit. Il arrive quand les plats repartent, et personne ne vous presse de finir la théière.</p>
+      <dl>
+        <div><dt data-t="lunch">Midi</dt><dd id="hl"></dd></div>
+        <div><dt data-t="dinner">Soir</dt><dd id="hd"></dd></div>
+        <div><dt data-t="where">Adresse</dt><dd id="addr"></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="reserver" aria-labelledby="h2d">
+  <h2 id="h2d" data-t="h2d">Gardez-nous une place.</h2>
+  <form id="form" novalidate>
+    <fieldset><legend data-t="people">Combien serez-vous ?</legend>
+      <div class="step"><button type="button" id="less" aria-label="Moins">−</button><output id="n">2</output><button type="button" id="more" aria-label="Plus">+</button></div></fieldset>
+    <fieldset><legend data-t="day">Quel jour ?</legend><div id="days" class="chips"></div><p id="friday" hidden><span></span> <button type="button" id="toFri"></button></p></fieldset>
+    <fieldset><legend data-t="time">À quelle heure ?</legend><div id="times"></div></fieldset>
+    <fieldset><legend><label for="who" data-t="name">À quel nom ?</label></legend><input id="who" name="name" autocomplete="name" maxlength="60"></fieldset>
+    <div class="slip"><div id="slip"></div><button class="btn" type="submit" id="send"></button><p id="note" role="status"></p></div>
+  </form>
+</section>
+</main>
+
+<footer>
+  <p class="big" aria-hidden="true"><span>Midatna</span><span lang="ar" dir="rtl">ميدتنا</span></p>
+  <p data-t="demo">Site d’exemple : restaurant, prix et adresse inventés, photos de Pexels. Fait par ilyas codes.</p>
+</footer>
+<noscript><style>#lid{display:none}.flatp{opacity:1!important}</style></noscript>
+<script src="js/config.js"></script>
+<script src="js/plate.js"></script>
+<script src="js/main.js"></script>
+<script src="js/meal.js"></script>
+</body>
+</html>
