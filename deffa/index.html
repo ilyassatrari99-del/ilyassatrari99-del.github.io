@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deffa, fenêtres aluminium sur mesure à Oujda | Exemple de site par ilyas codes</title>
+<meta name="description" content="Choisissez votre fenêtre en aluminium, entrez ses mesures, sa couleur et son vitrage, voyez-la à sa vraie taille sur un mur et envoyez la fiche sur WhatsApp. Exemple de site par ilyas codes.">
+<meta property="og:title" content="Deffa, fenêtres aluminium sur mesure">
+<meta property="og:description" content="Voyez votre fenêtre sur le mur avant de la commander.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/deffa/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d3d1cd">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#modele" data-t="skip">Aller au choix de la fenêtre</a>
+
+<main id="top">
+<div class="shop">
+  <section class="stage" id="stage" data-a="stage" aria-label="Votre fenêtre sur un mur">
+    <picture><source media="(max-width:900px)" srcset="images/room-m.webp"><img id="room" src="images/room.webp" width="1834" height="1456" alt="Une pièce au mur clair, avec un fauteuil en cuir et un canapé, où votre fenêtre est dessinée à sa vraie taille" fetchpriority="high"></picture>
+    <canvas id="wall" aria-hidden="true"></canvas>
+    <header class="bar">
+      <a class="logo" href="#top">Deffa</a>
+      <nav aria-label="Principal" data-a="nav"><a href="#coupe" data-t="n1">Nos profilés</a><a href="#atelier" data-t="n2">L’atelier</a><a href="#contact" data-t="n3">Contact</a></nav>
+      <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+    </header>
+    <button class="grab gw" id="gw" type="button" tabindex="-1" aria-hidden="true"><i></i></button>
+    <button class="grab gh" id="gh" type="button" tabindex="-1" aria-hidden="true"><i></i></button>
+    <div class="acts">
+      <div class="views" id="views" role="radiogroup" aria-label="Ce que l’on voit dehors" data-a="views"></div>
+      <button type="button" class="open" id="open">Ouvrir</button>
+    </div>
+  </section>
+
+  <form class="sheet" id="sheet" novalidate>
+    <div class="intro" data-cam="wide">
+      <h1 data-t="h1">Voyez votre fenêtre sur le mur avant de la&nbsp;commander.</h1>
+      <p data-t="lead">Fenêtres et portes en aluminium, fabriquées à vos mesures à Oujda. Choisissez, mesurez, envoyez la fiche sur WhatsApp.</p>
+    </div>
+
+    <fieldset class="step" id="modele" data-cam="wide">
+      <legend data-t="s1">Quelle fenêtre&nbsp;?</legend>
+      <div class="models" id="models"></div>
+      <p class="hint" id="modelUse" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="step" id="mesures" data-cam="size">
+      <legend data-t="s2">Quelles mesures&nbsp;?</legend>
+      <p class="hint" data-t="s2p">Mesurez le trou dans le mur, en centimètres. Faites glisser le mètre ou écrivez le chiffre.</p>
+      <div class="dim"><label for="w" data-t="width">Largeur</label><span class="num"><input id="w" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="wm"><span>cm</span></span><canvas class="tape" id="tw" role="slider" tabindex="0" aria-label="Largeur, en centimètres" data-a="tw"></canvas><p class="msg" id="wm" role="status"></p></div>
+      <div class="dim"><label for="h" data-t="height">Hauteur</label><span class="num"><input id="h" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="hm"><span>cm</span></span><canvas class="tape" id="th" role="slider" tabindex="0" aria-label="Hauteur, en centimètres" data-a="th"></canvas><p class="msg" id="hm" role="status"></p></div>
+      <details class="three" id="three">
+        <summary data-t="t0">Mesurer comme un menuisier, en trois points</summary>
+        <p data-t="t1">Un mur n’est jamais tout à fait droit. Prenez la largeur en haut, au milieu et en bas, puis la hauteur à gauche, au centre et à droite. On garde la plus petite.</p>
+        <div class="pts">
+          <svg viewBox="0 0 120 110" aria-hidden="true"><path class="hole" d="M8 8l104 2-2 92-103-1z"/><path class="ln w1" d="M12 20h96"/><path class="ln w2" d="M12 54h96"/><path class="ln w3" d="M12 90h94"/><path class="ln h1" d="M24 12v86"/><path class="ln h2" d="M60 12v86"/><path class="ln h3" d="M96 12v88"/></svg>
+          <div><b data-t="width">Largeur</b><label><span data-t="p1">en haut</span><input data-p="w1" inputmode="decimal" autocomplete="off" maxlength="6"></label><label><span data-t="p2">au milieu</span><input data-p="w2" inputmode="decimal" autocomplete="off" maxlength="6"></label><label><span data-t="p3">en bas</span><input data-p="w3" inputmode="decimal" autocomplete="off" maxlength="6"></label></div>
+          <div><b data-t="height">Hauteur</b><label><span data-t="p4">à gauche</span><input data-p="h1" inputmode="decimal" autocomplete="off" maxlength="6"></label><label><span data-t="p5">au centre</span><input data-p="h2" inputmode="decimal" autocomplete="off" maxlength="6"></label><label><span data-t="p6">à droite</span><input data-p="h3" inputmode="decimal" autocomplete="off" maxlength="6"></label></div>
+        </div>
+        <p class="msg" id="pm" role="status"></p>
+      </details>
+    </fieldset>
+
+    <fieldset class="step" id="couleur" data-cam="corner">
+      <legend data-t="s3">Quelle couleur&nbsp;?</legend>
+      <div class="colours" id="colours"></div>
+      <p class="hint" data-t="s3p">Les couleurs changent d’un écran à l’autre. Demandez à voir l’échantillon avant de confirmer.</p>
+    </fieldset>
+
+    <fieldset class="step" id="verre" data-cam="glass">
+      <legend data-t="s4">Quel verre&nbsp;?</legend>
+      <div class="rows" id="glass"></div>
+      <div class="seg" id="looks" role="radiogroup" aria-label="Aspect du verre" data-a="looks"></div>
+    </fieldset>
+
+    <fieldset class="step" id="plus" data-cam="size">
+      <legend data-t="s5">Autre chose&nbsp;?</legend>
+      <div class="rows" id="extras"></div>
+      <label class="roll" id="rollBox" hidden><span data-t="roll">Descendre le volet</span><input type="range" id="roll" min="0" max="100" value="55"></label>
+    </fieldset>
+
+    <section class="card step" id="fiche" data-cam="wide" aria-labelledby="ft">
+      <h2 id="ft" data-t="s6">Votre fiche</h2>
+      <div class="draw" id="draw"></div>
+      <dl id="spec"></dl>
+      <div class="put">
+        <label><span data-t="room">Pièce</span><select id="where"></select></label>
+        <label><span data-t="qty">Nombre</span><select id="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label>
+      </div>
+      <p class="sum"><span id="sumL"></span><b id="sum"></b></p>
+      <button type="button" class="go" id="add">Ajouter à ma liste</button>
+      <p class="msg" id="added" role="status"></p>
+    </section>
+  </form>
+</div>
+
+<section class="list" id="liste" aria-labelledby="lt">
+  <div class="lhead"><h2 id="lt" data-t="l1">Vos fenêtres</h2><p id="lempty" data-t="l0">La liste est vide. Ajoutez une fenêtre, puis changez les mesures et ajoutez la suivante.</p></div>
+  <ol id="items"></ol>
+  <form class="send" id="send" novalidate>
+    <p class="total" id="total" hidden></p>
+    <label><span data-t="who">Votre nom</span><input id="who" autocomplete="name" maxlength="60"></label>
+    <label><span data-t="town">Ville ou quartier</span><input id="town" autocomplete="address-level2" maxlength="60"></label>
+    <button type="submit" class="go" data-t="wa">Envoyer sur WhatsApp</button>
+    <p class="msg" id="sent" role="status"></p>
+    <p class="small" data-t="wan">Le message s’ouvre déjà écrit, vous le relisez avant de l’envoyer. L’atelier vient vérifier les mesures avant de couper.</p>
+  </form>
+</section>
+
+<section class="cut" id="coupe" aria-labelledby="ct">
+  <div class="cutimg"><picture><source media="(max-width:760px)" srcset="images/coupe-m.webp"><img src="images/coupe.webp" width="1600" height="1066" loading="lazy" alt="Un menuisier tient un morceau de fenêtre coupé : on voit les chambres de l’aluminium, les pièces noires isolantes et le verre"></picture>
+    <div class="pins" aria-hidden="true"><svg class="d" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M36.0 41.0L44.2 50.2M66.0 29.0L55.2 47.2M45.0 20.0L53.5 38.5M42.0 80.0L50.7 71.0"/></svg><svg class="m" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24.6 34.4L37.3 44.7M70.8 21.1L54.2 41.3M38.5 11.1L51.5 31.7M33.8 77.8L47.2 67.8"/></svg><ol><li style="--mx:36.0%;--my:41.0%;--sx:24.6%;--sy:34.4%">1</li><li style="--mx:66.0%;--my:29.0%;--sx:70.8%;--sy:21.1%">2</li><li style="--mx:45.0%;--my:20.0%;--sx:38.5%;--sy:11.1%">3</li><li style="--mx:42.0%;--my:80.0%;--sx:33.8%;--sy:77.8%">4</li></ol></div></div>
+  <div class="cuttxt"><h2 id="ct" data-t="c0">Coupée en deux, une fenêtre raconte tout.</h2>
+    <ol>
+      <li><b data-t="c1">Le verre</b><span data-t="c1p">Deux verres séparés par de l’air. Ici il y en a trois, pour un climat plus froid que le nôtre.</span></li>
+      <li><b data-t="c2">La barrette noire</b><span data-t="c2p">Elle sépare l’aluminium du dehors de celui du dedans, pour que la chaleur ne passe pas d’un côté à l’autre.</span></li>
+      <li><b data-t="c3">Les chambres</b><span data-t="c3p">Des vides dans le profilé : il reste léger et ne plie pas.</span></li>
+      <li><b data-t="c4">La couleur</b><span data-t="c4p">Une poudre cuite sur le métal, pas une peinture au pinceau. Elle peut être foncée dehors et blanche dedans, comme sur cette pièce.</span></li>
+    </ol></div>
+</section>
+
+<section class="work" id="atelier" aria-labelledby="wt">
+  <h2 id="wt" data-t="w0">De votre fiche à votre mur</h2>
+  <ol>
+    <li><img src="images/trace.webp" width="1000" height="666" loading="lazy" alt="Mains qui tracent une mesure au crayon sur un profilé, le mètre ruban posé dessus"><h3 data-t="w1">On trace</h3><p data-t="w1p">Nous passons d’abord mesurer chez vous. La coupe suit nos mesures, pas seulement les vôtres.</p></li>
+    <li><img src="images/galets.webp" width="1000" height="666" loading="lazy" alt="Montage des galets blancs sous un vantail coulissant noir"><h3 data-t="w2">On monte</h3><p data-t="w2p">Les galets portent le vantail : ce sont eux qui font une fenêtre qui glisse d’un doigt.</p></li>
+    <li><img src="images/emballe.webp" width="1000" height="888" loading="lazy" alt="Cadres en aluminium noir, angles protégés par du carton et du film"><h3 data-t="w3">On pose</h3><p data-t="w3p">Les cadres voyagent les angles protégés. Le jour de la pose, la pièce est rendue propre et la fenêtre réglée.</p></li>
+  </ol>
+</section>
+
+<section class="ask" aria-labelledby="qt">
+  <h2 id="qt" data-t="q0">Avant de commander</h2>
+  <div>
+    <details><summary data-t="q1">Coulissante ou battante&nbsp;?</summary><p data-t="q1p">La coulissante ne prend pas de place et convient aux grandes largeurs, mais elle n’ouvre jamais toute la largeur. La battante s’ouvre en grand et ferme plus serré, donc moins de bruit et de poussière.</p></details>
+    <details><summary data-t="q2">Faut-il retirer quelque chose à mes mesures&nbsp;?</summary><p data-t="q2p">Non. Donnez la mesure du trou. Nous retirons 1 cm en largeur et en hauteur pour pouvoir mettre la fenêtre de niveau.</p></details>
+    <details><summary data-t="q3">Le double vitrage vaut-il son prix&nbsp;?</summary><p data-t="q3p">Pour une chambre sur la rue ou une pièce en plein soleil, oui. Pour une cage d’escalier, le verre simple suffit souvent.</p></details>
+    <details><summary data-t="q4">Le prix affiché est-il définitif&nbsp;?</summary><p data-t="q4p">Non, c’est une estimation sans la pose. Le prix définitif vient après notre passage chez vous.</p></details>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <div><b class="logo">Deffa</b><p data-t="f1">La «&nbsp;deffa&nbsp;» est le battant d’une porte ou d’une fenêtre, en darija.</p></div>
+  <address><span data-t="f2">Atelier et showroom, route de Jerada, Oujda</span><br><span data-t="f3">Du lundi au samedi, 8&nbsp;h 30 à 18&nbsp;h 30</span></address>
+  <p class="demo" data-t="f4">Exemple de site par <a href="https://ilyassatrari99-del.github.io/">ilyas codes</a>. L’atelier, l’adresse et les prix sont inventés. Photos : Pexels.</p>
+</footer>
+
+<div class="dock" id="dock"><p><span id="dockT"></span><b id="dockP"></b></p><a class="go" id="dockGo" href="#fiche" data-t="dock">Voir la fiche</a></div>
+<noscript><p class="nojs">Activez JavaScript pour dessiner votre fenêtre, ou passez nous voir à l’atelier.</p></noscript>
+<script src="js/config.js" defer></script><script src="js/text.js" defer></script><script src="js/wall.js" defer></script><script src="js/main.js" defer></script>
+</body>
+</html>
