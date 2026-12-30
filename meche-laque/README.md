@@ -11,7 +11,7 @@ Static site, no build step. Open `index.html` through any web server (`python3 -
 - With no WhatsApp number set, WhatsApp opens and asks for a contact (demo mode).
 
 Invented brand and prices. Photos from Pexels (free commercial use), numbers:
-16534358 (opening), 3997386 (square), 17010953 (oval), 41062006 (almond), 34997562 (ballerina), 32875639 (stiletto), 8217475 (phone), 17217971, 31085325, 34052765, 3061814, 12510838 (cuts),
-34885847, 7255688, 34997562, 3065171, 35031988, 3356170, 13038494 (photo fan).
-Backgrounds were removed and nail colours changed, faces were not altered.
+16534358 (opening), 3997386 (square), 17010953 (oval), 41062006 (almond), 34997562 (ballerina), 32875639 (stiletto), 8217475 (phone), 17217971, 15783142, 30789672, 20165103, 15422148 (cuts),
+34885847, 7255688, 34997562, 16534348, 35031988, 16534352, 13038494 (photo fan).
+Backgrounds were removed and nail colours changed, faces were not altered. The silver bob was cropped at the crown: the hair outline was completed by hand.
 Fonts: Elsie, Elsie Swash Caps and Albert Sans (SIL Open Font License).

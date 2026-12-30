@@ -38,10 +38,10 @@ window.SALON = {
   // size makes a photo a little bigger, base is where the hair track starts (price in dirhams).
   cuts: [
     { id: "c1", ratio: .8,    eyes: .425, chin: .75,  x: .42, tip: .57, size: 1.2,  price: 150, min: 45, fr: ["Très courte", "Nuque nette, frange aux ciseaux. À reprendre toutes les cinq semaines."], en: ["Pixie", "Neat neck, scissor-cut fringe. Tidy it up every five weeks."] },
-    { id: "c2", ratio: .6665, eyes: .30,  chin: .425, x: .58, tip: .42, size: 1.05, price: 150, min: 45, fr: ["Carré au menton", "Une ligne droite qui bouge avec vous. Se coiffe en dix minutes."], en: ["Chin bob", "One straight line that moves with you. Ten minutes to style."] },
-    { id: "c3", ratio: .6667, eyes: .255, chin: .46,  x: .55, tip: .69, size: 1,    price: 180, min: 60, fr: ["Boucles aux épaules", "Coupées à sec, boucle par boucle, pour garder le volume."], en: ["Shoulder curls", "Cut dry, curl by curl, so the volume stays."] },
-    { id: "c4", ratio: .8,    eyes: .275, chin: .475, x: .50, tip: .84, size: 1.02, price: 170, min: 60, fr: ["Dégradé ondulé", "Des mèches plus courtes autour du visage, la longueur reste."], en: ["Wavy layers", "Shorter pieces around the face, the length stays."] },
-    { id: "c5", ratio: .757,  eyes: .375, chin: .56,  x: .47, tip: .95, size: 1.12, price: 120, min: 30, fr: ["Longs, juste les pointes", "Deux centimètres, pas un de plus. C’est promis."], en: ["Long, ends only", "Two centimetres, not one more. That’s a promise."] }
+    { id: "c2", ratio: .6650, eyes: .406, chin: .717, x: .524, tip: .703, size: 1.1, price: 150, min: 45, fr: ["Carré au menton", "Une ligne nette et une frange légère. Se coiffe en dix minutes."], en: ["Chin bob", "One clean line and a light fringe. Ten minutes to style."] },
+    { id: "c3", ratio: .8,    eyes: .26, chin: .465, x: .40, tip: .56, size: 1.05, price: 180, min: 60, fr: ["Ondulé aux épaules", "Des vagues souples et du volume, sans perdre la longueur."], en: ["Shoulder waves", "Soft waves and volume, without losing length."] },
+    { id: "c4", ratio: .8,    eyes: .22, chin: .40,  x: .52, tip: .72, size: 1,    price: 170, min: 60, fr: ["Long dégradé", "Des mèches plus courtes autour du visage, la longueur reste."], en: ["Long layers", "Shorter pieces around the face, the length stays."] },
+    { id: "c5", ratio: .6664, eyes: .305, chin: .51, x: .49, tip: .90, size: 1.05, price: 120, min: 30, fr: ["Très longs, juste les pointes", "Deux centimètres, pas un de plus. C’est promis."], en: ["Very long, ends only", "Two centimetres, not one more. That’s a promise."] }
   ],
 
   extras: [
@@ -57,9 +57,9 @@ window.SALON = {
     { id: "g1", fr: "Rouge sur rouge",      en: "Red on red" },
     { id: "g2", fr: "Frange cuivrée",       en: "Copper fringe" },
     { id: "g3", fr: "French longue",        en: "Long French" },
-    { id: "g4", fr: "Boucles au fer",       en: "Curls with the iron" },
+    { id: "g4", fr: "Miel, en mouvement",  en: "Honey, in motion" },
     { id: "g5", fr: "Dentelle rose",        en: "Pink lace" },
-    { id: "g6", fr: "Carré droit",          en: "Straight bob" },
+    { id: "g6", fr: "Long et lisse",        en: "Long and sleek" },
     { id: "g7", fr: "French blanche",       en: "White French" }
   ]
 };
