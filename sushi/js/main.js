@@ -157,38 +157,12 @@
   all('[data-tel]').forEach(a => a.href = `tel:${SHOP.phoneLink}`);
   showList(); showPlatter(); sync();
 
-  /* ---------- Opening photographs, driven by scroll ---------- */
-  const story = $('story'), stage = $('stage'), scenes = all('.scene'), chapters = all('.chapter');
-  const clamp = v => Math.min(1, Math.max(0, v));
-  const goal = () => { // 0 to 3: which chapter sits in the middle of the screen
-    const mid = scrollY + innerHeight / 2 - story.offsetTop, c = chapters.map(e => e.offsetTop + e.offsetHeight / 2); c[0] = innerHeight / 2;
-    for (let i = 0; i < 3; i++) if (mid < c[i + 1]) return Math.max(0, i + (mid - c[i]) / (c[i + 1] - c[i]));
-    return 3;
-  };
-  let shown = goal(), ticking = false, tick = 0;
-  function paint() {
-    scenes.forEach((s, i) => {
-      const seen = i ? clamp((shown - i + .72) / .34) : 1, covered = i < 3 && shown > i + .62;
-      s.style.opacity = seen; s.style.visibility = seen && !covered ? 'visible' : 'hidden';
-      s.inert = Math.round(shown) !== i;
-      s.style.setProperty('--t', calm ? .5 : clamp(i ? (shown - i + .72) / 1.4 : shown / .7).toFixed(4)); // the slow camera move inside a photo
-    });
-  }
-  function step(now) {
-    const g = goal(), dt = Math.min(60, now - tick); tick = now;
-    shown = calm || Math.abs(g - shown) < .0008 ? g : shown + (g - shown) * (1 - Math.exp(-dt / 120));
-    paint();
-    if (shown !== g) requestAnimationFrame(step); else ticking = false;
-  }
-  const wake = () => { if (!ticking) { ticking = true; tick = performance.now(); requestAnimationFrame(step); } };
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake);
-  paint();
+  /* ---------- Opening in 3D (table.js) ---------- */
+  openTable({ products, change, esc, calm });
 
-  /* Dishes to order straight from a photo */
-  all('[data-spot]').forEach(b => {
-    const p = products.get(b.dataset.spot); if (!p) { b.hidden = true; return; } // dish renamed or taken off the menu
-    const text = `${p.label}, ${p.price} DH`; let timer;
-    b.innerHTML = `<span>${esc(text)}</span>`; b.setAttribute('aria-label', `Ajouter ${text}`);
-    b.onclick = () => { change(b.dataset.spot, 1); b.firstChild.textContent = 'Ajouté à la commande'; b.classList.add('done'); clearTimeout(timer); timer = setTimeout(() => { b.firstChild.textContent = text; b.classList.remove('done'); }, 1400); };
-  });
+  /* The party platter turns with the scroll and with each choice */
+  const lazy = $('lazy').firstElementChild; let spin = 0;
+  const turnPlatter = () => { const r = $('lazy').getBoundingClientRect(), t = (r.top + r.height / 2) / innerHeight; if (t > -1 && t < 2) lazy.style.transform = `rotateX(${calm ? 30 : 26 + 26 * Math.min(1, Math.max(0, t))}deg) rotateZ(${spin + (calm ? 0 : -t * 70)}deg) scale(${[.88, .97, 1.06, 1.16][size]})`; };
+  $('plateaux').addEventListener('click', e => { if (e.target.closest('#people button,[data-grade]')) { spin += 100; lazy.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; turnPlatter(); clearTimeout(lazy.t); lazy.t = setTimeout(() => { lazy.style.transition = ''; }, 900); } });
+  addEventListener('scroll', turnPlatter, { passive: true }); addEventListener('resize', turnPlatter); turnPlatter();
 }

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<style>.brand,.logo{font-weight:700;font-size:22px;white-space:nowrap;text-decoration:none;color:inherit}h1{font-size:clamp(90px,14.6vw,230px)!important}</style>
+<style>.brand{font-size:26px}</style>
 </head>
 <body>
 <a class="skip" href="#carte">Aller à la carte</a>
@@ -31,20 +31,21 @@
 <main id="top">
   <section class="story" id="story">
     <div class="stage" id="stage">
-      <div class="scene boat" style="--ratio:2200/3300"><div class="shot"><img src="images/ambiance-bateau.jpg" srcset="images/ambiance-bateau-m.jpg 1100w, images/ambiance-bateau.jpg 2200w" sizes="(max-width:820px) 100vw, 60vw" width="2200" height="3300" alt="Bateau en bois garni de sashimi, de maki et de rouleaux frits" fetchpriority="high"><button type="button" class="spot" data-spot="sashimi/Thon" style="left:26%;top:43.5%"></button><button type="button" class="spot" data-spot="sashimi/Saumon" style="left:25%;top:55.5%"></button></div></div>
-      <div class="scene nigiri" inert style="--ratio:2200/3309"><div class="shot"><img src="images/ambiance-nigiri.jpg" srcset="images/ambiance-nigiri-m.jpg 1100w, images/ambiance-nigiri.jpg 2200w" sizes="(max-width:820px) 150vw, 100vw" width="2200" height="3309" alt="Rangées de nigiri au thon et au saumon, en gros plan" loading="lazy"><button type="button" class="spot" data-spot="nigiri/Thon" style="left:50%;top:63%"></button></div></div>
-      <div class="scene rolls" inert style="--ratio:2200/3300"><div class="shot"><img src="images/ambiance-rolls.jpg" srcset="images/ambiance-rolls-m.jpg 1100w, images/ambiance-rolls.jpg 2200w" sizes="(max-width:820px) 150vw, 100vw" width="2200" height="3300" alt="Rolls au saumon et au sésame sur un plateau en bois" loading="lazy"></div></div>
-      <div class="scene platter" inert style="--ratio:2200/1467"><div class="shot"><img src="images/ambiance-plateau.jpg" srcset="images/ambiance-plateau-m.jpg 1100w, images/ambiance-plateau.jpg 2200w" sizes="(max-width:820px) 150vw, 100vw" width="2200" height="1467" alt="Grand plateau rond de sushi, sashimi et rolls" loading="lazy"></div></div>
+      <h1 class="word" id="word" data-home="Sushi" aria-label="Sushi">Sushi</h1>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <img id="flat" alt="" hidden>
+      <div class="hero" id="hero" role="group" aria-label="Les plats à la une">
+        <div class="card" aria-live="polite"><h2 id="dish"></h2><p id="dishText"></p>
+          <p class="buyline"><span class="cost" id="dishPrice"></span><button type="button" class="button white" id="dishAdd">Ajouter</button><a class="plain" href="#carte">Voir la carte</a></p></div>
+        <div class="turn"><button type="button" id="prev" aria-label="Plat précédent"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><div class="thumbs" id="thumbs"></div><button type="button" id="next" aria-label="Plat suivant"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
+      </div>
       <p class="credit">Photos d’ambiance.</p>
     </div>
-    <div class="chapter first"><div class="say">
-      <h1 aria-label="Sushi">Sushi</h1>
-      <div><p>Sushi, sashimi et rolls au Maroc. Commandez en quelques touches.</p>
-      <p class="acts"><a class="button" href="#carte">Voir la carte</a></p></div>
-    </div></div>
-    <div class="chapter"><div class="say"><h2>Le nigiri, en quinze versions</h2><div><p>Saumon, thon, crevette, anguille ou avocat, de 20 à 35&nbsp;DH les deux pièces.</p><p class="acts"><a class="button" href="#carte" data-goto="nigiri">Voir les nigiri</a></p></div></div></div>
-    <div class="chapter"><div class="say"><h2>Roulé, frit ou couvert de tobiko</h2><div><p>18 California, 19 rolls spéciaux et 8 fry rolls, à partir de 25&nbsp;DH.</p><p class="acts"><a class="button" href="#carte" data-goto="speciaux">Voir les rolls spéciaux</a></p></div></div></div>
-    <div class="chapter"><div class="say"><h2>Et de quoi nourrir toute la table</h2><div><p>Des plateaux de 40 à 100 pièces, de 240 à 790&nbsp;DH.</p><p class="acts"><a class="button" href="#plateaux">Choisir un plateau</a></p></div></div></div>
+    <div class="space" aria-hidden="true"></div>
+    <div class="bite right"><div class="say"><h2>Nigiri saumon</h2><p>Une bouchée de riz, une tranche de saumon.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="nigiri/Saumon" aria-label="Ajouter Nigiri saumon">Ajouter</button></p></div></div>
+    <div class="bite left"><div class="say"><h2>Œufs de saumon</h2><p>Ils éclatent sous la dent, l’algue croque autour.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="maki/Œufs de saumon" aria-label="Ajouter Maki œufs de saumon">Ajouter</button></p></div></div>
+    <div class="bite right"><div class="say"><h2>Futomaki</h2><p>Le gros rouleau : saumon, avocat, surimi, cheese et tobiko.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="speciaux/Futomaki" aria-label="Ajouter Futomaki">Ajouter</button></p></div></div>
+    <div class="bite left"><div class="say"><h2>Saumon braisé</h2><p>Passé à la flamme, puis une goutte de sauce soja.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="nigiri/Saumon braisé" aria-label="Ajouter Nigiri saumon braisé">Ajouter</button></p></div></div>
   </section>
 
   <section class="belt" aria-label="Sélection">
@@ -76,12 +77,11 @@
         <p class="figure"><b id="platterPieces"></b> <span id="platterPrice"></span></p>
         <button type="button" class="button hot" id="addPlatter">Ajouter ce plateau</button>
       </div>
-      <figure class="board"><img src="images/ambiance-table.jpg" srcset="images/ambiance-table-m.jpg 1100w, images/ambiance-table.jpg 1600w" sizes="(max-width:820px) 100vw, 640px" width="1600" height="2400" loading="lazy" alt="Plateau de nigiri et de rolls"><figcaption>Photo d’ambiance, la composition est à confirmer avec le restaurant.</figcaption></figure>
+      <figure class="board"><div class="lazy" id="lazy"><img src="images/3d/plateau.webp" width="1200" height="1200" loading="lazy" alt="Grand plateau rond de sushi, sashimi et rolls"></div><figcaption>Photo d’ambiance.</figcaption></figure>
     </div>
   </section>
 
   <section class="visit" id="venir">
-    
     <div class="wrap split">
       <h2>Venez goûter sur place</h2>
       <div>
@@ -114,6 +114,8 @@
 </dialog>
 <script src="js/config.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/relief.js"></script>
+<script src="js/table.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

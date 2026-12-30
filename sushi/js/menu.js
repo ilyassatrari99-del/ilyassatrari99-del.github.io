@@ -239,7 +239,7 @@ const PLATTERS = [
   { pieces: 100, people: '7 à 8', classic: 590, premium: 790 }
 ];
 /* Dishes on the belt at the top of the page: "category/name" */
-const BELT = ['speciaux/Mango roll','nigiri/Saumon','california/Crème cheese','fry/Dragon eye','temaki/Temaki saumon avocat','speciaux/Tokyo roll','sashimi/Thon','gunkan/Gunkan saumon','brochettes/Crevette','california/Eby fry','pizza/Pizza de luxe','nigiri/Crevette','speciaux/Avocado','temaki/Chirashi saumon','speciaux/Anaconda','maki/Œufs de saumon','fry/Casablanca'];
+const BELT = ["sashimi/Saumon", "california/Thon roll", "speciaux/Avocado", "speciaux/Crunchy roll", "speciaux/Fresh", "speciaux/Anaconda", "nigiri/Saumon", "maki/Œufs de saumon", "speciaux/Futomaki", "nigiri/Saumon braisé"];
 /* Plate colour by price, as in a conveyor-belt sushi bar */
 const PLATES = [
   { max: 25, colour: '#a9cf54', label: '25 DH et moins' }, { max: 35, colour: '#ffb3ac', label: '26 à 35 DH' },
@@ -247,4 +247,15 @@ const PLATES = [
   { max: Infinity, colour: '#d92f2f', label: 'Plus de 60 DH' }
 ];
 /* A dish without a photo is drawn from its ingredients. */
-const PHOTOS = {};
+const PHOTOS = {
+ "sashimi/Saumon": "images/3d/saumon-plat-m.webp",
+ "california/Thon roll": "images/3d/thon-m.webp",
+ "speciaux/Avocado": "images/3d/avocat-plat-m.webp",
+ "speciaux/Crunchy roll": "images/3d/croquant-m.webp",
+ "speciaux/Fresh": "images/3d/fresh-m.webp",
+ "speciaux/Anaconda": "images/3d/anaconda-m.webp",
+ "nigiri/Saumon": "images/3d/pince-nigiri-m.webp",
+ "maki/Œufs de saumon": "images/3d/pince-oeufs-m.webp",
+ "speciaux/Futomaki": "images/3d/pince-roll-m.webp",
+ "nigiri/Saumon braisé": "images/3d/pince-braise-m.webp"
+};
