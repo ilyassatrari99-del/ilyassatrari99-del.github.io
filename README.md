@@ -1,6 +1,6 @@
-# ilyas codes: example sites
+# ILYAS CODES
 
-Twenty-nine example websites, live at https://ilyassatrari99-del.github.io/
+Website of ILYAS CODES, a web agency based in Morocco, live at https://ilyassatrari99-del.github.io/ (English: /en/).
 
-Each folder is one site, opened at `https://ilyassatrari99-del.github.io/<folder>/`.
-Every site is an example with sample photos, prices and texts. None is the official site of a real business.
+The home page is static HTML, CSS and JavaScript (`index.html`, `en/`, `home/`), generated from a data file. Do not edit `index.html` by hand.
+Every other folder is one demonstration site, opened at `https://ilyassatrari99-del.github.io/<folder>/`, with sample photos, prices and texts.
