@@ -7,8 +7,8 @@
     fr: {}, // filled from the page itself
     en: {
       skip: "Go to the haircuts", nav1: "Nails", nav2: "Hair", nav3: "Prices", book: "Book",
-      h1: "Short hair, long nails.", lead: "Hair and nails in the same chair, in Oujda.", "try": "Try a colour",
-      hTry: "Change the varnish.", hHair: "Show us where to cut.", sHair: "Drag the line to the height you want.",
+      h1: "<span>Lovely down to the</span> <b>nails</b>", lead: "Nails and hair in the same chair, in Oujda.", "try": "Try the models",
+      hTry: "Turn it, try it.", hHair: "Show us where to cut.", sHair: "Drag the line to the height you want.",
       hBoth: "Your hands and your hair, at the same time.", sBoth: "Two people look after you. Tap a line to add it to your visit.",
       lNails: "Nails", lHair: "Hair", hVisit: "Your visit", hFan: "Bring a photo, or take one of ours.",
       where: "Address", hours: "Hours", hoursv: "Tuesday to Sunday, 10 am to 8 pm<br>Closed on Monday",
@@ -16,22 +16,22 @@
     }
   };
   var W = {
-    fr: { title: "Mèche & Laque, coiffure et onglerie", cur: "DH", keepN: "Je prends cette couleur", keptN: "Dans ma visite", keepC: "Je prends cette coupe", keptC: "Dans ma visite", keepL: "Montrer cette photo au salon", keptL: "Photo jointe à ma visite",
-      tN: "Mains", tH: "Cheveux", none: "Rien pour l’instant", wait: "Choisissez une couleur ou une coupe pour voir la durée.", inst: " au lieu de ", total: "de visite", visit: "Votre visite", addN: "Choisir une couleur", addC: "Choisir une coupe", ex: "Suppléments", photo: "Photo",
+    fr: { title: "Mèche & Laque, coiffure et onglerie", cur: "DH", keepN: "Je prends ce modèle", keptN: "Dans ma visite", keepC: "Je prends cette coupe", keptC: "Dans ma visite", keepL: "Montrer cette photo au salon", keptL: "Photo jointe à ma visite",
+      tN: "Mains", tH: "Cheveux", none: "Rien pour l’instant", wait: "Choisissez un modèle ou une coupe pour voir la durée.", inst: " au lieu de ", total: "de visite", visit: "Votre visite", addN: "Choisir un modèle", addC: "Choisir une coupe", ex: "Suppléments", photo: "Photo",
       rem: "Retirer", today: "Auj.", noSlots: "Plus de place ce jour-là. Essayez le lendemain.", goPick: "Choisir une prestation", goTime: "Choisir l’heure", send: "Envoyer sur WhatsApp", note: "Rien à payer maintenant.",
       done: "Message prêt", doneP: "Appuyez sur Envoyer dans WhatsApp. Le salon vous confirme l’heure.", blocked: "WhatsApp ne s’est pas ouvert ? Ouvrir le message", cal: "Ajouter au calendrier", edit: "Modifier ma visite",
       day: "Votre jour", hour: "Votre heure", hi: "Bonjour Mèche & Laque, je voudrais réserver :", nail: "Ongles", cut: "Coupe", when: "Rendez-vous", idea: "Photo choisie sur le site", bye: "Merci de me confirmer l’heure.",
-      fin: { gloss: "Brillant", pearl: "Nacré", cateye: "Œil de chat", chrome: "Effet miroir" }, prev: "Photo précédente", next: "Photo suivante", grip: "Longueur de coupe", langL: "Read this page in English",
-      aHero: "", aHands: "", aTips: "", aCuts: "" },
-    en: { title: "Mèche & Laque, hair and nails", cur: "DH", keepN: "I’ll take this colour", keptN: "In my visit", keepC: "I’ll take this cut", keptC: "In my visit", keepL: "Show this photo to the salon", keptL: "Photo added to my visit",
-      tN: "Hands", tH: "Hair", none: "Nothing yet", wait: "Choose a colour or a cut to see how long it takes.", inst: " instead of ", total: "in the chair", visit: "Your visit", addN: "Choose a colour", addC: "Choose a cut", ex: "Extras", photo: "Photo",
+      prev: "Photo précédente", next: "Photo suivante", grip: "Longueur de coupe", langL: "Read this page in English",
+      aHero: "", aShapes: "", aTips: "", aCuts: "", shape: "forme " },
+    en: { title: "Mèche & Laque, hair and nails", cur: "DH", keepN: "I’ll take this one", keptN: "In my visit", keepC: "I’ll take this cut", keptC: "In my visit", keepL: "Show this photo to the salon", keptL: "Photo added to my visit",
+      tN: "Hands", tH: "Hair", none: "Nothing yet", wait: "Choose a nail model or a cut to see how long it takes.", inst: " instead of ", total: "in the chair", visit: "Your visit", addN: "Choose a nail model", addC: "Choose a cut", ex: "Extras", photo: "Photo",
       rem: "Remove", today: "Today", noSlots: "No room left that day. Try the next one.", goPick: "Choose a service", goTime: "Choose a time", send: "Send on WhatsApp", note: "Nothing to pay now.",
       done: "Message ready", doneP: "Press Send in WhatsApp. The salon confirms the time.", blocked: "WhatsApp did not open? Open the message", cal: "Add to calendar", edit: "Change my visit",
       day: "Your day", hour: "Your time", hi: "Hello Mèche & Laque, I would like to book:", nail: "Nails", cut: "Cut", when: "Appointment", idea: "Photo picked on the site", bye: "Please confirm the time.",
-      fin: { gloss: "Glossy", pearl: "Pearl", cateye: "Cat eye", chrome: "Mirror" }, prev: "Previous photo", next: "Next photo", grip: "Hair length", langL: "Lire cette page en français",
-      aHero: "A woman with very short hair, chin resting on her hands, nails varnished", aHands: "Two hands close up, nails painted in the chosen varnish", aTips: "Varnish colour", aCuts: "Haircut length" }
+      prev: "Previous photo", next: "Next photo", grip: "Hair length", langL: "Lire cette page en français",
+      aHero: "A woman with long blonde hair, hands near her face, nails varnished", aShapes: "Nail shape", aTips: "Model", shape: "shape: ", aCuts: "Haircut length" }
   };
-  var lang = "fr", st = { shade: S.shades[0], nail: null, view: 1, cut: null, extra: [], look: null, day: null, time: null, sent: null }, li = 0;
+  var lang = "fr", st = { shade: S.shades[0], shape: S.shapes[2], nail: false, view: 1, cut: null, extra: [], look: null, day: null, time: null, sent: null }, li = 0;
   try { if (localStorage.getItem("meche-lang") === "en") lang = "en"; } catch (e) {}
   if (/[?&]lang=en/.test(location.search)) lang = "en";
   document.querySelectorAll("[data-t]").forEach(function (el) { T.fr[el.dataset.t] = el.innerHTML; });
@@ -47,15 +47,20 @@
   function sum(l, k) { return l.reduce(function (a, x) { return a + x[k]; }, 0); }
 
   /* ---------- varnish ---------- */
-  var sets = [new Nails($("nailsHero"), "images/hero-nails.webp"), new Nails($("nailsHands"), "images/hands-nails.webp"), new Nails($("nailsPhone"), "images/phone-nails.webp")];
+  var phone = new Nails($("nailsPhone"), "images/phone-nails.webp");
+  function nailName() { return st.shade[lang][0] + ", " + w("shape") + (lang === "fr" ? st.shape.fr.toLowerCase() : st.shape.en.toLowerCase()); }
+  function nailPrice() { return st.shade.price + st.shape.price; }
+  function nailMin() { return st.shade.min + st.shape.min; }
   function wear(s, quick) {
     st.shade = s;
-    ["deep", "glow", "pale"].forEach(function (k) { root.style.setProperty("--" + k, s[k]); }); root.style.setProperty("--polish", s.color);
+    ["deep", "glow", "pale", "polish"].forEach(function (k) { root.style.setProperty("--" + k, s[k]); });
     document.querySelector('meta[name="theme-color"]').content = s.deep;
-    S.shades.forEach(function (o) { document.body.classList.toggle(o.id, o === s); });
-    sets.forEach(function (n) { n.paint(s, quick); });
-    if (st.nail && st.nail !== s) { st.nail = s; }
-    st.sent = null; paint();
+    phone.paint(s, quick); Scene.wear(s, quick); st.sent = null; paint();
+  }
+  function reshape(i, fromScene) { st.shape = S.shapes[i]; if (!fromScene) Scene.shape(i); swatches(); st.sent = null; paint(); }
+  /* the model buttons are the real nail of the chosen shape, painted */
+  function swatches() {
+    [].forEach.call($("tips").children, function (b, i) { var u = Scene.swatch(st.shape.id, S.shades[i].n); b.style.backgroundImage = u ? "url(" + u + ")" : ""; b.classList.toggle("plain", !u); });
   }
   /* arrow keys inside a group of choices */
   function arrows(box, pick) {
@@ -66,11 +71,16 @@
     });
   }
   arrows($("tips"), function (i) { wear(S.shades[i]); });
+  arrows($("shapes"), function (i) { reshape(i); });
   arrows($("cutNames"), function (i) { trim(i); });
 
   /* ---------- the cut line ---------- */
   var CH = .52, F = .18; // chin height and eyes-to-chin size, as a share of the chair
   function tipY(c) { return CH + (c.tip - c.chin) / (c.chin - c.eyes) * F * c.size; }
+  function spot(i) {
+    var c = S.cuts[i], H = $("chair").clientHeight, Wd = $("chair").clientWidth, h = F * c.size / (c.chin - c.eyes) * H;
+    return { x: Wd * (Wd < 620 ? .46 : .47) + (.5 - c.x) * h * c.ratio, y: CH * H + (.5 - c.chin) * h, h: h };
+  }
   function place() {
     var H = $("chair").clientHeight, Wd = $("chair").clientWidth, narrow = Wd < 620;
     S.cuts.forEach(function (c, i) {
@@ -81,7 +91,7 @@
   }
   function trim(i, dragging) {
     var ch = i !== st.view; st.view = i; var c = S.cuts[i];
-    [].forEach.call($("faces").children, function (im, k) { im.classList.toggle("on", k === i); });
+    [].forEach.call($("faces").children, function (im, k) { im.classList.toggle("on", k === i); }); Scene.cut(i);
     if (!dragging) $("line").style.top = tipY(c) * 100 + "%";
     if (ch) { if (st.cut) st.cut = c; st.sent = null; paint(); }
     var g = $("grip"); g.setAttribute("aria-valuemax", S.cuts.length); g.setAttribute("aria-valuenow", i + 1); g.setAttribute("aria-valuetext", c[lang][0]);
@@ -108,7 +118,7 @@
   /* ---------- the two tracks ---------- */
   function track(side) {
     var l = [];
-    if (side === "nails" && st.nail) l.push({ name: st.nail[lang], min: st.nail.min, price: st.nail.price });
+    if (side === "nails" && st.nail) l.push({ name: nailName(), min: nailMin(), price: nailPrice() });
     if (side === "hair" && st.cut) l.push({ name: st.cut[lang][0], min: st.cut.min, price: st.cut.price });
     st.extra.forEach(function (id) { var x = by(S.extras, id); if (x.side === side) l.push({ name: x[lang][0], min: x.min, price: x.price }); });
     return l;
@@ -156,8 +166,8 @@
       var e = mk("button", "alt", w("edit")); e.onclick = function () { st.sent = null; paint(); }; d.appendChild(e); box.appendChild(d); return;
     }
     box.appendChild(mk("h3", "", w("visit")));
-    if (st.nail) box.appendChild(line('<span class="th tip" data-f="' + st.nail.finish + '" style="--c:' + st.nail.color + '"></span>', st.nail[lang], w("fin")[st.nail.finish], st.nail.price, function () { st.nail = null; }));
-    else box.appendChild(mk("div", "pick", '<span class="th tip" style="--c:#e8dadf"></span><a href="#ongles">' + w("addN") + "</a>"));
+    if (st.nail) { var sw = Scene.swatch(st.shape.id, st.shade.n); box.appendChild(line('<span class="th nail" style="background-color:' + st.shade.deep + (sw ? ";background-image:url(" + sw + ")" : "") + '"></span>', st.shade[lang][0], st.shape[lang], nailPrice(), function () { st.nail = false; })); }
+    else box.appendChild(mk("div", "pick", '<span class="th" style="background:#e8dadf"></span><a href="#ongles">' + w("addN") + "</a>"));
     if (st.cut) box.appendChild(line('<img class="th" src="images/' + st.cut.id + '-t.webp" alt="" width="42" height="42">', st.cut[lang][0], lasts(st.cut.min), st.cut.price, function () { st.cut = null; }));
     else box.appendChild(mk("div", "pick", '<span class="th" style="background:#e8dadf"></span><a href="#cheveux">' + w("addC") + "</a>"));
     if (st.extra.length) box.appendChild(line('<img class="th" src="images/' + (st.look || "g7") + '.webp" alt="" width="42" height="42">', w("ex"), st.extra.length + " × ", sum(st.extra.map(function (i) { return by(S.extras, i); }), "price"), function () { st.extra = []; })).querySelector("small").textContent = st.extra.map(function (i) { return by(S.extras, i)[lang][0]; }).join(", ");
@@ -180,7 +190,7 @@
   }
   function message() {
     var l = [w("hi")], c = lang === "fr" ? " : " : ": ";
-    if (st.nail) l.push("- " + w("nail") + c + st.nail[lang] + ", " + w("fin")[st.nail.finish].toLowerCase() + " (" + money(st.nail.price) + ")");
+    if (st.nail) l.push("- " + w("nail") + c + nailName() + " (" + money(nailPrice()) + ")");
     if (st.cut) l.push("- " + w("cut") + c + st.cut[lang][0] + " (" + money(st.cut.price) + ")");
     st.extra.forEach(function (id) { var x = by(S.extras, id); l.push("- " + x[lang][0] + " (" + money(x.price) + ")"); });
     if (st.look) l.push(w("idea") + c + by(S.looks, st.look)[lang]);
@@ -203,7 +213,7 @@
     li = (li + d + S.looks.length) % S.looks.length; var n = S.looks.length;
     [].forEach.call($("deck").children, function (c, i) {
       var k = ((i - li) % n + n) % n; if (k > n / 2) k -= n;
-      c.style.setProperty("--k", k); c.classList.toggle("on", !k); c.classList.toggle("far", Math.abs(k) > 2); c.style.zIndex = 10 - Math.abs(k); c.tabIndex = -1;
+      c.style.setProperty("--k", k); c.style.setProperty("--a", Math.abs(k)); c.classList.toggle("on", !k); c.classList.toggle("far", Math.abs(k) > 2); c.style.zIndex = 10 - Math.abs(k); c.tabIndex = -1;
     });
     $("lookName").textContent = S.looks[li][lang]; keepBtn($("keepLook"), st.look === S.looks[li].id, "keepL", "keptL");
   }
@@ -211,7 +221,7 @@
   (function () { var x = null, d = $("deck"); d.addEventListener("pointerdown", function (e) { x = e.clientX; }); addEventListener("pointerup", function (e) { if (x == null) return; var m = e.clientX - x; x = null; if (Math.abs(m) > 40) fan(m < 0 ? 1 : -1); else { var c = e.target.closest && e.target.closest(".card"); if (c) { var k = +c.style.getPropertyValue("--k"); if (k) fan(k); } } }); d.addEventListener("pointercancel", function () { x = null; }); d.addEventListener("dragstart", function (e) { e.preventDefault(); }); })();
 
   function keepBtn(b, on, a, z) { b.textContent = w(on ? z : a); b.classList.toggle("kept", on); b.setAttribute("aria-pressed", on); }
-  $("keepNail").onclick = function () { st.nail = st.nail ? null : st.shade; st.sent = null; paint(); };
+  $("keepNail").onclick = function () { st.nail = !st.nail; st.sent = null; paint(); };
   $("keepCut").onclick = function () { st.cut = st.cut ? null : S.cuts[st.view]; st.sent = null; paint(); };
   $("keepLook").onclick = function () { var id = S.looks[li].id; st.look = st.look === id ? null : id; st.sent = null; paint(); fan(0); };
 
@@ -219,8 +229,9 @@
   function paint() {
     var s = st.shade, c = S.cuts[st.view];
     [].forEach.call($("tips").children, function (b, i) { var on = S.shades[i] === s; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
-    $("shName").textContent = s[lang]; $("shMeta").textContent = w("fin")[s.finish] + ", " + s.min + "\u00a0min, " + money(s.price);
-    keepBtn($("keepNail"), !!st.nail, "keepN", "keptN");
+    [].forEach.call($("shapes").children, function (b, i) { var on = S.shapes[i] === st.shape; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+    $("shName").textContent = s[lang][0]; $("shMeta").textContent = s[lang][1] + ". " + lasts(nailMin()) + ", " + money(nailPrice());
+    keepBtn($("keepNail"), st.nail, "keepN", "keptN");
     [].forEach.call($("cutNames").children, function (b, i) { var on = i === st.view; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - 20, behavior: calm ? "auto" : "smooth" }); });
     $("cutAbout").innerHTML = c[lang][1] + "<br>" + lasts(c.min) + ", " + money(c.price); keepBtn($("keepCut"), !!st.cut, "keepC", "keptC");
     document.querySelectorAll(".row").forEach(function (b) { b.setAttribute("aria-pressed", st.extra.indexOf(b.dataset.id) > -1); });
@@ -229,8 +240,11 @@
     var n = (st.nail ? 1 : 0) + (st.cut ? 1 : 0) + st.extra.length; $("count").hidden = !n; $("count").textContent = n;
   }
 
+  var SHAPE = {}; [["square", "M7 40V8q0-4 4-4h10q4 0 4 4v32q0 6-9 6t-9-6Z"], ["oval", "M7 38V16Q7 3 16 3t9 13v22q0 8-9 8t-9-8Z"], ["almond", "M7 38V22Q7 10 16 2q9 8 9 20v16q0 8-9 8t-9-8Z"], ["coffin", "M7 38 6 26 11 4q.4-2 2-2h6q1.600 0 2 2l5 22-1 12q0 8-9 8t-9-8Z"], ["stiletto", "M7 38V28L16 1l9 27v10q0 8-9 8t-9-8Z"]].forEach(function (x) { SHAPE[x[0]] = '<svg viewBox="0 0 32 48" width="24" height="36" aria-hidden="true"><path d="' + x[1] + '" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/></svg>'; });
+
   function build() {
-    $("tips").innerHTML = ""; S.shades.forEach(function (s) { var b = mk("button", "tip"); b.setAttribute("role", "radio"); b.setAttribute("aria-label", s[lang] + ", " + w("fin")[s.finish]); b.dataset.f = s.finish; b.style.setProperty("--c", s.color); b.onclick = function () { wear(s); }; $("tips").appendChild(b); });
+    $("shapes").innerHTML = ""; S.shapes.forEach(function (s, i) { var b = mk("button", "", SHAPE[s.id] + "<span>" + s[lang] + "</span>"); b.setAttribute("role", "radio"); b.onclick = function () { reshape(i); }; $("shapes").appendChild(b); });
+    $("tips").innerHTML = ""; S.shades.forEach(function (s) { var b = mk("button", "tip"); b.setAttribute("role", "radio"); b.setAttribute("aria-label", s[lang][0] + ", " + s[lang][1]); b.title = s[lang][0]; b.style.setProperty("--c", s.color); b.onclick = function () { wear(s); }; $("tips").appendChild(b); }); swatches();
     $("cutNames").innerHTML = ""; S.cuts.forEach(function (c, i) { var b = mk("button", "", c[lang][0]); b.setAttribute("role", "radio"); b.onclick = function () { trim(i); }; $("cutNames").appendChild(b); });
     if (!$("faces").children.length) S.cuts.forEach(function (c) { var im = mk("img", "face"); im.src = "images/" + c.id + ".webp"; im.alt = ""; im.draggable = false; $("faces").appendChild(im); });
     [["nails", "exNails"], ["hair", "exHair"]].forEach(function (g) {
@@ -254,21 +268,21 @@
   }
   $("lang").onclick = function () { lang = lang === "fr" ? "en" : "fr"; try { localStorage.setItem("meche-lang", lang); } catch (e) {} speak(); };
 
-  /* ---------- opening: walk in on her nails, then the hands come down ---------- */
+  /* ---------- opening: she turns in front of the big word, then the ring of hands comes up ---------- */
   var scene = $("accueil"), tick = false;
   function ease(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
   function show(el, o, y) { el.style.opacity = o; el.style.visibility = o < .02 ? "hidden" : "visible"; if (y != null) el.style.translate = "0 " + y + "px"; }
   function roll() {
     tick = false; var r = scene.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
-    var z = ease(0, .62, p), out = ease(.34, .6, p), dn = ease(.3, .86, p);
-    $("model").style.transform = calm ? "" : "scale(" + (1 + z * 1.5) + ")"; show($("model"), 1 - out);
-    show($("hello"), 1 - ease(.04, .26, p), calm ? 0 : -80 * ease(0, .3, p));
-    $("hands").style.transform = calm ? "none" : "translateY(" + (-104 * (1 - dn)) + "%)"; show($("hands"), calm ? out : 1);
-    show($("try"), ease(.62, .86, p));
+    var out = ease(.3, .52, p), off = calm ? 0 : -90 * ease(0, .5, p);
+    Scene.scroll(p); show($("giant"), 1 - ease(.18, .42, p), off * 1.6); show($("hello"), 1 - ease(.03, .2, p), off);
+    if (!Scene.live) { show($("poster"), 1 - out); show($("handImg"), ease(.42, .62, p)); }
+    show($("try"), ease(.6, .78, p));
     var t = $("tarifs").getBoundingClientRect(); document.body.classList.toggle("light", t.top < 38 && t.bottom > 38);
   }
   function ask() { if (!tick) { tick = true; requestAnimationFrame(roll); } }
   addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  Scene.start({ shapes: S.shapes, shape: 2, heroBox: S.heroBox, cuts: S.cuts, spot: spot, onshape: function (i) { reshape(i, true); }, onswatch: function () { swatches(); paint(); }, onchange: ask });
 
   wear(S.shades[0], true); speak(); roll();
 })();

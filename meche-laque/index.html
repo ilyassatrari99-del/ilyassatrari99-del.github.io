@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mèche &amp; Laque, coiffure et onglerie</title>
-<meta name="description" content="Essayez une couleur sur de vrais ongles, choisissez votre longueur de cheveux et réservez les deux en même temps sur WhatsApp.">
-<meta name="theme-color" content="#3a0310">
+<meta name="description" content="Cinq formes d’ongles et huit modèles de la saison à essayer sur de vraies mains, cinq coupes de cheveux, réservation sur WhatsApp.">
+<meta name="theme-color" content="#03170f">
 <meta property="og:title" content="Mèche &amp; Laque, coiffure et onglerie">
-<meta property="og:description" content="Essayez votre vernis, choisissez votre coupe, réservez sur WhatsApp.">
+<meta property="og:description" content="Essayez la forme et le modèle, choisissez votre coupe, réservez sur WhatsApp.">
 <meta property="og:image" content="https://ilyassatrari99-del.github.io/meche-laque/images/share.jpg">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#cheveux" data-t="skip">Aller aux coupes</a>
@@ -26,26 +26,21 @@
 <main>
   <section class="scene" id="accueil">
     <span class="jump" id="ongles"></span>
-    <div class="stage">
-      <div class="photo model" id="model">
-        <img src="images/hero.webp" srcset="images/hero-m.webp 1000w, images/hero.webp 1440w" sizes="(max-width:760px) 110vw, 80vh" width="1440" height="1800" fetchpriority="high" data-alt="aHero" alt="Une femme aux cheveux très courts, le menton posé sur ses mains aux ongles vernis">
-        <canvas id="nailsHero" style="left:31.944%;top:71.389%;width:45.833%;height:26.944%" aria-hidden="true"></canvas>
-      </div>
-      <div class="photo hands" id="hands">
-        <img class="shade" src="images/hands-shadow.webp" width="720" height="900" alt="">
-        <img src="images/hands.webp" srcset="images/hands-m.webp 1000w, images/hands.webp 1440w" sizes="(max-width:760px) 112vw, 95vh" width="1440" height="1800" data-alt="aHands" alt="Deux mains en gros plan, les ongles peints avec le vernis choisi">
-        <canvas id="nailsHands" style="left:13.889%;top:34.056%;width:79.236%;height:48.389%" aria-hidden="true"></canvas>
-      </div>
+    <div class="stage" id="stage">
+      <h1 class="giant" id="giant" data-t="h1"><span>Jusqu’au bout des</span> <b>ongles</b></h1>
+      <img class="poster" id="poster" src="images/hero-flat.webp" width="900" height="1125" fetchpriority="high" data-alt="aHero" alt="Une femme aux longs cheveux blonds, les mains près du visage, les ongles vernis">
+      <img class="poster hand" id="handImg" hidden alt="">
+      <canvas id="gl" aria-hidden="true"></canvas>
 
       <div class="words hello" id="hello">
-        <h1 data-t="h1">Coupe courte, ongles longs.</h1>
-        <p data-t="lead">Coiffure et onglerie dans le même fauteuil, à&nbsp;Oujda.</p>
-        <a class="btn" href="#ongles" data-t="try">Essayer une couleur</a>
+        <p data-t="lead">Onglerie et coiffure dans le même fauteuil, à&nbsp;Oujda.</p>
+        <a class="btn" href="#ongles" data-t="try">Essayer les modèles</a>
       </div>
 
       <div class="words try" id="try">
-        <h2 data-t="hTry">Changez de vernis.</h2>
-        <div class="tips" id="tips" role="radiogroup" data-label="aTips" aria-label="Couleur du vernis"></div>
+        <h2 data-t="hTry">Tournez, essayez.</h2>
+        <div class="shapes" id="shapes" role="radiogroup" data-label="aShapes" aria-label="Forme des ongles"></div>
+        <div class="tips" id="tips" role="radiogroup" data-label="aTips" aria-label="Modèle"></div>
         <div class="named" aria-live="polite"><strong id="shName"></strong><span id="shMeta"></span></div>
         <button class="btn" type="button" id="keepNail"></button>
       </div>
@@ -63,6 +58,7 @@
       </div>
       <div class="chair" id="chair">
         <div class="faces" id="faces"></div>
+        <canvas id="glHair" aria-hidden="true"></canvas>
         <div class="line" id="line"><button type="button" class="grip" id="grip" role="slider" aria-orientation="vertical" aria-valuemin="1">
           <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="11" r="5"/><circle cx="10" cy="29" r="5"/><path d="M14.5 14 35 28M14.5 26 35 12"/></svg></button></div>
       </div>
@@ -112,8 +108,10 @@
     <div><dt data-t="demo">Site d’exemple</dt><dd data-t="demov">Salon et prix inventés, photos de Pexels.<br>Réalisé par ilyas codes.</dd></div>
   </dl>
 </footer>
-<script src="js/config.js?v=1"></script>
-<script src="js/varnish.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/config.js?v=2"></script>
+<script src="js/varnish.js?v=2"></script>
+<script src="js/relief.js?v=2"></script>
+<script src="js/scene.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>
