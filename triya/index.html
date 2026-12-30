@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triya, salle de réception et traiteur | Exemple de site par ilyas codes</title>
+<meta name="description" content="Salle de réception avec tables, traiteur, fleurs et musique. Choisissez la nappe, le nombre d’invités et le repas, puis envoyez la demande sur WhatsApp. Exemple de site par ilyas codes.">
+<meta property="og:title" content="Triya, salle de réception et traiteur">
+<meta property="og:description" content="On allume, on nappe, on dresse : la salle se prépare sous vos yeux.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/triya/images/share.jpg">
+<meta name="theme-color" content="#14100f">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/yeseva.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="images/poster-m.webp" media="(max-width:700px)">
+<link rel="preload" as="image" href="images/poster.webp" media="(min-width:701px)">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#fiche" data-t="skip">Aller à la demande</a>
+<header class="bar" id="bar">
+  <a class="logo" href="#top">Triya</a>
+  <nav aria-label="Principal"><a href="#tables" data-t="n1">Tables</a><a href="#repas" data-t="n2">Repas</a><a href="#extras" data-t="n3">Décor et musique</a></nav>
+  <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+  <a class="btn small" href="#fiche" data-t="cta">Ma soirée</a>
+</header>
+
+<main id="top">
+<section class="hall" id="hall" aria-label="La salle">
+  <div class="stage">
+    <picture class="poster"><source media="(max-width:700px)" srcset="images/poster-m.webp"><img src="images/poster.webp" width="1920" height="1080" alt="Grande salle de réception, tables rondes et huit lustres de cristal" fetchpriority="high"></picture>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="beat on" data-beat="0">
+      <h1 data-t="h1">La salle est prête avant&nbsp;vous.</h1>
+      <p data-t="lead">Triya, c’est une salle de 40 à 400 invités, avec les tables, le repas, les fleurs et la musique. Faites défiler, on la prépare devant vous.</p>
+    </div>
+    <div class="beat" data-beat="1">
+      <h2 data-t="b1">On allume.</h2>
+      <p data-t="b1p">Huit lustres, réglés ensemble. Pleins feux pour l’entrée, plus doux pour le dîner.</p>
+      <label class="dim"><span data-t="dim">Lumière</span><input type="range" id="dim" min="15" max="100" value="100"></label>
+    </div>
+    <div class="beat" data-beat="2">
+      <h2 data-t="b2">On nappe.</h2>
+      <p data-t="b2p">Six couleurs en réserve, repassées sur place. Essayez la vôtre.</p>
+      <div class="swatches" id="cloths" role="radiogroup" aria-label="Couleur des nappes"></div>
+    </div>
+    <div class="beat" data-beat="3">
+      <h2 data-t="b3">On dresse.</h2>
+      <p data-t="b3p">Assiettes à filet doré, verres, et un centre de table au choix.</p>
+      <div class="centres" id="centres" role="radiogroup" aria-label="Centre de table"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tables" id="tables" aria-labelledby="t2">
+  <div class="stage">
+    <canvas id="plan" role="img" aria-label="Plan de la salle vu de haut"></canvas>
+    <div class="panel">
+      <h2 id="t2" data-t="t2">Combien serez-vous&nbsp;?</h2>
+      <p data-t="t2p">Le plan se refait à chaque invité. Ce qui reste devant la scène devient la piste de danse.</p>
+      <label class="guests"><span><output id="gOut">200</output> <span data-t="guests">invités</span></span><input type="range" id="guests"></label>
+      <fieldset class="seats"><legend data-t="seats">Par table</legend><label><input type="radio" name="seats" value="8"><span>8</span></label><label><input type="radio" name="seats" value="10" checked><span>10</span></label><label><input type="radio" name="seats" value="12"><span>12</span></label></fieldset>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="repas" id="repas" aria-labelledby="t3">
+  <div class="head"><h2 id="t3" data-t="t3">Le repas, dans l’ordre du service</h2><p data-t="t3p">Touchez un plat pour l’ajouter ou l’enlever. Le prix est par invité.</p></div>
+  <ol class="dishes" id="dishes"></ol>
+  <p class="sum" id="menuSum" aria-live="polite"></p>
+</section>
+
+<section class="extras" id="extras" aria-labelledby="t4">
+  <div class="head"><h2 id="t4" data-t="t4">Ce qu’on installe en plus</h2><p data-t="t4p">Rien n’est obligatoire. La salle se loue aussi avec les tables seulement.</p></div>
+  <div class="grid" id="extraGrid"></div>
+</section>
+
+<section class="fiche" id="fiche" aria-labelledby="t5">
+  <div class="ficheIn">
+    <div class="ask">
+      <h2 id="t5" data-t="t5">Votre soirée</h2>
+      <p data-t="t5p">Commencez par l’occasion si vous n’avez rien choisi plus haut. On remplit le reste, vous corrigez.</p>
+      <fieldset class="occ"><legend data-t="occ">Occasion</legend><div id="occ"></div></fieldset>
+      <form id="form" novalidate>
+        <label><span data-t="fd">Date</span><input type="date" id="date" required></label>
+        <label><span data-t="fh">Arrivée des invités</span><select id="hour"><option>18:00</option><option>19:00</option><option selected>20:00</option><option>21:00</option></select></label>
+        <label class="wide"><span data-t="fn">Votre nom</span><input type="text" id="name" autocomplete="name" required maxlength="60"></label>
+        <label class="wide"><span data-t="fm">Une chose à savoir&nbsp;? (facultatif)</span><textarea id="note" rows="2" maxlength="300"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit" data-t="send">Envoyer sur WhatsApp</button>
+        <p class="fine" data-t="fine">Vous relisez le message avant de l’envoyer. La date n’est bloquée qu’après notre réponse.</p>
+      </form>
+    </div>
+    <div class="sheet" aria-live="polite"><h3 data-t="sheet">Fiche de soirée</h3><dl id="lines"></dl><p class="total"><span data-t="total">Estimation</span><strong id="total"></strong></p><p class="fine" data-t="est">Prix d’exemple. Le devis final se fait après la visite.</p></div>
+  </div>
+</section>
+</main>
+
+<section class="visit" aria-labelledby="t6">
+  <h2 id="t6" data-t="t6">Venez la voir vide</h2>
+  <p data-t="t6p">Du lundi au jeudi, de 10&nbsp;h à 18&nbsp;h. Route de Jerada, Oujda (adresse d’exemple).</p>
+  <dl class="faq">
+    <div><dt data-t="q1">On peut venir avec son traiteur&nbsp;?</dt><dd data-t="a1">Oui. Enlevez les plats de la fiche, la cuisine reste ouverte pour lui dès midi.</dd></div>
+    <div><dt data-t="q2">Jusqu’à quelle heure&nbsp;?</dt><dd data-t="a2">Musique jusqu’à 2&nbsp;h. On range après votre départ.</dd></div>
+    <div><dt data-t="q3">Et l’acompte&nbsp;?</dt><dd data-t="a3">30&nbsp;% pour bloquer la date, le reste une semaine avant.</dd></div>
+  </dl>
+</section>
+<footer><p data-t="foot">Exemple de site réalisé par ilyas codes. Salle, adresse, conditions et prix inventés.</p><p data-t="ph">Photos : Pexels.</p></footer>
+<div class="dock" id="dock" hidden><span id="dockTxt"></span><a class="btn small" href="#fiche" data-t="cta">Ma soirée</a></div>
+<script src="js/config.js" defer></script><script src="js/text.js" defer></script><script src="js/hall.js" defer></script><script src="js/plan.js" defer></script><script src="js/main.js" defer></script>
+</body>
+</html>
