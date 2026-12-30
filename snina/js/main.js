@@ -100,12 +100,14 @@
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function Picker() {
     var J; try { J = Jaw($("pick"), small); } catch (e) { return null; } if (!J) return null;
-    var turn = 0, aim = 0, id = 0, run = false, vis = false, w = 1, hh = 1, lit = {}, hov = 0, down = null, tick = 0;
+    var turn = 0, aim = 0, id = 0, run = false, vis = false, w = 1, hh = 1, lit = {}, hov = 0, down = null, tick = 0, last = 0;
     function st() { return { x: 0, y: 0, r: Math.min(hh * .52, w * .54), turn: turn, tilt: 0, open: 0 }; }
-    function loop() {
-      id = 0; var d = aim - turn, busy = false; turn += d * (calm ? 1 : .16); if (Math.abs(d) < .15) turn = aim; else busy = true;
-      Object.keys(lit).forEach(function (k) { var e = lit[k], on = chosen.indexOf(+k) >= 0 ? 1 : 0, ho = +k === hov ? 1 : 0; e.a += (on - e.a) * (calm ? 1 : .3); e.b += (ho - e.b) * (calm ? 1 : .35); if (Math.abs(on - e.a) < .01) e.a = on; if (Math.abs(ho - e.b) < .01) e.b = ho; if (e.a !== on || e.b !== ho) busy = true; J.light(+k, e.a, e.b); });
-      J.draw(st()); $("sa").style.opacity = $("sb").style.opacity = Math.abs(turn) < 12 ? 1 : 0; if (busy && vis) go();
+    // speed follows the clock, not the number of frames: a slow phone turns the model just as fast
+    function loop(now) {
+      var dt = last ? Math.min(400, now - last) / 1000 : .016, ease = function (v) { return calm ? 1 : 1 - Math.exp(-v * dt); };
+      id = 0; var d = aim - turn, busy = false; turn += d * ease(11); if (Math.abs(d) < .15) turn = aim; else busy = true;
+      Object.keys(lit).forEach(function (k) { var e = lit[k], on = chosen.indexOf(+k) >= 0 ? 1 : 0, ho = +k === hov ? 1 : 0; e.a += (on - e.a) * ease(22); e.b += (ho - e.b) * ease(26); if (Math.abs(on - e.a) < .01) e.a = on; if (Math.abs(ho - e.b) < .01) e.b = ho; if (e.a !== on || e.b !== ho) busy = true; J.light(+k, e.a, e.b); });
+      J.draw(st()); $("sa").style.opacity = $("sb").style.opacity = Math.abs(turn) < 12 ? 1 : 0; last = busy ? now : 0; if (busy && vis) go();
     }
     function go() { if (!id && vis) id = requestAnimationFrame(loop); }
     function mark(k) { if (k && !lit[k]) lit[k] = { a: 0, b: 0 }; }
@@ -118,7 +120,7 @@
       if (e.pointerType !== "mouse" || turn !== aim || tick) return;
       tick = requestAnimationFrame(function () { tick = 0; var k = at(e); if (k !== hov) { hov = k; mark(k); host.classList.toggle("hit", !!k); go(); } });
     });
-    function up(e, off) { if (!down) return; var m = down.m; down = null; host.classList.remove("drag"); if (m) snap(); else if (!off && turn === aim) { var k = at(e); if (k) toggle(k); } }
+    function up(e, off) { if (!down) return; var m = down.m; down = null; host.classList.remove("drag"); if (m) snap(); else if (!off && Math.abs(aim - turn) < 4) { var k = at(e); if (k) toggle(k); } }
     host.addEventListener("pointerup", function (e) { up(e); }); host.addEventListener("pointercancel", function (e) { up(e, true); });
     host.addEventListener("pointerleave", function () { if (hov) { hov = 0; host.classList.remove("hit"); go(); } });
     new IntersectionObserver(function (x) { vis = x[0].isIntersecting; if (vis) { if (!run) { run = true; J.load("f").then(function () { go(); return J.all(); }).then(go, function () { }); } go(); } }, { rootMargin: "300px" }).observe(host);
