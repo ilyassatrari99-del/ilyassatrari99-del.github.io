@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawya, agence immobilière à Casablanca | Exemple de site par ilyas codes</title>
+<meta name="description" content="Appartements et villas à vendre et à louer à Casablanca, avec les heures de soleil de chaque salon, les frais d’achat et la demande de visite sur WhatsApp. Exemple de site par ilyas codes.">
+<meta property="og:title" content="Dawya, agence immobilière à Casablanca">
+<meta property="og:description" content="Voyez le soleil entrer avant de visiter.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/dawya/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17263c">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/kufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="images/poster-m.webp" media="(max-aspect-ratio:1/1)">
+<link rel="preload" as="image" href="images/poster.webp" media="(min-aspect-ratio:1/1)">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dusk">
+<a class="skip" href="#biens" data-t="skip">Aller aux biens</a>
+<header class="bar" id="bar">
+  <a class="logo" href="#top">Dawya <span lang="ar" dir="rtl">ضاوية</span></a>
+  <nav aria-label="Principal"><a href="#biens" data-t="n1">Biens</a><a href="#proprietaires" data-t="n2">Vendre ou louer</a><a href="#agence" data-t="n3">L’agence</a></nav>
+  <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+</header>
+
+<main id="top">
+<section class="day" id="day">
+  <div class="stage" id="stage">
+    <div class="view">
+      <picture><source media="(max-aspect-ratio:1/1)" srcset="images/poster-m.webp"><img id="poster" src="images/poster.webp" width="1920" height="1080" alt="Salon d’un appartement à Racine, le soleil du matin dessine les fenêtres sur le mur blanc" fetchpriority="high"></picture>
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div class="say">
+        <h1 data-t="h1">Voyez le soleil entrer avant de&nbsp;visiter.</h1>
+        <p data-t="lead">Appartements et villas à Casablanca, à vendre et à louer. Pour chaque bien, nous donnons les heures de soleil dans le salon.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="time"><output id="clock" for="hour">8 h 30</output><p id="now" aria-live="polite"></p></div>
+      <div class="track"><div class="lit" id="lit" aria-hidden="true"></div><input type="range" id="hour" min="8.5" max="20.5" step="0.05" value="8.5" aria-label="Heure de la journée" data-a="hour"></div>
+      <div class="segs">
+        <div class="seg" id="season" role="group" aria-label="Saison" data-a="season"><button type="button" data-v="hiver" data-t="s1">Hiver</button><button type="button" data-v="printemps" data-t="s2">Printemps</button><button type="button" data-v="ete" data-t="s3">Été</button></div>
+        <div class="seg" id="face" role="group" aria-label="Orientation des fenêtres" data-a="face"><button type="button" data-v="0" data-t="f0">Nord</button><button type="button" data-v="90" data-t="f1">Est</button><button type="button" data-v="180" data-t="f2">Sud</button><button type="button" data-v="270" data-t="f3">Ouest</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="homes" id="biens" aria-labelledby="t1">
+  <div class="top"><h2 id="t1" data-t="t1">Quand <span class="nb">êtes-vous</span> chez&nbsp;vous&nbsp;?</h2><p data-t="p1">Choisissez vos heures. Les biens où le soleil est là en même temps que vous passent devant.</p></div>
+  <div class="sift">
+    <div class="chips" id="when" role="group" aria-label="Vos heures à la maison" data-a="when"><button type="button" data-v="0" aria-pressed="false"><b data-t="w0">Matin</b><span>7 h à 11 h</span></button><button type="button" data-v="1" aria-pressed="false"><b data-t="w1">Midi</b><span>11 h à 14 h</span></button><button type="button" data-v="2" aria-pressed="false"><b data-t="w2">Après-midi</b><span>14 h à 17 h</span></button><button type="button" data-v="3" aria-pressed="false"><b data-t="w3">Soir</b><span>17 h à 20 h</span></button></div>
+    <div class="fine">
+      <div class="seg" id="deal" role="group" aria-label="Type d’annonce" data-a="deal"><button type="button" data-v="" data-t="d0">Tout</button><button type="button" data-v="buy" data-t="d1">Acheter</button><button type="button" data-v="rent" data-t="d2">Louer</button></div>
+      <label class="pick"><span data-t="beds">Chambres</span><select id="beds"><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select></label>
+      <label class="pick"><span data-t="seas">Saison</span><select id="season2"><option value="hiver" data-t="s1">Hiver</option><option value="printemps" data-t="s2">Printemps</option><option value="ete" data-t="s3">Été</option></select></label>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+  <p class="none" id="none" hidden><span data-t="none">Aucun bien ne correspond à ces choix.</span> <button type="button" class="txt" id="reset" data-t="reset">Revenir à tous les biens</button></p>
+</section>
+
+<section class="owner" id="proprietaires" aria-labelledby="t2">
+  <div class="ohead"><h2 id="t2" data-t="t2">Vous vendez ou vous louez&nbsp;?</h2><p data-t="p2">Tournez la flèche vers la rue que voit votre salon. Nous venons photographier à l’heure où la pièce est la plus belle.</p></div>
+  <form class="mine" id="mine" novalidate>
+    <div class="rose" id="rose">
+      <svg viewBox="0 0 300 300" role="img" aria-labelledby="roseT"><title id="roseT" data-t="rose">Boussole : orientation du salon et course du soleil</title>
+        <circle class="r0" cx="150" cy="150" r="112"/><path id="arc" class="arc"/><g id="ticks"></g><path id="cone" class="cone"/><g id="needle"><path class="nd" d="M150 150V54"/><path class="nh" d="M150 36l11 24h-22z"/></g><rect class="hs" x="136" y="136" width="28" height="28"/><circle id="dot" class="dot" r="9"/></svg>
+      <label class="turn"><span data-t="turn">Votre salon regarde vers</span> <output id="dirn" for="dir"></output><input type="range" id="dir" min="0" max="355" step="5" value="160"></label>
+    </div>
+    <div class="fields">
+      <p class="best" id="best" aria-live="polite"></p>
+      <div class="bar24" id="mybar"></div>
+      <div class="seg" id="odeal" role="group" aria-label="Projet" data-a="odeal"><button type="button" data-v="sell" data-t="o1">Je vends</button><button type="button" data-v="let" data-t="o2">Je loue</button></div>
+      <div class="two"><label><span data-t="otype">Type de bien</span><select id="otype"><option data-t="k1">Appartement</option><option data-t="k2">Villa</option><option data-t="k3">Maison</option><option data-t="k4">Bureau</option></select></label>
+      <label><span data-t="oarea">Surface en m²</span><input id="oarea" inputmode="numeric" maxlength="5" autocomplete="off"></label></div>
+      <label><span data-t="owhere">Quartier</span><input id="owhere" maxlength="60" autocomplete="address-level3" aria-describedby="oerr"></label>
+      <p class="err" id="oerr" role="alert" hidden data-t="oerr">Indiquez le quartier pour que nous sachions où venir.</p>
+      <button class="btn" type="submit" data-t="osend">Demander une visite sur WhatsApp</button>
+    </div>
+  </form>
+</section>
+
+<section class="about" id="agence" aria-labelledby="t3">
+  <img src="images/facade.webp" width="1000" height="1500" loading="lazy" decoding="async" alt="Immeuble de Casablanca, une moitié au soleil, l’autre à l’ombre" data-alt="aimg">
+  <div>
+    <h2 id="t3" data-t="t3">Avant de publier, on vérifie.</h2>
+    <dl>
+      <div><dt data-t="v1">Le titre foncier</dt><dd data-t="v1p">Nous demandons le certificat de propriété et nous signalons toute hypothèque.</dd></div>
+      <div><dt data-t="v2">Les charges de syndic</dt><dd data-t="v2p">Le montant par mois est écrit sur l’annonce, avec les travaux déjà votés.</dd></div>
+      <div><dt data-t="v3">La surface</dt><dd data-t="v3p">Mesurée au laser, pièce par pièce, balcon à part.</dd></div>
+      <div><dt data-t="v4">Le soleil</dt><dd data-t="v4p">Boussole et hauteur de l’immeuble d’en face, relevées depuis la fenêtre du salon. Le calcul donne les heures par temps clair.</dd></div>
+    </dl>
+    <address><p data-t="addr">14 rue des Orangers, Gauthier, Casablanca (adresse d’exemple)</p><p data-t="open">Du lundi au samedi, 9 h à 19 h</p><button class="btn" type="button" id="write" data-t="write">Écrire à l’agence sur WhatsApp</button></address>
+  </div>
+</section>
+</main>
+
+<footer><p data-t="foot">Site d’exemple réalisé par <a href="../">ilyas codes</a>. L’agence, les biens, les prix et l’adresse sont inventés. Photos : Pexels.</p><a href="#top" data-t="up">Haut de page</a></footer>
+
+<dialog id="home" aria-labelledby="hname"><div class="sheet" id="sheet"></div></dialog>
+
+<script src="js/config.js" defer></script>
+<script src="js/text.js" defer></script>
+<script src="js/sun.js" defer></script>
+<script src="js/mood.js" defer></script>
+<script src="js/light.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
