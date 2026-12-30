@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fouar, hammam et spa</title>
+<meta name="description" content="Trois salles, de 45 à 28 degrés. Remplissez votre seau, choisissez l’heure des femmes, des hommes ou le hammam privé, et réservez sur WhatsApp.">
+<meta name="theme-color" content="#d8c9a8">
+<meta property="og:title" content="Fouar, hammam et spa">
+<meta property="og:description" content="Essuyez la buée, entrez, remplissez votre seau et réservez sur WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ilyassatrari99-del.github.io/fouar/">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/fouar/images/share.jpg">
+<link rel="canonical" href="https://ilyassatrari99-del.github.io/fouar/">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/gold.webp" as="fetch" crossorigin media="(min-aspect-ratio: 9/10)">
+<link rel="preload" href="images/gold-m.webp" as="fetch" crossorigin media="(max-aspect-ratio: 8999/10000)">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#seau" data-t="skip">Aller aux soins</a>
+<header id="top">
+  <a class="logo" href="#salles">Fouar</a>
+  <nav><a href="#seau" data-t="nCare">Les soins</a><a href="#heures" data-t="nHours">Les heures</a></nav>
+  <button type="button" id="lang" lang="en">English</button>
+  <a class="btn" href="#reserver" data-t="book">Réserver</a>
+</header>
+
+<main>
+<section id="salles" aria-labelledby="h1">
+  <div id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="fit">
+      <div id="intro">
+        <h1 id="h1"><span class="name">Fouar</span> <span data-t="h1">Hammam et spa</span></h1>
+        <p data-t="lead">Quarante-cinq degrés, du savon noir, et le téléphone reste au vestiaire.</p>
+        <p class="hint" data-t="hint">Essuyez la vitre avec la main, puis descendez.</p>
+      </div>
+      <ol id="rooms">
+        <li data-room="gold"><b>45°</b><h2 data-t="r1">Skhoun, la salle chaude</h2><p data-t="r1p">On commence ici. Savon noir sur la peau, dos contre la pierre, un quart d’heure sans rien faire.</p></li>
+        <li data-room="rose"><b>38°</b><h2 data-t="r2">Lwestani, la salle du milieu</h2><p data-t="r2p">On s’allonge sur le tadelakt. La kessa passe, la peau morte s’en va, on se demande comment on faisait avant.</p></li>
+        <li data-room="pool"><b>28°</b><h2 data-t="r3">Lbared, le bassin</h2><p data-t="r3p">On se rince, on flotte un peu. Le thé attend au bord, et personne ne regarde l’heure.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="seau" aria-labelledby="h2a">
+  <div class="menu">
+    <h2 id="h2a" data-t="h2a">On vient au hammam avec son seau. Remplissez le vôtre.</h2>
+    <p data-t="pa">Chaque objet est un soin. Touchez-le, il tombe dans le seau, et l’étiquette fait le compte.</p>
+    <div id="sets" role="group" aria-label="Seaux tout prêts"></div>
+    <ul id="list"></ul>
+  </div>
+  <div class="scene">
+    <div id="bucket">
+      <div id="in" aria-hidden="true"></div>
+      <img src="images/bucket.webp" srcset="images/bucket-m.webp 800w, images/bucket.webp 1300w" sizes="(min-width: 900px) 55vw, 125vw" width="1300" height="767" alt="Un seau en laiton avec une fouta posée sur le bord" loading="lazy">
+      <div id="tag"><p aria-live="polite"><b id="min"></b><span id="sum"></span></p><a class="btn" href="#reserver" data-t="toTime">Choisir l’heure</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="heures" aria-labelledby="h2b">
+  <figure><img src="images/pour.webp" width="1000" height="1215" loading="lazy" alt="Une main verse l’eau d’une tassa en laiton dans une vasque de marbre"></figure>
+  <div>
+    <h2 id="h2b" data-t="h2b">Les heures des femmes, les heures des hommes.</h2>
+    <p id="now"></p>
+    <div id="week"></div>
+    <p class="key"><span class="f" data-t="women">Femmes</span><span class="h" data-t="men">Hommes</span></p>
+    <p id="addr"></p>
+  </div>
+</section>
+
+<section id="prive" aria-labelledby="h2c">
+  <img src="images/duo.webp" width="1400" height="1109" loading="lazy" alt="Un petit hammam éclairé en rouge, dalle de pierre chauffée, bougies et serviettes roulées">
+  <div>
+    <h2 id="h2c" data-t="h2c">Le petit hammam, fermé à clé.</h2>
+    <p data-t="pc">Pour deux, pour une mère et ses filles, ou pour une mariée et ses amies. La porte se ferme et la salle est à vous.</p>
+    <button type="button" class="btn" id="priv"></button>
+  </div>
+</section>
+
+<section id="reserver" aria-labelledby="h2d">
+  <h2 id="h2d" data-t="h2d">Dites-nous quand vous venez.</h2>
+  <form id="form" novalidate>
+    <div class="fields">
+      <fieldset><legend data-t="who">Qui vient ?</legend><div class="chips" id="who"></div></fieldset>
+      <fieldset><legend data-t="many">Combien ?</legend><div class="step"><button type="button" id="less" aria-label="Moins">−</button><output id="n">1</output><button type="button" id="more" aria-label="Plus">+</button></div></fieldset>
+      <fieldset><legend data-t="day">Quel jour ?</legend><div class="chips days" id="days"></div></fieldset>
+      <fieldset><legend data-t="time">À quelle heure ?</legend><div class="chips" id="times"></div></fieldset>
+      <p class="f"><label for="name" data-t="name">À quel nom ?</label><input id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="err"></p>
+    </div>
+    <div class="slip">
+      <dl id="slip"></dl>
+      <button class="btn" type="submit" data-t="send">Envoyer sur WhatsApp</button>
+      <p id="err" role="alert"></p>
+      <p class="small" data-t="pay">Vous payez sur place. On confirme par message.</p>
+    </div>
+  </form>
+</section>
+</main>
+
+<footer>
+  <p class="big" aria-hidden="true">Fouar</p>
+  <p data-t="mean">Fouar : la vapeur, en darija.</p>
+  <p data-t="demo">Site d’exemple : hammam, prix et adresse inventés, photos de Pexels. Fait par ilyas codes.</p>
+</footer>
+<noscript><style>#stage{background:url(images/gold.webp) center/cover}#intro{color:#fff}.name{position:static!important;width:auto!important;height:auto!important;clip-path:none!important}</style></noscript>
+<script src="js/config.js" defer></script>
+<script src="js/text.js" defer></script>
+<script src="js/glass.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
