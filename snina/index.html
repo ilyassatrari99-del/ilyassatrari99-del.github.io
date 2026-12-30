@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snina, cabinet dentaire</title>
+<meta name="description" content="Montrez sur le modèle la dent qui vous gêne, dites ce que vous sentez et demandez un rendez-vous sur WhatsApp. Soins expliqués en mots simples.">
+<meta name="theme-color" content="#8fc7bb">
+<meta property="og:title" content="Snina, cabinet dentaire">
+<meta property="og:description" content="Montrez-nous la dent, on prépare le reste.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/snina/images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#ou" data-t="skip">Aller à la demande de rendez-vous</a>
+<header class="top" id="top">
+  <a class="mark" href="#accueil">Snina</a>
+  <p class="status" id="status"></p>
+  <button class="lang" id="lang" type="button" lang="en">English</button>
+  <a class="btn small" href="#ou" data-t="book">Rendez-vous</a>
+</header>
+<main>
+  <section class="walk" id="accueil" data-bar="mint">
+    <div class="stage" id="stage">
+      <div class="mouth" id="mouth" aria-hidden="true"></div>
+      <p class="aaa" id="aaa" aria-hidden="true"></p>
+      <div class="said" id="said">
+        <h2 data-t="said">On regarde, on explique, et rien ne commence sans votre oui.</h2>
+        <a class="btn" href="#ou" data-t="show">Montrer où j’ai mal</a>
+      </div>
+      <canvas id="jaw" role="img" aria-label="Un vrai modèle dentaire qui ouvre la bouche quand la page descend"></canvas>
+      <img class="still" src="data:," alt="" id="still">
+      <div class="hello" id="hello">
+        <h1 data-t="h1">Dites aaa.</h1>
+        <p data-t="lead">Un cabinet dentaire où l’on vous montre tout avant d’y toucher.</p>
+        <a class="btn" href="#ou" data-t="show">Montrer où j’ai mal</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="where" id="ou" data-bar="wine" aria-labelledby="t-ou">
+    <div class="model">
+      <h2 id="t-ou" data-t="hWhere">Montrez-nous où.</h2>
+      <p class="sub" data-t="sWhere">Tournez le modèle avec le doigt, puis touchez la dent.</p>
+      <div class="turn" id="turn">
+        <canvas id="pick" aria-hidden="true"></canvas>
+        <img class="still" src="data:," alt="" id="still2">
+        <span class="side a" id="sa" aria-hidden="true"></span><span class="side b" id="sb" aria-hidden="true"></span>
+      </div>
+      <div class="views" id="views" role="group"></div>
+    </div>
+    <form class="card" id="card" novalidate>
+      <div class="teeth" id="teeth" aria-live="polite"></div>
+      <div class="else">
+        <label for="list" data-t="list">Ou choisissez dans la liste</label>
+        <select id="list"></select>
+      </div>
+      <fieldset><legend data-t="feel">Qu’est-ce qui vous gêne ?</legend><div class="chips" id="feel"></div></fieldset>
+      <p class="alert" id="alert" role="alert" hidden></p>
+      <fieldset id="fsSince"><legend data-t="since">Depuis quand ?</legend><div class="chips" id="since"></div></fieldset>
+      <fieldset><legend data-t="when">Quel jour vous arrange ?</legend><div class="days" id="days"></div><div class="chips" id="half"></div></fieldset>
+      <p class="need" id="need" role="status"></p>
+      <button class="btn send" type="submit" data-t="send">Envoyer sur WhatsApp</button>
+      <p class="note" data-t="note">Ce site n’enregistre rien : le message part de votre WhatsApp, et le cabinet vous confirme l’heure.</p>
+    </form>
+  </section>
+
+  <section class="tools" id="instruments" data-bar="mint" aria-labelledby="t-tools">
+    <div class="intro">
+      <h2 id="t-tools" data-t="hTools">Rien de caché sur le plateau.</h2>
+      <p class="sub" data-t="sTools">Touchez un instrument : à quoi il sert, et ce que vous allez sentir.</p>
+      <div class="tell" id="tell" aria-live="polite"></div>
+    </div>
+    <div class="rack" id="rack"></div>
+  </section>
+
+  <section class="care" id="soins" data-bar="milk" aria-labelledby="t-care">
+    <h2 id="t-care" data-t="hCare">Les mots du dentiste, en clair.</h2>
+    <div class="cols">
+      <div class="list" id="care"></div>
+      <figure class="shot" id="shot"><img src="images/implant.webp" width="900" height="750" loading="lazy" alt=""><figcaption id="shotcap"></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="first" id="visite" data-bar="milk" aria-labelledby="t-first">
+    <picture><source media="(max-width: 800px)" srcset="images/radio-m.webp"><img src="images/radio.webp" width="1300" height="867" loading="lazy" alt="" data-alt="xray"></picture>
+    <div class="steps">
+      <h2 id="t-first" data-t="hFirst">Votre première visite</h2>
+      <ol id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="hand" id="main" data-bar="wine" aria-labelledby="t-hand">
+    <picture><source media="(max-width: 800px)" srcset="images/main-m.webp"><img src="images/main.webp" width="1500" height="1378" loading="lazy" alt="" data-alt="hand"></picture>
+    <div class="say">
+      <h2 id="t-hand" data-t="hHand">Levez la main, on s’arrête.</h2>
+      <p data-t="sHand">La bouche ouverte, on ne peut pas parler. Alors c’est notre règle : une main levée, et tout s’arrête. On vous explique, on attend, et on reprend quand vous le dites.</p>
+    </div>
+  </section>
+</main>
+<footer class="end" data-bar="mint">
+  <p class="big" data-t="bye">À bientôt, dents comprises.</p>
+  <a class="btn" href="#ou" data-t="ask">Demander un rendez-vous</a>
+  <div class="info">
+    <div><h3 data-t="hoursT">Horaires</h3><p id="hours"></p></div>
+    <div><h3 data-t="addrT">Adresse</h3><p id="addr"></p></div>
+    <div><h3 data-t="telT">Téléphone</h3><p id="tel"></p></div>
+    <div><h3 data-t="demoT">Site d’exemple</h3><p data-t="demo">Cabinet inventé, photos Pexels. Réalisé par ilyas codes.</p></div>
+  </div>
+</footer>
+<script src="js/config.js?v=1"></script>
+<script src="js/jaw.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
