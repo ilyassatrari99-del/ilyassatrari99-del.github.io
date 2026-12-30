@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refda, salle de sport</title>
+<meta name="description" content="Chargez votre barre, voyez le prix de votre abonnement et réservez une première séance gratuite sur WhatsApp.">
+<meta name="theme-color" content="#e9edee">
+<meta property="og:title" content="Refda, salle de sport">
+<meta property="og:description" content="Charge ta barre : chaque disque ajoute quelque chose à ton abonnement.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/refda/images/share.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="images/lift1-1200.webp" media="(max-width: 800px)">
+<link rel="preload" as="image" type="image/webp" href="images/lift1-1920.webp" media="(min-width: 801px)">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#planning" data-t="skip">Aller au planning</a>
+
+<header class="top">
+  <a class="mark" href="#barre">Refda</a>
+  <p class="status" id="status"></p>
+  <button class="lang" id="lang" type="button" lang="en">English</button>
+  <a class="btn small" href="#essai" data-t="book">Séance offerte</a>
+</header>
+
+<main>
+  <section class="lift" id="barre" aria-labelledby="t-lift">
+    <div class="stage" id="stage">
+      <div class="view" id="view">
+        <div class="shot on" id="s1" data-n="1"><picture><source media="(max-width: 800px)" srcset="images/lift1-1200.webp"><img src="images/lift1-1920.webp" alt="Une athlète debout devant une barre posée au sol" fetchpriority="high"></picture></div>
+        <div class="shot" id="s2" data-n="2"><picture><source media="(max-width: 800px)" srcset="images/lift2-1200.webp"><img src="images/lift2-1920.webp" alt=""></picture></div>
+        <div class="shot" id="s3" data-n="3"><picture><source media="(max-width: 800px)" srcset="images/lift3-1200.webp"><img src="images/lift3-1920.webp" alt=""></picture></div>
+        <p class="behind" id="behind" aria-hidden="true"></p>
+        <div class="shot cut" id="s4" data-n="3"><picture><source media="(max-width: 800px)" srcset="images/cut3-1200.webp"><img src="images/cut3-1920.webp" alt=""></picture></div>
+      </div>
+      <div class="say">
+        <h1 class="line on" id="t-lift" data-t="h1">Charge ta barre.</h1>
+        <p class="lead" id="lead" data-t="lead">Chaque disque ajoute quelque chose à ton abonnement. Descends, elle la soulève.</p>
+      </div>
+      <form class="rack" id="rack" onsubmit="return false">
+        <fieldset>
+          <legend data-t="options">Ce que tu mets sur la barre</legend>
+          <ul id="plates"></ul>
+        </fieldset>
+        <div class="sum">
+          <p aria-live="polite"><b id="total"></b> <span data-t="month">DH par mois</span></p>
+          <a class="btn" href="#planning" data-t="next">Choisir ma séance offerte</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="week" id="planning" aria-labelledby="t-week">
+    <div class="in">
+      <h2 id="t-week" data-t="hWeek">Cette semaine à la salle</h2>
+      <p class="sub" data-t="sWeek">En couleur, les cours que ta barre te donne. Touche un cours pour l’essayer gratuitement.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filtrer les cours">
+        <button type="button" data-who="" aria-pressed="true" data-t="all">Tous les cours</button>
+        <button type="button" data-who="women" aria-pressed="false" data-t="women">Femmes</button>
+        <button type="button" data-who="kids" aria-pressed="false" data-t="kids">Enfants</button>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="grid" id="grid"></div>
+      <p class="go" id="go" role="status" hidden><span></span><a class="btn" href="#essai" data-t="go">Continuer</a></p>
+    </div>
+  </section>
+
+  <section class="rooms" id="salles" aria-labelledby="t-rooms">
+    <h2 id="t-rooms" data-t="hRooms">Quatre salles, un seul abonnement.</h2>
+    <figure class="r1"><img src="images/plateau.webp" width="1200" height="952" loading="lazy" alt="Rangées d’haltères sur leurs supports"><figcaption><b data-t="r1">Plateau de musculation</b><span data-t="r1t">Haltères de 2 à 50 kg, quatre racks, deux plateformes.</span></figcaption></figure>
+    <figure class="r2"><img src="images/boxe.webp" width="900" height="1120" loading="lazy" alt="Un boxeur devant un sac de frappe rouge"><figcaption><b data-t="r2">Salle de boxe</b><span data-t="r2t">Six sacs, un ring, gants prêtés pour la première séance.</span></figcaption></figure>
+    <figure class="r3"><img src="images/femmes.webp" width="1200" height="800" loading="lazy" alt="Une femme en hijab à la poulie, dans une salle lumineuse"><figcaption><b data-t="r3">Horaires femmes</b><span data-t="r3t">Une salle à part, avec sa propre entrée, réservée aux femmes chaque matin jusqu’à 13 h.</span></figcaption></figure>
+    <figure class="r4"><img src="images/cours.webp" width="1200" height="800" loading="lazy" alt="Un homme fait des pompes sur deux kettlebells jaunes"><figcaption><b data-t="r4">Espace cours</b><span data-t="r4t">Kettlebells, caisses et barres, douze personnes maximum.</span></figcaption></figure>
+  </section>
+
+  <section class="trial" id="essai" aria-labelledby="t-trial">
+    <div class="mybar" id="mybar" role="img"><div class="barbox"><img src="images/bar.webp" width="615" height="600" loading="lazy" alt=""></div></div>
+    <form id="form" novalidate>
+      <h2 id="t-trial" data-t="hTrial">La première est offerte.</h2>
+      <p class="sub" data-t="sTrial">Viens une fois, sans carte et sans engagement. Ta barre t’attend à l’accueil.</p>
+      <p class="label" data-t="yourBar">Ta barre</p>
+      <p class="mine" id="mine"></p>
+      <fieldset class="terms"><legend class="label" data-t="term">Pour combien de temps ?</legend><div id="terms"></div></fieldset>
+      <p class="label" data-t="yourClass">Ta première séance</p>
+      <p class="mine" id="pick"></p>
+      <label class="label" for="name" data-t="name">Ton prénom</label>
+      <input id="name" name="name" autocomplete="given-name" maxlength="40" aria-describedby="err">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit" data-t="send">Réserver sur WhatsApp</button>
+    </form>
+  </section>
+</main>
+
+<footer class="end">
+  <p><b data-t="where">Adresse</b><br><span id="addr"></span></p>
+  <p><b data-t="hours">Horaires</b><br><span data-t="hoursv">Lundi à vendredi, 6 h à 23 h<br>Samedi 7 h à 21 h, dimanche 8 h à 14 h</span></p>
+  <p><b data-t="demo">Site d’exemple</b><br><span data-t="demov">Salle, prix et équipe inventés, photos Pexels.<br>Réalisé par ilyas codes.</span></p>
+</footer>
+<script src="js/config.js?v=1"></script>
+<script src="js/text.js?v=1"></script>
+<script src="js/lift.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
