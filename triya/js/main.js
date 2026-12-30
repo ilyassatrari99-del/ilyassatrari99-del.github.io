@@ -74,7 +74,7 @@
   });
 
   /* ---- the hall by scroll ---- */
-  var sec = $("hall"), tab = $("tables"), beats = sec.querySelectorAll(".beat"), hall = window.Hall($("view"), function () { if (!small()) hall.size(); live = true; hall.size(); kick(); });
+  var sec = $("hall"), tab = $("tables"), beats = sec.querySelectorAll(".beat"), hall = window.Hall($("view"), function () { live = true; hall.size(); kick(); });
   if (!hall) { var ps = document.querySelector(".poster"); ps.querySelector("source").remove(); ps.querySelector("img").src = "images/hall.webp"; document.querySelector(".dim").hidden = true; }
   function small() { return innerWidth < 700; }
   var live = false, cur = { c0: [-1, 0, 0], c1: [.05, .4, .4], cw: 0, slot: "", bw: 0 }, want = { mx: 0, my: 0 }, now = { mx: 0, my: 0, p: 0 }, dim = 1, dimNow = 1, intro = calm ? 1 : 0, wave = 1, fl = 0, loop = 0, lastT = 0, nextSet = null, busy = false;
@@ -88,10 +88,11 @@
     if (busy || !nextSet || nextSet === cur.slot) return; busy = true; var n = nextSet, first = !cur.slot;
     hall.set(n).then(function (t) { if (first) { hall.use(0, t); cur.slot = n; busy = false; swap(); } else { hall.use(1, t); cur.bw = .001; cur.slot = n; cur.pair = t; } kick(); }, function () { busy = false; });
   }
-  function prog(s) { var b = s.getBoundingClientRect(), h = b.height - innerHeight; return h > 0 ? Math.max(0, Math.min(1, -b.top / h)) : 0; }
+  var box = {}, vh = innerHeight; function measure() { vh = innerHeight; ["hall", "tables", "fiche"].forEach(function (i) { var b = $(i).getBoundingClientRect(); box[i] = [b.top + scrollY, b.height]; }); }
+  function prog(b, y) { var h = b[1] - vh; return h > 0 ? Math.max(0, Math.min(1, (y - b[0]) / h)) : 0; }
   function frame(t) {
-    loop = 0; var dt = Math.min(60, t - lastT || 16); lastT = t; var more = false, k = calm ? 1 : 1 - Math.exp(-dt / 110);
-    var p = prog(sec), vis = sec.getBoundingClientRect().bottom > 0; now.p += (p - now.p) * k; if (Math.abs(p - now.p) > .0005) more = true; else now.p = p;
+    loop = 0; var dt = Math.min(60, t - lastT || 16); lastT = t; var more = false, k = calm ? 1 : 1 - Math.exp(-dt / 80);
+    var y = scrollY, p = prog(box.hall, y), end = box.hall[0] + box.hall[1] - y, tEnd = box.tables[0] + box.tables[1] - y, vis = end > 0; now.p += (p - now.p) * k; if (Math.abs(p - now.p) > .0005) more = true; else now.p = p;
     ["mx", "my"].forEach(function (a) { now[a] += (want[a] - now[a]) * k * .6; if (Math.abs(want[a] - now[a]) > .0002) more = true; });
     dimNow += (dim - dimNow) * k; if (Math.abs(dim - dimNow) > .003) more = true;
     if (live && intro < 1) { intro = Math.min(1, intro + dt / 1800); more = true; }
@@ -100,23 +101,24 @@
     var q = now.p, b = q < .1 ? 0 : q < .36 ? 1 : q < .62 ? 2 : 3;
     beats.forEach(function (e, i) { if (e.classList.contains("on") !== (i === b)) { e.classList.toggle("on", i === b); } });
     if (hall && live && vis) {
-      var on = []; for (var i = 0; i < 8; i++) on.push(Math.max(.3 * seg(.1 * (i >> 1), .1 * (i >> 1) + .5, intro), seg(.1 + .045 * (i >> 1), .17 + .045 * (i >> 1), q)) * (q > .1 ? dimNow : 1));
+      var on = []; for (var i = 0; i < 4; i++) on.push(Math.max(.3 * seg(.1 * i, .1 * i + .5, intro), seg(.1 + .045 * i, .17 + .045 * i, q)) * (q > .1 ? dimNow : 1));
       var cw = seg(.36, .54, q);
-      hall.draw({ mx: now.mx, my: now.my, t: -.07 + .17 * q, fx: .3 + .06 * seg(.5, .8, q), fy: .1 + .5 * seg(.3, .7, q), on: on, day: 1 - seg(.1, .3, q), amb: .3 - .14 * seg(.1, .3, q), seed: Math.floor((now.mx * 40 + q * 60) * 2) / 7,
+      hall.draw({ mx: now.mx, my: now.my, t: -.07 + .17 * q, fx: .3 + .06 * seg(.5, .8, q), fy: .1 + .5 * seg(.3, .7, q), on: on, day: 1 - seg(.1, .3, q), amb: .3 - .14 * seg(.1, .3, q),
         cw: wave < 1 ? wave : cw, c0: wave < 1 ? cur.old : [-1, 0, 0], c1: cur.c1, dw: seg(.62, .84, q), bw: seg(.62, .84, q) > .9 ? cur.bw : 0 });
       $("view").classList.add("in");
     }
-    var tp = prog(tab), c = force === null ? seg(.12, .72, tp) : camNow + (force - camNow) * k * .8; if (force !== null && Math.abs(force - c) > .002) more = true; if (Math.abs(c - camNow) > 1e-4) camNow = c; if (tab.getBoundingClientRect().top < innerHeight) plan.cam(camNow, tp * 1.6 - .4);
-    var fy = $("fiche").getBoundingClientRect(); $("dock").hidden = !(tab.getBoundingClientRect().bottom < innerHeight * .4 && fy.top > innerHeight * .6);
-    $("bar").classList.toggle("solid", sec.getBoundingClientRect().bottom < 70);
+    var tp = prog(box.tables, y), c = force === null ? seg(.12, .72, tp) : camNow + (force - camNow) * k * .8; if (force !== null && Math.abs(force - c) > .002) more = true; if (Math.abs(c - camNow) > 1e-4) camNow = c; if (box.tables[0] - y < vh && tEnd > 0) plan.cam(camNow, tp * 1.6 - .4);
+    var hide = !(tEnd < vh * .4 && box.fiche[0] - y > vh * .6), solid = end < 70;
+    if (hide !== ui.hide) $("dock").hidden = ui.hide = hide; if (solid !== ui.solid) $("bar").classList.toggle("solid", ui.solid = solid);
     if (more) kick();
   }
-  var camNow = 0;
+  var camNow = 0, ui = {};
   function kick() { if (!loop) { loop = requestAnimationFrame(frame); } }
   addEventListener("scroll", function () { if (force !== null && !document.activeElement.matches("[type=range]:active")) force = null; kick(); }, { passive: true });
   if (matchMedia("(hover:hover)").matches && !calm) sec.addEventListener("pointermove", function (e) { want.mx = (e.clientX / innerWidth - .5) * -.05; want.my = (e.clientY / innerHeight - .5) * -.02; kick(); });
   $("dim").addEventListener("input", function () { dim = this.value / 100; this.style.setProperty("--v", (this.value - 15) / 85); kick(); }); $("dim").style.setProperty("--v", 1);
-  var wW = 0; function resize() { if (innerWidth === wW && small()) return; wW = innerWidth; hall && hall.size(); plan.size(); kick(); }
-  addEventListener("resize", resize); update(); resize();
+  var wW = 0; function resize() { if (innerWidth === wW && small()) return; wW = innerWidth; hall && hall.size(); measure(); plan.size(); kick(); }
+  addEventListener("resize", resize); update(); resize(); addEventListener("load", function () { measure(); kick(); }); if (window.ResizeObserver) new ResizeObserver(function () { measure(); kick(); }).observe(document.body);
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); plan.wake(); } }, { rootMargin: "120% 0px" }); io.observe(tab); } else plan.wake();
   window.__triya = { S: S, update: update };
 })();
