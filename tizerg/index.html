@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tizerg, voyages au Sahara depuis Marrakech et Fès | Exemple de site par ilyas codes</title>
+<meta name="description" content="Voyages de 3 à 6 jours vers les dunes de Merzouga. Choisissez la durée, le départ et le mois, voyez chaque jour de route et le prix, puis envoyez la demande sur WhatsApp. Exemple de site par ilyas codes.">
+<meta property="og:title" content="Tizerg, voyages au Sahara">
+<meta property="og:description" content="560 km avant le sable. On s’arrête en route.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/tizerg/images/share.jpg">
+<meta name="theme-color" content="#7fabd9">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="images/l0-m.webp" media="(max-width:760px)">
+<link rel="preload" as="image" href="images/l0.webp" media="(min-width:761px)">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#voyage" data-t="skip">Aller au choix du voyage</a>
+<header class="bar" id="bar">
+  <a class="logo" href="#top">Tizerg</a>
+  <nav aria-label="Principal"><a href="#voyage" data-t="n1">Le voyage</a><a href="#mois" data-t="n2">Quand partir</a><a href="#camp" data-t="n3">Le camp</a></nav>
+  <a class="lang" id="lang" href="?lang=en" hreflang="en" lang="en">English</a>
+</header>
+
+<main id="top">
+<section class="road" id="road" aria-label="De Marrakech à Merzouga">
+  <div class="stage" id="stage">
+    <div class="sky" aria-hidden="true"></div><div class="dusk" id="dusk" aria-hidden="true"></div>
+    <picture class="ly" data-l="4"><source media="(max-width:760px)" srcset="images/l4-m.webp"><img src="images/l4.webp" alt="Dunes de Merzouga, une caravane de quatre dromadaires" decoding="async"></picture>
+    <picture class="ly" data-l="3"><source media="(max-width:760px)" data-srcset="images/l3-m.webp"><img data-src="images/l3.webp" alt="Parois des gorges du Todra et sa rivière" decoding="async"></picture>
+    <picture class="ly" data-l="2"><source media="(max-width:760px)" srcset="images/l2-m.webp"><img src="images/l2.webp" alt="Le village en terre d’Aït Ben Haddou" decoding="async"></picture>
+    <picture class="ly" data-l="1"><source media="(max-width:760px)" srcset="images/l1-m.webp"><img src="images/l1.webp" alt="Les virages du col du Tizi n’Tichka" decoding="async"></picture>
+    <picture class="ly" data-l="0"><source media="(max-width:760px)" srcset="images/l0-m.webp"><img src="images/l0.webp" alt="La Koutoubia et les palmiers de Marrakech" decoding="async" fetchpriority="high"></picture>
+    <div class="intro" id="intro">
+      <h1 data-t="h1">560&nbsp;km<br>avant le&nbsp;sable.</h1>
+      <p data-t="lead">Entre Marrakech et les dunes, il y a un col à 2&nbsp;260&nbsp;m, un village en terre et une gorge. Tizerg vous y conduit, et s’arrête partout.</p>
+      <a class="btn" href="#voyage" data-t="cta">Composer mon voyage</a>
+    </div>
+    <div class="borne" id="borne" aria-hidden="true">
+      <div class="cap"><span id="bRoad">N 9</span></div>
+      <div class="face"><p class="km"><b id="bKm">0</b> km</p><p class="ar" id="bAr" lang="ar" dir="rtl"></p><h2 id="bName"></h2><p class="alt"><span id="bAlt">466</span> m <span data-t="alt">d’altitude</span></p><p class="say" id="bSay"></p></div>
+    </div>
+    <svg class="line" id="line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 560 100"><path id="lineBg"/><path id="lineOn"/></svg><i class="dot" id="dot" aria-hidden="true"></i>
+  </div>
+  <ol class="sr" id="stopsSr"></ol>
+</section>
+
+<section class="plan" id="voyage">
+  <h2 data-t="t1">Combien de jours avez-vous&nbsp;?</h2>
+  <div class="days" role="radiogroup" id="days" aria-label="Nombre de jours"></div>
+  <div class="no" id="no" hidden><p data-t="no">Deux jours, c’est environ 18 heures de voiture pour une nuit sur place. On préfère vous dire non. Avec un jour de plus, ça devient un voyage.</p><button class="btn" id="to3" data-t="to3">Voir 3 jours</button></div>
+  <div id="trip">
+    <div class="ends"><fieldset><legend data-t="from">Départ</legend><div id="from"></div></fieldset><fieldset><legend data-t="back">Retour</legend><div id="back"></div></fieldset></div>
+    <figure class="prof"><svg id="prof" role="img" viewBox="0 0 1200 330"></svg><figcaption id="profCap"></figcaption></figure>
+    <ol class="list" id="list"></ol>
+  </div>
+</section>
+
+<section class="month" id="mois">
+  <div class="mhead"><h2 data-t="t2">En quel mois&nbsp;?</h2><p id="mSay" aria-live="polite"></p></div>
+  <div class="bars" id="bars" role="radiogroup" aria-label="Mois du voyage"></div>
+  <p class="src" data-t="src">Température moyenne l’après-midi à Merzouga (moyennes 1991-2020).</p>
+</section>
+
+<section class="camp" id="camp">
+  <div class="night"><picture><source media="(max-width:760px)" srcset="images/n0-m.webp"><img src="images/n0.webp" loading="lazy" decoding="async" alt="Une tente allumée dans le désert, la nuit"></picture><picture class="off" id="off"><source media="(max-width:760px)" srcset="images/n1-m.webp"><img src="images/n1.webp" loading="lazy" decoding="async" alt=""></picture></div>
+  <div class="ntext"><h2 data-t="t3">Éteignez la tente.</h2><p data-t="t3p">Le premier village est loin. Quand la dernière lampe s’éteint, voilà ce qui reste.</p>
+  <label class="lamp"><span data-t="lamp">Lampe</span><input type="range" id="lamp" min="0" max="100" value="100"></label></div>
+</section>
+
+<section class="sleep">
+  <picture class="cphoto"><img src="images/camp.webp" width="1400" height="934" loading="lazy" decoding="async" alt="Un camp de tentes blanches au pied des dunes"></picture>
+  <div class="opts"><h2 data-t="t4">Votre nuit, votre voiture</h2>
+    <fieldset><legend data-t="oCamp">Au camp</legend><div class="cards" id="oCamp"></div></fieldset>
+    <fieldset><legend data-t="oCar">Sur la route</legend><div class="cards" id="oCar"></div></fieldset>
+  </div>
+</section>
+
+<section class="ask" id="demande">
+  <div class="stone">
+    <div class="cap"><span id="sDays"></span></div>
+    <form class="face" id="form" novalidate>
+      <h2 data-t="t5">On vous attend où&nbsp;?</h2>
+      <dl id="sum"></dl>
+      <div class="ppl"><span data-t="ppl">Voyageurs</span><button type="button" id="less" aria-label="Un voyageur de moins">−</button><output id="n">2</output><button type="button" id="more" aria-label="Un voyageur de plus">+</button></div>
+      <label class="fld"><span data-t="name">Votre prénom</span><input id="name" autocomplete="given-name" aria-describedby="err"></label>
+      <label class="fld"><span data-t="where">Où passer vous prendre (hôtel, riad, gare)</span><input id="where" autocomplete="off"></label>
+      <p class="err" id="err" role="alert"></p>
+      <p class="tot"><b id="tot"></b><span id="per"></span></p>
+      <button class="btn big" type="submit" data-t="send">Envoyer sur WhatsApp</button>
+      <p class="fine" data-t="fine">Rien à payer maintenant. On vous répond avec les dates libres.</p>
+    </form>
+  </div>
+  <div class="faq">
+    <h2 data-t="t6">Avant de partir</h2>
+    <details><summary data-t="q1">Qu’est-ce qui est compris&nbsp;?</summary><p data-t="a1">La voiture, le chauffeur, l’essence, les nuits, les dîners et les petits déjeuners. Les déjeuners, les boissons et l’assurance voyage restent à votre charge.</p></details>
+    <details><summary data-t="q2">Et si je ne veux pas monter sur un dromadaire&nbsp;?</summary><p data-t="a2">On vous emmène au camp en 4x4, ou à pied si le vent est calme. Le prix ne change pas.</p></details>
+    <details><summary data-t="q3">Peut-on venir avec des enfants&nbsp;?</summary><p data-t="a3">Oui. On conseille 4 jours ou plus, pour couper la route, et une voiture privée pour s’arrêter quand il faut.</p></details>
+    <details><summary data-t="q4">Que mettre dans le sac&nbsp;?</summary><p id="bag"></p></details>
+  </div>
+</section>
+</main>
+<footer><p class="logo">Tizerg</p><p data-t="foot">Tizi, le col. Erg, la mer de sable. Tizerg est une agence inventée : le site, les prix et les textes servent d’exemple.</p><p><a href="../" data-t="by">Site réalisé par ilyas codes</a></p></footer>
+<div class="dock" id="dock"><span id="dockT" aria-live="polite"></span><a class="btn" href="#demande" data-t="dock">Demander</a></div>
+<noscript><style>.ly[data-l="4"]{transform:translate(-50%,45vh)}.borne,.line,.dot,.dock{display:none}.road{height:100vh}</style></noscript>
+<script src="js/config.js" defer></script><script src="js/text.js" defer></script><script src="js/road.js" defer></script><script src="js/main.js" defer></script>
+</body>
+</html>
