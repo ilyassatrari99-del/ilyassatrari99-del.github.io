@@ -1,0 +1,163 @@
+/* Black lacquer, rice and salmon, with the red of the restaurant's sign for actions */
+:root{color-scheme:light;--salmon:#ff8460;--rice:#fff;--nori:#1a1211;--ink:#1c1412;--ginger:#ffdcd3;--hot:#d3202a;--soft:#64544f;--line:#e8dedb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--rice);color:var(--ink);font:500 17px/1.5 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+h1,h2,footer strong,.brand{font-family:'Dela Gothic One','Arial Black',sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5.4vw,64px)}
+h3{font-size:24px;line-height:1.2;margin:0}
+p{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #1c5fd6;outline-offset:3px}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:fixed;z-index:20;top:8px;left:8px;background:#fff;padding:12px}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:0;border-radius:99px;background:var(--nori);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.button:hover{background:#43302b}
+.button.light{background:#fff;color:var(--ink)}.button.light:hover{background:var(--ginger)}
+.button.hot{background:var(--hot);color:#fff}.button.hot:hover{background:#b01720}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+.demo{position:relative;z-index:5;background:var(--nori);color:#fff;font-size:14px;text-align:center;padding:7px 16px}
+
+.bar{height:68px;margin-bottom:-68px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:10px max(20px,calc(50vw - 620px));background:#fff}
+.brand{font-size:22px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.brand img,footer img{display:block;height:48px;width:auto}
+.badge{margin:0 auto 0 -14px;background:var(--hot);color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:3px 11px}.badge[hidden],.note[hidden]{display:none}.brand:has(+.badge:not([hidden])){margin-right:0}
+.note{background:#ffdcd3;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+.bar nav{display:flex;gap:24px}.bar nav a,footer a{text-decoration:none;font-weight:700;padding:10px 0}.bar nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px}
+
+.belt{position:relative;background:var(--nori);border-top:10px solid #0b0605;padding-bottom:6px}
+.track{display:flex;align-items:flex-start;gap:4px;overflow-x:auto;scrollbar-width:none;padding:18px 0 8px;background:repeating-linear-gradient(90deg,#251a18 0 118px,#1a1211 118px 122px) local}
+.track::-webkit-scrollbar{display:none}
+.dish{flex:none;width:188px;border:0;background:none;color:#fff;padding:6px 6px 12px;text-align:center;line-height:1.3;position:relative}
+.dish svg{width:164px;margin:0 auto 8px;transition:transform .2s}
+.dish:hover svg{transform:translateY(-8px)}.dish:active svg{transform:scale(.94)}
+.dish b,.dish span{display:block}.dish i{position:absolute;top:6px;right:16px;min-width:32px;height:32px;padding:0 8px;border-radius:99px;background:var(--hot);color:#fff;font:700 17px/32px 'Zen Kaku Gothic New',sans-serif}
+.pause{display:block;margin:2px auto 6px;min-height:44px;padding:0 16px;background:none;border:0;color:#fff;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+
+.menu{padding:clamp(56px,8vw,104px) 0 clamp(56px,7vw,96px)}
+.menuhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+.search{flex:0 1 380px}
+input:not([type=radio]){width:100%;min-height:52px;padding:10px 20px;border:2px solid var(--nori);border-radius:99px;background:#fff}
+input::placeholder{color:#5f716b;opacity:1}
+.tabs{position:sticky;top:68px;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:24px 0 32px;padding:10px max(20px,calc(50vw - 620px));background:#fff}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:var(--ginger);font-weight:700}
+.tabs button:not([aria-pressed=true]):hover{background:#ffc7b8}.tabs [aria-pressed=true]{background:var(--nori);color:#fff}
+.listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;margin-bottom:24px}
+.listhead small{font-size:17px;font-weight:500;color:var(--soft);margin-left:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:15px}
+.legend li{display:flex;align-items:center;gap:7px}.legend span{width:18px;height:18px;border:5px solid;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:40px 24px}
+.item{display:grid;grid-template-rows:auto auto 1fr auto;align-content:start}
+.item svg{width:100%;max-width:220px;margin:0 auto 12px}
+.photo{display:grid;place-items:center;width:100%;max-width:210px;aspect-ratio:1;border-radius:50%;border:9px solid;background:#fff;overflow:hidden;margin:0 auto 12px}
+.photo img{width:88%;height:72%;object-fit:contain}.photo.full img{width:103%;height:103%;object-fit:cover}
+.dish .photo{display:grid;width:164px;margin-bottom:8px;transition:transform .2s}.dish:hover .photo{transform:translateY(-8px)}
+.thumb{flex:none;width:92px;height:68px;object-fit:contain}
+.facade{display:block;width:100%;height:clamp(200px,30vw,430px);object-fit:cover}
+.item h4,.row h4{margin:0;font-size:19px;line-height:1.25}
+.item p,.row p{color:var(--soft);font-size:16px;line-height:1.4}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.price{font-weight:700;font-size:19px;white-space:nowrap}
+.step{display:inline-flex;align-items:center;border-radius:99px;background:var(--ginger)}
+.step button{width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:22px;font-weight:700;line-height:1}
+.step button:hover{background:#ffc7b8}.step output{min-width:22px;text-align:center;font-weight:700}
+.step.on{background:var(--hot);color:#fff}.step.on button:hover{background:#b01720}
+.rows{columns:2;column-gap:64px}
+.row{break-inside:avoid;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .one,.variant{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.one>div{flex:1}.variant span:first-child{flex:1}.variant{min-height:48px}
+.row h4+.variant,.row p+.variant{margin-top:4px}
+.note{margin-top:36px;color:var(--soft);font-size:15px}
+.empty{padding:32px 0;font-size:19px}
+
+.party{background:var(--nori);color:#fff;padding:clamp(56px,8vw,104px) 0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+.people,.grade{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.people button{flex:1 0 84px;min-height:72px;border:0;border-radius:18px;background:#3a2824;color:#fff;font-size:21px;font-weight:700}
+.grade{gap:0;width:fit-content;border-radius:99px;background:#3a2824;margin-top:14px}
+.grade button{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:none;color:#fff;font-weight:700}
+.party [aria-pressed=true]{background:var(--salmon);color:var(--ink)}
+.figure{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:28px 0 20px;font-size:26px;font-weight:700}
+.figure b{font:400 clamp(44px,6vw,72px)/1 'Dela Gothic One',sans-serif}
+
+.visit{background:var(--ginger);padding-bottom:clamp(56px,8vw,104px)}.visit .split{padding-top:clamp(40px,6vw,80px)}
+.visit .split{align-items:start}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 28px;font-size:20px}dt{color:var(--soft)}dd{margin:0;font-weight:700}
+footer{background:#fff;padding:32px 0 96px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 28px}
+footer strong{font-size:26px}footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.float{position:fixed;z-index:6;right:20px;bottom:20px;box-shadow:0 4px 18px #1c141255}
+
+dialog{border:0;padding:24px;width:min(480px,100%);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;background:#fff;color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#1c141299}
+.carthead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.carthead h2{font-size:28px}
+dialog .button.light{background:var(--ginger)}
+.line{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.line div:first-child{flex:1;line-height:1.3}
+#order{display:grid;gap:14px;margin-top:20px}
+#order>label{font-weight:700}#order>label input{margin-top:4px;font-weight:500;border-radius:14px}
+.modes{border:0;padding:0;margin:0}.modes legend{font-weight:700;margin-bottom:6px;padding:0}
+.modes{display:flex;flex-wrap:wrap;gap:6px}.modes input{position:absolute;opacity:0}
+.modes span{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--ginger);font-weight:700;cursor:pointer}
+.modes :checked+span{background:var(--nori);color:#fff}.modes :focus-visible+span{outline:3px solid #1c5fd6;outline-offset:3px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}.total b{font-size:28px}
+#order .acts{margin:0}#order .acts>*{flex:1}
+
+@media(max-width:820px){
+  .bar{gap:12px;padding-block:8px;height:64px;margin-bottom:-64px}.bar nav{display:none}
+  .split{grid-template-columns:minmax(0,1fr)}.rows{columns:1}
+  .tabs{top:64px}
+}
+@media(max-width:560px){
+  
+  .search{flex-basis:100%}
+  .dish{width:156px}.dish svg,.dish .photo{width:136px}.brand img{height:32px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .item{grid-template:"p h" auto "p i" 1fr "p b" auto/108px minmax(0,1fr);column-gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .item svg,.photo{grid-area:p;margin:0;align-self:center}.item h4{grid-area:h}.item p{grid-area:i}.buy{grid-area:b;margin-top:4px}
+  dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (max-width:480px){.bar{gap:10px}.badge{margin-left:0;font-size:13px;padding:2px 8px}.brand:has(+.badge:not([hidden])) img{height:25px}.bar .button{padding-inline:14px}}
+
+@media(max-width:820px){.badge{margin-left:0}}
+
+/* ---- Opening: the turning table ---- */
+.story{position:relative;background:#17100e;color:#fff;margin-top:0}
+.stage{--bg:#a81420;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.stage.dragging{cursor:grabbing}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 62% at 50% 52%,#ffffff3d,#fff0 70%),linear-gradient(#0000 60%,#0006)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.word{position:absolute;left:0;right:0;top:11svh;margin:0;text-align:center;white-space:nowrap;color:#fff5ea;font-size:min(calc(88vw / (var(--all) * .8)),46svh);line-height:1;letter-spacing:-.02em;will-change:transform}
+.word .w{display:inline-block}.word .l{display:inline-block;animation:letter .7s calc(var(--k)*38ms) cubic-bezier(.2,.9,.25,1) both}.word.still .l{animation:none}
+@keyframes letter{from{transform:translateY(.7em) rotate(7deg);opacity:0}}
+.hero{position:absolute;inset:auto 0 var(--lift,0px);padding:0 max(20px,calc(50vw - 620px)) 30px;display:flex;justify-content:space-between;align-items:end;gap:24px}
+.card{max-width:390px}.card h2{font-size:clamp(26px,2.5vw,34px);line-height:1.1}.card p{margin-top:8px;font-size:17px}
+.buyline{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}.card .buyline{margin-top:16px}.cost{font:400 28px/1 'Dela Gothic One',sans-serif;white-space:nowrap}
+.button.white{background:#fff;color:var(--ink);min-width:116px}.button.white:hover{background:var(--ginger)}.button.white:active{transform:scale(.96)}
+.plain{color:#fff;font-weight:700;text-underline-offset:5px;padding:12px 0}
+.turn{display:flex;align-items:center;gap:6px}.turn>button{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:#0004;color:#fff}.turn>button:hover{background:#0007}
+.thumbs{display:flex;gap:2px}.thumbs button{width:62px;height:54px;padding:3px;border:0;border-radius:14px;background:none;opacity:.72;transition:transform .25s,opacity .25s}
+.thumbs img{width:100%;height:100%;object-fit:contain;pointer-events:none}.thumbs button:hover{opacity:1}.thumbs [aria-pressed=true]{opacity:1;background:#0003;transform:translateY(-4px)}
+.credit{position:absolute;right:max(20px,calc(50vw - 620px));bottom:calc(var(--lift,0px) + 8px);font-size:13px;line-height:1.3;color:#fffc}
+.space{height:35svh}.bite{position:relative;height:130svh;display:flex;align-items:center;padding-inline:max(20px,calc(50vw - 620px));pointer-events:none}
+.bite.right{justify-content:flex-end}.say{max-width:460px}.say h2{font-size:clamp(44px,5.4vw,76px)}.say p{font-size:20px;margin-top:16px}.say .buyline{margin-top:22px}.say button{pointer-events:auto}
+.bar.clear{background:none;color:#fff;box-shadow:none}.bar.clear .button{box-shadow:0 0 0 1px #fff5}.credit{z-index:1}.bar.clear .brand img{filter:brightness(0) invert(1)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--dusk,0);background:linear-gradient(#0000 48%,#000b 68%)}
+.flat #scene,.flat .space{display:none}.flat #flat{display:block!important;position:absolute;left:50%;top:54%;width:min(78vw,820px);max-height:64svh;object-fit:contain;transform:translate(-50%,-50%)}.flat .bite{height:auto;padding-block:48px}.flat .stage{position:relative}
+#plateaux{overflow-x:clip}.board{margin:0;perspective:1300px}.lazy img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 22px #0009)}.board figcaption{margin-top:10px;font-size:14px;color:#e8dedb;text-align:center}
+@media(max-width:820px){
+  .word{top:84px;font-size:min(calc(92vw / (var(--n) * .8)),17svh)}.word.two .w{display:block}
+  .item:not(:has(.photo)){grid-template:"h" auto "i" 1fr "b" auto/minmax(0,1fr)}
+  .card .cost{font-size:25px}.card .button.white{min-width:100px;padding-inline:20px}.card .buyline{gap:8px 14px}
+  .hero{display:block;padding-bottom:34px}.card{max-width:none}.card h2{font-size:25px}.card p{font-size:16px;margin-top:4px}.card .buyline{margin-top:10px}.turn{margin-top:10px;justify-content:space-between}.thumbs{flex:1;justify-content:center;gap:0}.thumbs button{flex:0 1 48px;min-width:0;height:44px;border-radius:10px}
+  .credit{right:auto;left:20px}
+  .bite,.bite.right{align-items:end;justify-content:start;height:120svh;padding-bottom:26svh}.say h2{font-size:42px}.say p{font-size:18px;margin-top:8px}.say .buyline{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.word .l{animation:none}}
+.opening #float{display:none}

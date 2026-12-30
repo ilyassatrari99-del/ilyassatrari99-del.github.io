@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposition de site, Tokyo Sushi (démo)</title>
+<meta name="claude:search" content="Démonstration de site web proposée à un restaurant japonais, pas le site officiel. Un bateau de sushis en photo plein écran, la carte avec photos et prix à confirmer, et une commande d’essai. Demo restaurant website, full-screen sushi photography, menu.">
+<meta name="description" content="Démonstration : proposition de site pour Tokyo Sushi, par Ilyas. Ce n’est pas le site officiel du restaurant.">
+<meta name="robots" content="noindex"><!-- Remove this line when the restaurant approves the site -->
+<meta name="theme-color" content="#0b0605">
+<meta property="og:title" content="Proposition de site, Tokyo Sushi (démo)">
+<meta property="og:description" content="Démonstration par Ilyas. Ce n’est pas le site officiel du restaurant.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2317362d'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23fff'/%3E%3Crect x='9' y='10' width='14' height='12' rx='4' fill='%23ff7440'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#carte">Aller à la carte</a>
+<p class="demo" id="demo" hidden>Proposition de site pour Tokyo Sushi, par Ilyas. Ce n’est pas le site officiel, les prix sont à confirmer.</p>
+
+<header class="bar">
+  <a class="brand" id="brand" href="#top">Tokyo Sushi</a><span class="badge" data-demo hidden>Démo</span>
+  <nav aria-label="Principal"><a href="#carte">Carte</a><a href="#plateaux">Plateaux</a><a href="#venir">Venir</a></nav>
+  <button type="button" class="button" data-open>Ma commande <span class="count" data-count>0</span></button>
+</header>
+
+<main id="top">
+  <section class="story" id="story">
+    <div class="stage" id="stage">
+      <h1 class="word" id="word" data-home="Tokyo Sushi" aria-label="Tokyo Sushi">Tokyo Sushi</h1>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <img id="flat" alt="" hidden>
+      <div class="hero" id="hero" role="group" aria-label="Les plats à la une">
+        <div class="card" aria-live="polite"><h2 id="dish"></h2><p id="dishText"></p>
+          <p class="buyline"><span class="cost" id="dishPrice"></span><button type="button" class="button white" id="dishAdd">Ajouter</button><a class="plain" href="#carte">Voir la carte</a></p></div>
+        <div class="turn"><button type="button" id="prev" aria-label="Plat précédent"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><div class="thumbs" id="thumbs"></div><button type="button" id="next" aria-label="Plat suivant"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></div>
+      </div>
+      <p class="credit">Photos d’ambiance.</p>
+    </div>
+    <div class="space" aria-hidden="true"></div>
+    <div class="bite right"><div class="say"><h2>Nigiri saumon</h2><p>Une bouchée de riz, une tranche de saumon.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="nigiri/Saumon" aria-label="Ajouter Nigiri saumon">Ajouter</button></p></div></div>
+    <div class="bite left"><div class="say"><h2>Œufs de saumon</h2><p>Ils éclatent sous la dent, l’algue croque autour.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="maki/Œufs de saumon" aria-label="Ajouter Maki œufs de saumon">Ajouter</button></p></div></div>
+    <div class="bite right"><div class="say"><h2>Futomaki</h2><p>Le gros rouleau : saumon, avocat, surimi, cheese et tobiko.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="speciaux/Futomaki" aria-label="Ajouter Futomaki">Ajouter</button></p></div></div>
+    <div class="bite left"><div class="say"><h2>Saumon braisé</h2><p>Passé à la flamme, puis une goutte de sauce soja.</p><p class="buyline"><span class="cost"></span><button type="button" class="button white" data-bite="nigiri/Saumon braisé" aria-label="Ajouter Nigiri saumon braisé">Ajouter</button></p></div></div>
+  </section>
+
+  <section class="belt" aria-label="Sélection">
+      <div class="track" id="belt" tabindex="0" role="group" aria-label="Tapis roulant de sushis"></div>
+      <button type="button" class="pause" id="pause">Arrêter le tapis</button>
+  </section>
+
+  <section class="menu" id="carte">
+    <div class="wrap">
+      <div class="menuhead">
+        <h2>La carte</h2>
+        <label class="search"><span class="sr">Chercher un plat ou un ingrédient</span><input id="search" type="search" placeholder="Saumon, mangue, pad thaï…" autocomplete="off"></label>
+      </div>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Catégories"></div>
+    <div class="wrap">
+      <div class="listhead"><h3 id="listTitle"></h3><ul class="legend" id="legend" aria-label="La couleur de l’assiette indique le prix"></ul></div>
+      <div id="list" aria-live="polite"></div>
+      <p class="note">Photos et prix de la carte du restaurant. Prix en dirhams.</p>
+    </div>
+  </section>
+
+  <section class="party" id="plateaux">
+    <div class="wrap split">
+      <div>
+        <h2>Combien êtes-vous&nbsp;?</h2>
+        <div class="people" id="people" role="group" aria-label="Nombre de personnes"></div>
+        <div class="grade" role="group" aria-label="Gamme"><button type="button" data-grade="classic" aria-pressed="true">Classic</button><button type="button" data-grade="premium" aria-pressed="false">Premium</button></div>
+        <p class="figure"><b id="platterPieces"></b> <span id="platterPrice"></span></p>
+        <button type="button" class="button hot" id="addPlatter">Ajouter ce plateau</button>
+      </div>
+      <figure class="board"><div class="lazy" id="lazy"><img src="images/3d/plateau.webp" width="1200" height="1200" loading="lazy" alt="Grand plateau rond de sushi, sashimi et rolls"></div><figcaption>Photo d’ambiance, la composition est à confirmer avec le restaurant.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="visit" id="venir">
+    <img class="facade" src="images/facade.jpg" alt="L’enseigne de Tokyo Sushi, le soir" loading="lazy" width="1540" height="450">
+    <div class="wrap split">
+      <h2 id="landmark"></h2>
+      <div>
+        <dl><dt>Adresse</dt><dd id="address"></dd><dt>Horaires</dt><dd id="hours"></dd><dt>Téléphone</dt><dd><a data-tel href="tel:" id="phone"></a></dd></dl>
+        <p class="acts"><a class="button" id="map" target="_blank" rel="noopener">Ouvrir dans Google Maps</a><a class="button light" data-tel href="tel:">Réserver par téléphone</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><strong id="footBrand">Tokyo Sushi</strong><nav aria-label="Pied de page"><a href="#carte">Carte</a><a href="#plateaux">Plateaux</a><a href="#venir">Venir</a></nav></div></footer>
+
+<button type="button" class="button hot float" data-open id="float" hidden>Ma commande <span data-count>0</span> <span id="floatTotal"></span></button>
+
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="carthead"><h2 id="cartTitle">Ma commande</h2><button type="button" class="button light" id="closeCart">Fermer</button></div>
+  <div id="lines"></div>
+  <form id="order">
+    <fieldset class="modes"><legend>Comment souhaitez-vous manger&nbsp;?</legend>
+      <label><input type="radio" name="mode" value="À emporter" checked><span>À emporter</span></label><label><input type="radio" name="mode" value="Livraison"><span>Livraison</span></label><label><input type="radio" name="mode" value="Sur place"><span>Sur place</span></label></fieldset>
+    <label>Votre nom<input id="cname" autocomplete="name" required></label>
+    <label id="addrRow" hidden>Adresse de livraison<input id="caddr" autocomplete="street-address"></label>
+    <label>Remarque (facultatif)<input id="cnote" placeholder="Allergie, heure souhaitée…"></label>
+    <p class="total">Total <b id="total"></b></p>
+    <p class="note" data-demo hidden>Démonstration : le restaurant ne reçoit pas cette commande.</p>
+    <button type="submit" class="button hot">Envoyer sur WhatsApp</button>
+    <div class="acts"><button type="button" class="button light" id="copy">Copier la commande</button><a class="button light" data-tel href="tel:">Appeler</a></div>
+    <p class="status" id="status" role="status"></p>
+  </form>
+</dialog>
+<script src="js/config.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/relief.js"></script>
+<script src="js/table.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
