@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mèche &amp; Laque, coiffure et onglerie</title>
-<meta name="description" content="Cinq formes d’ongles et huit modèles de la saison à essayer sur de vraies mains, cinq coupes de cheveux, réservation sur WhatsApp.">
-<meta name="theme-color" content="#03170f">
+<meta name="description" content="Essayez huit modèles de vernis sur une vraie main, choisissez la forme de vos ongles et votre coupe, réservez sur WhatsApp.">
+<meta name="theme-color" content="#7d0a22">
 <meta property="og:title" content="Mèche &amp; Laque, coiffure et onglerie">
-<meta property="og:description" content="Essayez la forme et le modèle, choisissez votre coupe, réservez sur WhatsApp.">
+<meta property="og:description" content="De la racine au bout des ongles. Essayez, choisissez, réservez sur WhatsApp.">
 <meta property="og:image" content="https://ilyassatrari99-del.github.io/meche-laque/images/share.jpg">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
-<a class="skip" href="#cheveux" data-t="skip">Aller aux coupes</a>
+<a class="skip" href="#tarifs" data-t="skip">Aller aux tarifs</a>
 
-<header class="top">
-  <a class="mark" href="#accueil">Mèche <i>&amp;</i> Laque</a>
+<header class="top" id="top">
+  <a class="mark" href="#accueil">Mèche &amp; Laque</a>
   <nav aria-label="Menu"><a href="#ongles" data-t="nav1">Ongles</a><a href="#cheveux" data-t="nav2">Cheveux</a><a href="#tarifs" data-t="nav3">Tarifs</a></nav>
   <button class="lang" id="lang" type="button" lang="en">English</button>
   <a class="btn small" href="#visite"><span data-t="book">Réserver</span><b class="count" id="count" hidden></b></a>
@@ -27,91 +28,85 @@
   <section class="scene" id="accueil">
     <span class="jump" id="ongles"></span>
     <div class="stage" id="stage">
-      <h1 class="giant" id="giant" data-t="h1"><span>Jusqu’au bout des</span> <b>ongles</b></h1>
-      <img class="poster" id="poster" src="images/hero-flat.webp" width="900" height="1125" fetchpriority="high" data-alt="aHero" alt="Une femme aux longs cheveux blonds, les mains près du visage, les ongles vernis">
-      <img class="poster hand" id="handImg" hidden alt="">
+      <div class="room" id="room"></div>
+      <img class="poster flip" id="poster" src="images/p142-m.webp" width="1000" height="1500" fetchpriority="high" data-alt="aHero" alt="Une femme au carré argenté, les doigts au bord des lèvres, les ongles laqués rouge cerise">
+      <img class="poster" id="poster2" src="images/p144-m.webp" width="1000" height="1500" alt="">
       <canvas id="gl" aria-hidden="true"></canvas>
 
-      <div class="words hello" id="hello">
-        <p data-t="lead">Onglerie et coiffure dans le même fauteuil, à&nbsp;Oujda.</p>
-        <a class="btn" href="#ongles" data-t="try">Essayer les modèles</a>
+      <div class="hello" id="hello">
+        <h1 data-t="h1"><span>De la racine</span> <em>au bout des ongles</em></h1>
+        <p data-t="lead">Coiffure et onglerie dans le même fauteuil, à&nbsp;Oujda.</p>
+        <a class="btn" href="#ongles" data-t="try">Essayer les vernis</a>
       </div>
 
-      <div class="words try" id="try">
-        <h2 data-t="hTry">Tournez, essayez.</h2>
-        <div class="shapes" id="shapes" role="radiogroup" data-label="aShapes" aria-label="Forme des ongles"></div>
-        <div class="tips" id="tips" role="radiogroup" data-label="aTips" aria-label="Modèle"></div>
+      <div class="try" id="try">
+        <h2 data-t="hTry"><span>Lequel</span> <em>vous va ?</em></h2>
+        <div class="tips" id="tips" role="radiogroup" data-label="aTips" aria-label="Modèle de vernis"></div>
         <div class="named" aria-live="polite"><strong id="shName"></strong><span id="shMeta"></span></div>
         <button class="btn" type="button" id="keepNail"></button>
       </div>
     </div>
   </section>
 
-  <section class="hair" id="cheveux">
-    <div class="wrap">
-      <div class="say">
-        <h2 data-t="hHair">Montrez-nous où couper.</h2>
-        <p data-t="sHair">Tirez le trait à la hauteur que vous voulez.</p>
-        <div class="cutnames" id="cutNames" role="radiogroup" data-label="aCuts" aria-label="Longueur de coupe"></div>
-        <p class="about" id="cutAbout" aria-live="polite"></p>
-        <button class="btn" type="button" id="keepCut"></button>
-      </div>
-      <div class="chair" id="chair">
-        <div class="faces" id="faces"></div>
-        <canvas id="glHair" aria-hidden="true"></canvas>
-        <div class="line" id="line"><button type="button" class="grip" id="grip" role="slider" aria-orientation="vertical" aria-valuemin="1">
-          <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="11" r="5"/><circle cx="10" cy="29" r="5"/><path d="M14.5 14 35 28M14.5 26 35 12"/></svg></button></div>
-      </div>
+  <section class="forms" id="formes">
+    <h2 data-t="hForm"><span>Et la forme</span> <em>de vos ongles ?</em></h2>
+    <div class="row5">
+      <canvas id="glNails" aria-hidden="true"></canvas>
+      <div class="shapes" id="shapes" role="radiogroup" data-label="aShapes" aria-label="Forme des ongles"></div>
     </div>
   </section>
 
-  <section class="both" id="tarifs">
-    <div class="wrap">
-      <h2 data-t="hBoth">Vos mains et vos cheveux, en même temps.</h2>
-      <p class="intro" data-t="sBoth">Deux personnes s’occupent de vous. Touchez une ligne pour l’ajouter à votre visite.</p>
-      <div class="tracks" id="tracks" aria-live="polite"></div>
-      <div class="lists">
-        <div><h3 data-t="lNails">Ongles</h3><ul id="exNails"></ul></div>
-        <div><h3 data-t="lHair">Cheveux</h3><ul id="exHair"></ul></div>
+  <section class="both" id="ensemble">
+    <h2><span data-t="b1">Ongles</span><em data-t="b2">&amp; cheveux</em></h2>
+    <figure class="mirror"><img src="images/mirror.webp" srcset="images/mirror-m.webp 760w, images/mirror.webp 1300w" sizes="(max-width:760px) 80vw, 36vw" width="1300" height="1950" loading="lazy" data-alt="aMirror" alt="La même femme de face, dans un miroir en arche"></figure>
+    <div class="together"><p data-t="tog">Deux personnes s’occupent de vous, en même temps.</p><p class="clock" id="clock" aria-live="polite"></p></div>
+  </section>
+
+  <section class="hair" id="cheveux">
+    <div class="book5" id="looks">
+      <h2 class="sr" data-t="nav2">Cheveux</h2>
+      <div class="pages" id="pages" aria-hidden="true"></div>
+      <div class="cutline" id="cutline" aria-hidden="true"><svg viewBox="0 0 40 40" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="11" r="5"/><circle cx="9" cy="29" r="5"/><path d="M13.500 14 37 28M13.500 26 37 12"/></svg></div>
+      <div class="info" id="info">
+        <div aria-live="polite"><strong id="cutName"></strong><p id="cutAbout"></p></div>
+        <button class="btn" type="button" id="keepCut"></button>
       </div>
+      <div class="cutnames" id="cutNames" role="radiogroup" data-label="aCuts" aria-label="Coupe de cheveux"></div>
+    </div>
+  </section>
+
+  <section class="prices" id="tarifs">
+    <div class="ptop"><h2 data-t="hPrice"><span>Tarifs</span> <em>&amp; petits plus</em></h2><p class="sum" id="sum" aria-live="polite"></p></div>
+    <div class="lists">
+      <div><h3 data-t="lNails">Ongles</h3><ul id="exNails"></ul></div>
+      <div><h3 data-t="lHair">Cheveux</h3><ul id="exHair"></ul></div>
     </div>
   </section>
 
   <section class="book" id="visite">
     <h2 class="sr" data-t="hVisit">Votre visite</h2>
-    <div class="when left" aria-hidden="true"><span id="bigDay"></span></div>
-    <div class="when right" aria-hidden="true"><span id="bigHour"></span></div>
+    <p class="when left" aria-hidden="true" id="bigDay"></p>
+    <p class="when right" aria-hidden="true" id="bigHour"></p>
     <div class="held">
       <div class="screen" id="screen"></div>
       <img src="images/phone.webp" width="1200" height="1300" loading="lazy" alt="">
       <canvas id="nailsPhone" aria-hidden="true"></canvas>
     </div>
   </section>
-
-  <section class="fan" id="photos">
-    <h2 data-t="hFan">Venez avec une photo, ou prenez une des nôtres.</h2>
-    <div class="deck" id="deck"></div>
-    <div class="deckbar">
-      <button type="button" class="round" id="prev"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <p id="lookName" aria-live="polite"></p>
-      <button type="button" class="round" id="next"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
-    <button class="btn" type="button" id="keepLook"></button>
-  </section>
 </main>
 
 <footer>
-  <p class="big">Mèche <i>&amp;</i> Laque</p>
+  <p class="big">Mèche &amp; Laque</p>
   <dl>
     <div><dt data-t="where">Adresse</dt><dd id="addr"></dd></div>
     <div><dt data-t="hours">Horaires</dt><dd data-t="hoursv">Du mardi au dimanche, de 10 h à 20 h<br>Fermé le lundi</dd></div>
     <div><dt data-t="demo">Site d’exemple</dt><dd data-t="demov">Salon et prix inventés, photos de Pexels.<br>Réalisé par ilyas codes.</dd></div>
   </dl>
 </footer>
-<script src="js/config.js?v=3"></script>
-<script src="js/varnish.js?v=3"></script>
-<script src="js/relief.js?v=3"></script>
-<script src="js/scene.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/varnish.js?v=4"></script>
+<script src="js/relief.js?v=4"></script>
+<script src="js/scene.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>
