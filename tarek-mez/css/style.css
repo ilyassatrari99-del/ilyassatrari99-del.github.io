@@ -1,0 +1,114 @@
+/* Tarek Mez: the logo's own black, white, brush and double ring. No other colour. */
+@font-face { font-family: Brush; src: url(../fonts/display.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Text; src: url(../fonts/text.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: #000; font: 500 1.0625rem/1.5 Text, system-ui, sans-serif; overflow-x: clip; }
+h2, .phrase, .row .n, .row b, .tel { font-family: Brush, cursive; font-weight: 400; }
+h2 { font-size: clamp(2.9rem, 11vw, 6rem); line-height: .95; text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; touch-action: manipulation; }
+ul { list-style: none; padding: 0; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: 1rem; top: -5rem; background: #000; color: #fff; padding: .75rem 1rem; z-index: 9; }
+.skip:focus { top: 1rem; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.wrap { width: min(100% - 2.5rem, 66rem); margin-inline: auto; }
+.notice { position: absolute; inset: 0 0 auto; z-index: 2; font-size: .8125rem; line-height: 1.35; text-align: center; padding: .5rem 1.25rem; }
+.fine { font-size: .875rem; margin-top: 1.25rem; }
+
+/* Button with the logo's ring around it */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.6rem; border-radius: 9rem; background: #000; color: #fff; font-weight: 700; text-decoration: none; margin: 5px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000; transition: box-shadow .18s; }
+.btn:hover { box-shadow: 0 0 0 5px #fff, 0 0 0 7px #000; }
+.btn.inv { background: #fff; color: #000; box-shadow: 0 0 0 3px #000, 0 0 0 5px #fff; }
+.btn.inv:hover { box-shadow: 0 0 0 5px #000, 0 0 0 7px #fff; }
+
+/* Opening */
+.film { height: 300vh; height: 300svh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 30rem; overflow: hidden; background: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.stage.ready { cursor: pointer; }
+.heads, .ring, .mou { position: absolute; }
+.heads { opacity: 0; }
+.heads img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; visibility: hidden; }
+.heads img.on { visibility: visible; }
+.ring, .mou { left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ring { will-change: transform; }
+.mou { will-change: transform, opacity; }
+.mou.snap path { animation: snap .2s cubic-bezier(.2, 1.4, .5, 1); transform-origin: 488px 668px; }
+.mou.melt { transition: opacity .5s; }
+@keyframes snap { from { transform: scale(.4); } }
+.intro { position: absolute; inset: auto 0 0; padding: 0 1.25rem max(2rem, env(safe-area-inset-bottom)); text-align: center; }
+.intro p { font-weight: 600; margin-bottom: .75rem; }
+.panel { position: absolute; inset: auto 0 0; background: #000; color: #fff; padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); transform: translateY(101%); cursor: default; }
+.pick { display: flex; gap: .9rem; justify-content: center; }
+.pick button { width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 50%; border: 2px solid #000; }
+.pick img { width: 100%; height: 100%; border-radius: 50%; }
+.pick [aria-pressed=true] { box-shadow: 0 0 0 3px #fff; }
+.look { text-align: center; }
+.look h2 { font-size: clamp(1.75rem, 7.4vw, 2.75rem); margin: .8rem 0 .7rem; }
+
+/* Prices: a chosen line is painted over with the brush */
+.prices { padding: clamp(4.5rem, 12vw, 8rem) 0 clamp(4rem, 10vw, 7rem); }
+.menu { margin-top: clamp(1.5rem, 4vw, 3rem); }
+.row { position: relative; isolation: isolate; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; text-align: left; padding: .7rem 1.1rem .8rem; min-height: 4.5rem; }
+.row::before { content: ""; position: absolute; z-index: -1; inset: 2px -4px; background: url(../images/stroke.svg?v=1) center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); transition: clip-path .38s cubic-bezier(.5, 0, .2, 1); }
+.row[aria-pressed=true]::before { clip-path: inset(0); }
+.row .n { font-size: clamp(1.75rem, 7vw, 3.25rem); line-height: 1; }
+.row b { font-size: clamp(1.75rem, 7vw, 3.25rem); line-height: 1; grid-row: 1 / 3; grid-column: 2; white-space: nowrap; }
+.row small { font-size: .9375rem; }
+.row > * { transition: color .2s .08s; }
+.row[aria-pressed=true] > * { color: #fff; }
+.sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.75rem; padding-inline: 1.1rem; font-weight: 600; }
+.prices .fine { padding-inline: 1.1rem; }
+
+/* Booking sentence */
+.book { background: #000; color: #fff; padding: clamp(4rem, 10vw, 7rem) 0; }
+.phrase { font-size: clamp(2.1rem, 8.6vw, 4.5rem); line-height: 1.22; text-wrap: pretty; }
+.blank { display: inline; font: inherit; text-align: left; padding: 0 .06em; text-decoration: underline dashed 3px; text-underline-offset: .22em; }
+.blank.full { text-decoration-style: solid; }
+.blank[aria-expanded=true] { background: #fff; color: #000; text-decoration: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tray { display: flex; flex-wrap: wrap; gap: .6rem; margin: 2rem 0 2.25rem; min-height: 7.5rem; align-content: flex-start; }
+.opt { min-height: 3rem; padding: .4rem 1.1rem; border: 2px solid #fff; border-radius: 9rem; font-weight: 600; display: inline-flex; align-items: center; gap: .6rem; }
+.opt::first-letter { text-transform: uppercase; }
+.opt small { font-size: .875rem; font-weight: 500; }
+.opt[aria-pressed=true] { background: #fff; color: #000; }
+.opt:disabled { opacity: .4; cursor: not-allowed; }
+.t-time .opt { padding-inline: .9rem; }
+.t-who { display: block; }
+.t-who label { display: block; margin-bottom: .4rem; font-weight: 600; }
+.t-who input { width: min(100%, 26rem); min-height: 3.5rem; background: #fff; color: #000; border: 0; border-radius: 9rem; padding: 0 1.4rem; font-size: 1.25rem; }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.send p { flex: 1 1 14rem; }
+
+/* Place */
+.place { padding: clamp(4rem, 10vw, 7rem) 0; }
+.grid { display: grid; gap: 2.5rem 5rem; align-items: center; }
+.grid > img { width: min(70vw, 24rem); height: auto; margin-inline: auto; }
+.week { margin: 1.5rem 0 1.75rem; max-width: 26rem; }
+.week li { display: flex; justify-content: space-between; padding: .38rem 0; }
+.week [aria-current] { font-weight: 800; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.tel { font-size: 1.9rem; padding: .3rem 0; }
+footer { font-size: .875rem; padding-bottom: 2.5rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem; }
+
+/* Round button, drawn like the badge */
+.float { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; width: 5.5rem; height: 5.5rem; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 5px solid #000; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000; font-weight: 800; font-size: .875rem; text-decoration: none; transform: scale(0); visibility: hidden; transition: transform .25s, visibility .25s; }
+.float.show { transform: none; visibility: visible; }
+
+@media (min-width: 800px) {
+  .notice { font-size: .875rem; }
+  .panel { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.25rem max(2.5rem, calc(50vw - 33rem)); }
+  .look { display: flex; align-items: center; gap: 2rem; text-align: left; }
+  .look .btn { flex: none; }
+  .look h2 { margin: 0; font-size: 2.25rem; }
+  .pick button { width: 4rem; height: 4rem; }
+  .row { grid-template-columns: 1fr 7rem 9rem; padding: .9rem 2.25rem; }
+  .row b { grid-row: 1; grid-column: 3; text-align: right; }
+  .sum, .prices .fine { padding-inline: 2.25rem; }
+  .grid { grid-template-columns: 1fr 1.15fr; }
+}
+@media (max-height: 560px) { .pick button { width: 2.75rem; height: 2.75rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } .film { height: 200svh; } }
