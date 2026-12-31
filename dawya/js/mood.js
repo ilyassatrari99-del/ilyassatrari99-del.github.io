@@ -6,9 +6,9 @@ window.Mood = function (s, facing) {
   // room axes: V out of the window, U to the right of someone looking out
   var sun = [Math.sin(d) * Math.cos(a * R), Math.sin(a * R), Math.cos(d) * Math.cos(a * R)];
   var into = Math.max(0, sun[2]);
-  var amb = ramp(a, [[-14, [.018, .028, .06]], [-7, [.045, .07, .14]], [-1, [.15, .17, .27]], [5, [.3, .33, .43]], [16, [.45, .52, .635]], [40, [.52, .59, .7]]]);
+  var amb = ramp(a, [[-14, [.018, .028, .06]], [-7, [.045, .07, .14]], [-1, [.15, .17, .27]], [5, [.3, .33, .43]], [12, [.41, .47, .58]], [20, [.66, .71, .8]], [40, [.78, .82, .89]]]);
   var warm = ramp(a, [[0, [1, .4, .12]], [5, [1, .64, .24]], [12, [1, .8, .42]], [30, [1, .82, .54]], [70, [1, .87, .66]]]);
-  var k = 2.5 * up * Math.min(1, .55 + a / 30), b = into * up * .13;
+  var k = 2.5 * up * Math.min(1, .55 + a / 30), b = into * up * (.13 + .13 * Math.max(0, Math.min(1, (a - 12) / 10)));
   return {
     sun: sun, sunC: warm.map(function (x) { return x * k; }), amb: amb.map(function (x, i) { return x + warm[i] * b; }),
     sky: ramp(a, [[-14, [.012, .022, .06]], [-7, [.04, .08, .2]], [-1, [.24, .3, .55]], [6, [.62, .74, 1]], [20, [.72, .92, 1.22]]]),

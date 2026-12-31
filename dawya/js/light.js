@@ -59,22 +59,30 @@ window.Light = function (canvas, src, box, ready) {
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); });
   }
   function load(s) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = s; }); }
-  var view = [0, 0, 1500, 1001], up = false, last = null, lost = false;
+  var view = [0, 0, 1500, 1001], up = false, last = null, lost = false, size = [1, 1], q = 1, slow = 0, then = 0, rest = 0;
+  function fit(k) { canvas.width = Math.round(size[0] * k); canvas.height = Math.round(size[1] * k); }
+  // a phone that cannot follow gets fewer pixels while the light moves, and the full picture back when it stops
+  function pace() {
+    var t = performance.now(), gap = t - then; then = t;
+    if (gap < 200) { slow = slow * .8 + (gap > 24 ? .2 : 0); if (slow > .6 && q > .5) { q -= .25; slow = 0; } }
+    if (q < 1) { if (canvas.width !== Math.round(size[0] * q)) fit(q); clearTimeout(rest); rest = setTimeout(function () { fit(1); paint(); }, 160); }
+  }
   var api = {
     frame: function (w, h, v) { // css size, view rectangle in the photograph
       var k = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5, Math.sqrt((small ? 8e5 : 2.2e6) / (w * h)));
-      canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); view = v; if (last) api.draw(last);
+      size = [w * k, h * k]; fit(1); view = v; if (last) paint();
     },
-    draw: function (s) {
-      last = s; if (!up || lost) return;
+    draw: function (s) { last = s; if (!up || lost) return; pace(); paint(); }
+  };
+  function paint() {
+      var s = last; if (!up || lost) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform4fv(u.view, view); gl.uniform1f(u.px, canvas.width);
       gl.uniform3fv(u.sun, s.sun); gl.uniform3fv(u.sunC, s.sunC); gl.uniform3fv(u.amb, s.amb); gl.uniform3fv(u.sky, s.sky); gl.uniform3fv(u.haze, s.haze);
       gl.uniform1f(u.lamp, s.lamp); gl.uniform1f(u.night, s.night); gl.uniform1f(u.walk, s.walk || 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-  };
+  }
   canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; canvas.classList.remove("on"); });
-  Promise.all([load(src), load("images/relief.webp"), load("images/slope.webp")]).then(function (i) { tex(0, i[0]); tex(1, i[1]); tex(2, i[2]); up = true; if (last) api.draw(last); ready(); }).catch(function () {});
+  Promise.all([load(src), load("images/relief.webp"), load("images/slope.webp")]).then(function (i) { tex(0, i[0]); tex(1, i[1]); tex(2, i[2]); up = true; if (last) paint(); ready(); }).catch(function () {});
   return api;
 };
