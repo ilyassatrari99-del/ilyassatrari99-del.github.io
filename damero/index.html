@@ -4,103 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Damero, barbier ouvert tard</title>
-<meta name="description" content="Coupe, dégradé, barbe et rasage à la serviette chaude. Composez votre ticket, choisissez votre coiffeur et réservez sur WhatsApp.">
-<meta name="theme-color" content="#0b0f0c">
+<meta name="description" content="Coupe, dégradé, barbe et rasage à la serviette chaude, jusqu’à 23 h. Choisissez vos prestations, votre coiffeur et votre heure, puis réservez sur WhatsApp.">
+<meta name="theme-color" content="#070403">
 <meta property="og:title" content="Damero, barbier ouvert tard">
-<meta property="og:description" content="Composez votre ticket, choisissez votre coiffeur, réservez sur WhatsApp.">
-<meta property="og:image" content="https://ilyassatrari99-del.github.io/damero/images/share.jpg">
-<link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=1">
+<meta property="og:description" content="La chaise est libre. Réservez la vôtre sur WhatsApp.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/damero/images/share.jpg?v=2">
+<link rel="icon" href="images/icon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2?v=2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
-<a class="skip" href="#prestations" data-t="skip">Aller aux prestations</a>
+<a class="skip" href="#tarifs" data-t="skip">Aller aux tarifs</a>
 
 <header class="top" id="top">
-  <a class="mark" href="#entree">Damero</a>
-  <p class="status" id="status"></p>
-  <button class="lang" id="lang" type="button" lang="en" aria-label="Read this page in English">English</button>
-  <a class="btn small" href="#prestations" data-t="book">Réserver</a>
+  <a class="mark" href="#entree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h8v8H0zM16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zM16 16h8v8h-8z"/></svg>Damero</a>
+  <nav aria-label="Menu">
+    <a href="#tarifs" data-t="nP">Tarifs</a><a href="#coiffeurs" data-t="nB">Coiffeurs</a><a href="#coupes" data-t="nC">Coupes</a>
+  </nav>
+  <button class="lang" id="lang" type="button" lang="en">English</button>
+  <a class="btn" href="#reserver" data-t="book">Réserver</a>
 </header>
 
 <main>
-  <section class="walk" id="entree">
+  <section class="film" id="entree">
     <div class="stage">
-      <canvas id="scene" role="img" aria-label="Le salon la nuit, vu de la rue, puis un client dans le miroir pendant sa coupe"></canvas>
-      <div class="words first" id="w1">
-        <h1 class="fade" data-t="h1">Barbier, ouvert tard.</h1>
-        <p data-t="lead">Coupe, barbe et serviette chaude, du mardi au dimanche jusqu’à 23 h.</p>
-        <a class="btn" href="#prestations" data-t="make">Composer mon ticket</a>
+      <canvas id="scene" role="img" aria-label="Un fauteuil de barbier vide sous une lampe, puis un coiffeur au travail dans le miroir"></canvas>
+      <h1 class="t1" id="t1"><span data-t="h1a">La chaise</span> <span data-t="h1b">est libre.</span></h1>
+      <p class="t2" id="t2"><b data-t="mid">Posez-vous.</b><span data-t="midp">Coupe, barbe et serviette chaude, du mardi au dimanche jusqu’à 23 h.</span></p>
+      <div class="t3" id="t3">
+        <p data-t="end">Sortez net.</p>
+        <div><a class="btn big" href="#reserver" data-t="chair">Réserver ma chaise</a><a class="btn big line" href="#tarifs" data-t="prices">Voir les tarifs</a></div>
       </div>
-      <div class="words last" id="w2">
-        <p class="fade big" data-t="end">Net jusqu’au dernier millimètre.</p>
-        <a class="btn" href="#prestations" data-t="prices">Voir les prix</a>
-      </div>
-      <p class="hint" id="hint" data-t="hint">Descendez pour entrer</p>
+      <p class="hint" id="hint"><i aria-hidden="true"></i><span data-t="hint">Descendez pour vous asseoir</span></p>
     </div>
   </section>
 
-  <div class="shop" id="shop">
-    <div class="rooms">
-      <section class="room services" id="prestations" aria-labelledby="t-serv">
-        <h2 class="fade" id="t-serv" data-t="hServ">Que fait-on aujourd’hui ?</h2>
-        <p class="sub" data-t="sServ">Touchez une ligne, elle s’imprime sur votre ticket.</p>
-        <ul class="menu" id="menu"></ul>
-      </section>
+  <div class="tapes" aria-hidden="true"><div class="tape a"><div id="tape1"></div></div><div class="tape b"><div id="tape2"></div></div></div>
 
-      <section class="room cuts" id="coupes" aria-labelledby="t-cuts">
-        <h2 class="fade" id="t-cuts" data-t="hCuts">Montrez-nous la coupe.</h2>
-        <p class="sub" data-t="sCuts">Choisissez une photo, elle s’ajoute à votre ticket.</p>
-        <div class="grid" id="grid"></div>
-      </section>
-
-      <section class="room barbers" id="coiffeurs" aria-labelledby="t-barb">
-        <h2 class="fade" id="t-barb" data-t="hBarb">À quel miroir ?</h2>
-        <p class="sub" data-t="sBarb">Quatre coiffeurs, chacun le sien. Allumez celui que vous voulez.</p>
-        <div class="wall" id="wall" tabindex="-1"></div>
-        <button class="any" id="any" type="button"></button>
-      </section>
-
-      <section class="room when" id="heure" aria-labelledby="t-when">
-        <h2 class="fade" id="t-when" data-t="hWhen">Quel jour, quelle heure ?</h2>
-        <p class="sub" data-t="sWhen">C’est l’heure que vous souhaitez, le salon la confirme sur WhatsApp.</p>
-        <div class="days" id="days"></div>
-        <div class="slots" id="slots"></div>
-      </section>
-    </div>
-
-    <aside class="rail" id="rail" aria-label="Ticket">
-      <div class="printer" id="printer">
-        <button class="bar" id="bar" type="button" aria-expanded="false" aria-controls="paper"><span id="barText"></span><b id="barTotal"></b></button>
-        <div class="slot" aria-hidden="true"></div>
-        <div class="paper" id="paper">
-          <p class="shopname">Damero</p>
-          <p class="tmeta" id="tmeta"></p>
-          <ul class="lines" id="lines" aria-live="polite"></ul>
-          <dl class="facts" id="facts"></dl>
-          <p class="total"><span data-t="total">Total</span><b id="total"></b></p>
-          <p class="need" id="need" role="status"></p>
-          <button class="send" id="send" type="button"></button>
-          <p class="note" id="note"></p>
+  <div class="deck" id="deck">
+    <i class="pin" id="club"></i>
+    <section class="card club" aria-labelledby="h-club">
+      <div class="two">
+        <div>
+          <h2 id="h-club" class="cutin" data-t="hClub"><span>Ouvert quand</span> <span class="hot">les autres ferment.</span></h2>
+          <p class="sub" data-t="sClub">On coiffe après le travail, après le match, après le dîner. Réservez en une minute, le salon confirme sur WhatsApp.</p>
+        </div>
+        <div class="board" id="board">
+          <p class="state" id="state"></p>
+          <div class="flaps clock" id="clock"></div>
+          <ul class="week" id="week"></ul>
+          <button class="next" id="next" type="button"></button>
         </div>
       </div>
-    </aside>
+    </section>
+
+    <i class="pin" id="tarifs"></i>
+    <section class="card prices" aria-labelledby="h-price">
+      <div class="two">
+        <div class="side">
+          <h2 id="h-price" class="cutin" data-t="hPrice"><span>Les prix,</span> <span>noir sur blanc.</span></h2>
+          <p class="sub" data-t="sPrice">Touchez une ligne, on la tamponne. Vous pouvez en prendre plusieurs.</p>
+          <div class="sum">
+            <div class="flaps" id="total"></div>
+            <p id="sumText" aria-live="polite"></p>
+            <a class="btn big" href="#coiffeurs" data-t="nextB">Choisir mon coiffeur</a>
+          </div>
+        </div>
+        <div class="sheet" id="sheet">
+          <i class="clip" aria-hidden="true"></i>
+          <div class="paper">
+            <p class="ptitle"><b data-t="nP">Tarifs</b><span data-t="unit">en dirhams</span></p>
+            <ul id="menu"></ul>
+            <p class="ptotal"><span data-t="total">Total</span><b id="ptotal"></b></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <i class="pin" id="coiffeurs"></i>
+    <section class="card barbers" aria-labelledby="h-barb">
+      <div class="bhead">
+        <h2 id="h-barb" class="cutin" data-t="hBarb"><span>Entre de</span> <span>bonnes mains.</span></h2>
+        <div class="arrows"><button type="button" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="nxt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
+      </div>
+      <div class="flow" id="flow"></div>
+      <button class="any" id="any" type="button"></button>
+    </section>
+
+    <i class="pin" id="coupes"></i>
+    <section class="card cuts" aria-labelledby="h-cuts">
+      <div class="chead">
+        <h2 id="h-cuts" class="cutin" data-t="hCuts"><span>Montrez</span> <span>la coupe.</span></h2>
+        <p class="sub" data-t="sCuts">Touchez une photo, votre coiffeur la recevra avec la réservation.</p>
+      </div>
+      <div class="bento" id="bento"></div>
+    </section>
+
+    <i class="pin" id="reserver"></i>
+    <section class="card booking" aria-labelledby="h-book">
+      <div class="two">
+        <div class="side">
+          <h2 id="h-book" class="cutin" data-t="hBook"><span>Votre chaise,</span> <span class="hot">votre heure.</span></h2>
+          <p class="sub" data-t="sBook">C’est l’heure que vous souhaitez. Le salon vous la confirme sur WhatsApp.</p>
+          <p class="note" data-t="demo">Site d’exemple : salon, prix et équipe sont inventés.</p>
+        </div>
+        <div class="desk" id="desk">
+          <ol class="steps" id="steps"></ol>
+          <div class="body" id="body" tabindex="-1"></div>
+          <div class="foot"><button type="button" class="back" id="back"></button><p id="msg" role="status"></p><button type="button" class="btn big" id="go"></button></div>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <section class="last">
+    <div class="hang" aria-hidden="true"><img src="images/lamp.webp" alt="" width="308" height="451" loading="lazy"></div>
+    <p class="huge cutin" data-t="bye"><span>Entrez fatigué.</span> <span class="hot">Sortez neuf.</span></p>
+    <a class="btn big" href="#reserver" data-t="chair">Réserver ma chaise</a>
+  </section>
 </main>
 
-<footer class="end">
-  <div class="endin">
-    <p class="fade big" data-t="bye">Votre fauteuil est libre.</p>
-    <a class="btn" href="#prestations" data-t="make">Composer mon ticket</a>
-    <div class="info">
-      <p><b data-t="where">Adresse</b><br><span id="addr"></span></p>
-      <p><b data-t="hours">Horaires</b><br><span data-t="hoursv">Mardi à dimanche, 11 h à 23 h<br>Fermé le lundi</span></p>
-      <p><b data-t="demo">Site d’exemple</b><br><span data-t="demov">Salon, prix et équipe inventés, photos Pexels.<br>Réalisé par ilyas codes.</span></p>
-    </div>
+<footer>
+  <div class="info">
+    <p><b data-t="where">Adresse</b><span id="addr"></span></p>
+    <p><b data-t="hours">Horaires</b><span data-t="hoursv">Mardi à dimanche, 11 h à 23 h<br>Fermé le lundi</span></p>
+    <p><b data-t="ex">Site d’exemple</b><span data-t="exv">Salon, prix et équipe inventés, photos Pexels.<br>Réalisé par ilyas codes.</span></p>
   </div>
+  <p class="word" id="word" aria-hidden="true">Damero</p>
 </footer>
-<script src="js/config.js?v=1"></script>
-<script src="js/scene.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+
+<div class="pill" id="pill"><p><b id="pillT"></b><span id="pillN"></span></p><a class="btn" href="#reserver" id="pillB"></a></div>
+
+<script src="js/config.js?v=2"></script>
+<script src="js/film.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>

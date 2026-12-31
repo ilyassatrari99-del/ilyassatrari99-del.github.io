@@ -21,12 +21,12 @@ window.SHOP = {
     { id: "complet", price: 150, min: 75, uses: ["hair", "beard"], fr: ["Le complet", "Dégradé, barbe et serviette chaude"], en: ["The full works", "Fade, beard and hot towel"] }
   ],
 
+  // A photo can be picked as the cut to copy. "wide" and "tall" only set the shape of the tile.
   cuts: [
-    { id: "c1", wide: true, fr: "Raie sur le côté, dégradé moyen", en: "Side part, mid fade" },
-    { id: "c2", fr: "Texturé, côtés courts", en: "Textured top, short sides" },
-    { id: "c3", fr: "Boucles naturelles", en: "Natural curls" },
-    { id: "c4", wide: true, fr: "Pompadour", en: "Pompadour" },
-    { id: "c5", fr: "Afro, contours nets", en: "Afro, clean edges" }
+    { id: "c1", fr: "Dégradé haut", en: "High fade" },
+    { id: "c3", fr: "Dégradé et barbe fondue", en: "Fade into beard" },
+    { id: "c2", fr: "Pompadour", en: "Pompadour" },
+    { id: "c4", fr: "Texturé, côtés courts", en: "Textured, short sides" }
   ],
 
   barbers: [
