@@ -4,7 +4,7 @@
   var S = window.SHOP, $ = function (i) { return document.getElementById(i); };
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-  var st = { who: "", serv: [], look: null, day: null, time: null }, slot = "serv";
+  var st = { who: "", serv: [], look: null, day: null, time: null };
 
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function btn(cls, text, fn) { var b = mk("button", cls, text); b.type = "button"; b.onclick = fn; return b; }
@@ -42,7 +42,7 @@
     b.setAttribute("aria-label", h.name); b.appendChild(im); $("pick").appendChild(b);
   });
   $("lookBtn").onclick = function () {
-    var h = S.heads[FILM.current()]; st.look = h.id; st.serv = h.serv.slice(); fix(); slot = "day"; paint(); go("reserver");
+    var h = S.heads[FILM.current()]; st.look = h.id; st.serv = h.serv.slice(); fix(); paint(); go("reserver");
   };
   var x0 = null, stage = $("stage");
   stage.addEventListener("pointerdown", function (e) { x0 = stage.classList.contains("ready") && !e.target.closest(".panel") ? e.clientX : null; });
@@ -60,7 +60,10 @@
     st.look = null; fix(); paint();
   }
   /* A longer service can push a chosen time past closing. */
-  function fix() { if (st.day && free(st.day).indexOf(st.time) < 0) st.time = null; }
+  function fix() {
+    if (!st.day || !free(st.day).length) for (var i = 0, d = now().date; i < 8; i++) if (free(add(d, i)).length) { st.day = add(d, i); break; }
+    if (free(st.day).indexOf(st.time) < 0) st.time = null;
+  }
   S.services.forEach(function (s) {
     var li = mk("li"), b = btn("row", null, function () { toggle(s.id); }), n = mk("span", "n", s.name), t = mk("small", "", s.min + " min");
     b.dataset.serv = s.id; b.append(n, t, mk("b", "", s.price + " DH")); li.appendChild(b); $("menu").appendChild(li);
@@ -91,60 +94,63 @@
   function message() {
     return parts().map(function (p) { return p.k ? p.v : p; }).join("").replace(/\u00a0/g, " ") + "\nTotal affiché : " + total("price") + " DH";
   }
-  function next() { slot = !st.serv.length ? "serv" : !st.day ? "day" : st.time == null ? "time" : !st.who.trim() ? "who" : slot; }
   function sentence() {
     var p = $("phrase"); p.innerHTML = "";
     parts().forEach(function (x) {
       if (!x.k) return p.append(x);
-      var b = btn("blank" + (x.v ? " full" : ""), x.v || x.e, function () { slot = x.k; say(""); paint(); if (x.k === "who") $("who").focus(); });
-      b.dataset.k = x.k; b.setAttribute("aria-expanded", slot === x.k); b.setAttribute("aria-controls", "tray"); p.append(b);
+      var b = btn("blank" + (x.v ? " full" : ""), x.v || x.e, function () { ask(x.k); });
+      b.dataset.k = x.k; p.append(b);
     });
   }
-  function tray() {
-    var t = $("tray"); t.innerHTML = ""; t.className = "tray t-" + slot;
-    if (slot === "who") {
-      var l = mk("label", "", "Votre prénom"), i = mk("input"); l.htmlFor = i.id = "who"; i.type = "text"; i.autocomplete = "given-name"; i.maxLength = 30; i.value = st.who; i.enterKeyHint = "done";
-      i.oninput = function () { st.who = i.value; sentence(); }; i.onkeydown = function (e) { if (e.key === "Enter") i.blur(); };
-      return t.append(l, i);
-    }
-    if (slot === "serv") return S.services.forEach(function (s) {
-      var b = btn("opt", s.name, function () { toggle(s.id); again('[data-id="' + s.id + '"]'); }); b.dataset.id = s.id;
-      b.setAttribute("aria-pressed", st.serv.indexOf(s.id) > -1); b.appendChild(mk("small", "", s.price + " DH")); t.appendChild(b);
-    });
-    if (slot === "day") {
-      for (var k = 0, d0 = now().date; k < 8; k++) (function (d) {
-        var b = btn("opt", k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : fmt(d, { weekday: "long" }), function () { st.day = d; fix(); say(""); if (st.time == null) slot = "time"; paint(); again("button"); });
-        b.disabled = !free(d).length; b.setAttribute("aria-pressed", +d === +st.day); b.appendChild(mk("small", "", fmt(d, { day: "numeric", month: "short" }))); t.appendChild(b);
-      })(add(d0, k));
-      return;
-    }
-    if (!st.day) { slot = "day"; return tray(); }
-    free(st.day).forEach(function (m) {
-      var b = btn("opt", hour(m), function () { st.time = m; say(""); next(); paint(); if (slot === "time") again('[aria-pressed="true"]'); });
-      b.setAttribute("aria-pressed", m === st.time); t.appendChild(b);
-    });
+  /* Bring one of the four questions to the visitor */
+  function ask(k) {
+    $("g-" + k).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    (k === "who" ? $("who") : $("f-" + k).querySelector('[aria-pressed="true"]') || $("f-" + k).querySelector("button:not(:disabled)")).focus({ preventScroll: true });
   }
-  function again(sel) { var e = $("tray").querySelector(sel); if (e) e.focus({ preventScroll: true }); }
+  function fill(id, list) {
+    var box = $(id), old = box.contains(document.activeElement) ? [].indexOf.call(box.children, document.activeElement) : -1;
+    box.innerHTML = ""; list.forEach(function (b) { box.appendChild(b); });
+    if (old > -1 && box.children[old]) box.children[old].focus({ preventScroll: true });
+  }
+  function choices() {
+    var d0 = now().date, days = [];
+    for (var k = 0; k < 8; k++) (function (d) {
+      var b = btn("opt day", null, function () { st.day = d; fix(); say(""); paint(); }), ok = free(d).length > 0;
+      b.append(mk("small", "", k === 0 ? "Aujourd’hui" : k === 1 ? "Demain" : fmt(d, { weekday: "long" })), mk("b", "", d.getUTCDate()), mk("small", "", ok ? fmt(d, { month: "short" }) : open(d) && k === 0 ? "Terminé" : "Fermé"));
+      b.disabled = !ok; b.setAttribute("aria-pressed", +d === +st.day); days.push(b);
+    })(add(d0, k));
+    fill("f-day", days);
+    $("timeOf").textContent = "Heure, " + dayText();
+    fill("f-time", free(st.day).map(function (m) {
+      var b = btn("opt", hour(m), function () { st.time = m; say(""); paint(); }); b.setAttribute("aria-pressed", m === st.time); return b;
+    }));
+    fill("f-serv", S.services.map(function (s) {
+      var b = btn("opt", s.name, function () { toggle(s.id); say(""); }); b.dataset.serv = s.id; b.appendChild(mk("small", "", s.price + " DH")); return b;
+    }));
+  }
+  $("who").oninput = function () { st.who = $("who").value; sentence(); };
+  $("who").onkeydown = function (e) { if (e.key === "Enter") $("who").blur(); };
   function paint() {
+    choices();
     document.querySelectorAll("[data-serv]").forEach(function (b) { b.setAttribute("aria-pressed", st.serv.indexOf(b.dataset.serv) > -1); });
     $("sumTxt").textContent = st.serv.length ? total("price") + " DH, environ " + total("min") + " min" : "Touchez ce que vous voulez.";
-    look(FILM.current()); tray(); sentence();
+    look(FILM.current()); sentence();
   }
   $("send").onclick = function () {
-    fix();
-    if (!st.serv.length || !st.day || st.time == null || !st.who.trim()) {
-      say(!st.serv.length ? "Dites ce que vous voulez." : !st.day ? "Choisissez le jour." : st.time == null ? "Choisissez l’heure." : "Écrivez votre prénom.");
-      next(); paint(); return again("input,button");
+    var had = st.time; fix();
+    var miss = st.time == null ? "time" : !st.serv.length ? "serv" : !st.who.trim() ? "who" : "";
+    if (miss) {
+      if (had !== st.time) paint();
+      say(miss === "time" ? "Choisissez l’heure." : miss === "serv" ? "Dites ce que vous voulez." : "Écrivez votre prénom.");
+      return ask(miss);
     }
     var url = "https://wa.me/" + S.whatsapp + "?text=" + encodeURIComponent(message()), w = window.open(url, "_blank");
     if (w) { w.opener = null; say("Message prêt. Appuyez sur Envoyer dans WhatsApp."); } else location.href = url;
   };
 
   /* Round button, hidden while the film or the booking is on screen */
-  var past = false, inBook = false;
-  function float() { $("float").classList.toggle("show", past && !inBook); }
-  new IntersectionObserver(function (e) { past = !e[0].isIntersecting && e[0].boundingClientRect.top < 0; float(); }).observe($("tetes"));
-  new IntersectionObserver(function (e) { inBook = e[0].isIntersecting || e[0].boundingClientRect.top < 0; float(); }).observe($("reserver"));
+  function float() { $("float").classList.toggle("show", $("tetes").getBoundingClientRect().bottom < 0 && $("reserver").getBoundingClientRect().top > innerHeight * .9); }
+  addEventListener("scroll", float, { passive: true });
 
-  hours(); paint(); setInterval(hours, 30e3); FILM.measure();
+  hours(); fix(); paint(); setInterval(hours, 30e3); FILM.measure();
 })();
