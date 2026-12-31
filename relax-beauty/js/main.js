@@ -19,6 +19,11 @@ for (const [z, i] of [["levres", 0], ["yeux", 1]]) {
 $("#occ").innerHTML = SALON.occasions.map(o => `<article><img src="images/${o.img}.webp" alt="${o.alt}" loading="lazy" width="1100" height="1500"><div><h3>${o.nom}</h3><p>${o.texte}</p><a class="btn btn-or" href="#rdv" data-occ="${o.nom}">Choisir</a></div></article>`).join("");
 $("#p-occ").innerHTML = SALON.occasions.map((o, i) => `<label><input type="radio" name="occasion" value="${o.nom}" ${i ? "" : "checked"}><span>${o.nom}</span></label>`).join("");
 
+if (SALON.tarifs.length) {
+  $("#l-tarifs").innerHTML = SALON.tarifs.map(t => `<li><div><h3>${t.nom}</h3>${t.detail ? `<p>${t.detail}</p>` : ""}</div><strong>${t.des ? "<small>dès</small> " : ""}${t.prix.toLocaleString("fr-FR")} <small>DH</small></strong></li>`).join("");
+  $("#tarifs").hidden = false;
+}
+
 /* ---------- Rendez-vous ---------- */
 const f = $("#f"), iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 f.jour.min = iso(new Date());
