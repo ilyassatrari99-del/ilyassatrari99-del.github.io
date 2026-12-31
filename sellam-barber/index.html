@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sellam Barber, Oujda</title>
+<meta name="description" content="Choisissez votre coupe, votre jour et votre heure, puis envoyez la demande à Sellam Barber sur WhatsApp.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Sellam Barber, Oujda">
+<meta property="og:description" content="Choisissez votre coupe et votre heure, la demande part sur WhatsApp.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/sellam-barber/images/share.jpg?v=1">
+<link rel="icon" href="images/icon.svg?v=1" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#prix">Aller aux prix</a>
+<p class="notice">Proposition de site pour Sellam Barber. Prix et photos d’exemple.</p>
+
+<main>
+  <section class="film" id="entree">
+    <div class="stage">
+      <canvas id="scene" role="img" aria-label="Une enseigne de barbier allumée dans la nuit, dont les bandes tournent"></canvas>
+      <header class="top"><span id="heroState"></span><a class="btn small" href="#reserver">Réserver</a></header>
+      <h1 id="name" aria-label="Sellam Barber"><span aria-hidden="true">SEL</span><span aria-hidden="true">LAM</span></h1>
+      <p class="under" id="under">Barber à Oujda</p>
+      <div class="turn" id="turn">
+        <p class="big">À qui<br>le&nbsp;tour&nbsp;?</p>
+        <div class="acts"><a class="btn" href="#reserver">Prendre rendez-vous</a><a class="btn ghost" href="#prix">Voir les prix</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hours" id="horaires" aria-labelledby="stateBig">
+    <div class="wrap split">
+      <div>
+        <h2 id="stateBig"></h2>
+        <button class="btn white" id="soon" type="button"></button>
+      </div>
+      <div>
+        <ul class="week" id="week"></ul>
+        <address>
+          226 Bd Prince Héritier Moulay El Hassan, Oujda
+          <span><a href="https://www.google.com/maps/search/?api=1&amp;query=Sellam%20barber%20Oujda&amp;query_place_id=ChIJqdOiKQBleA0RXWF9l6O9ZUQ" target="_blank" rel="noopener">Ouvrir dans Maps</a><a href="tel:+212600972525">06 00 97 25 25</a></span>
+        </address>
+      </div>
+    </div>
+  </section>
+  <div class="stripes" aria-hidden="true"></div>
+
+  <section class="prices" id="prix" aria-labelledby="h-prix">
+    <div class="wrap split">
+      <div>
+        <h2 id="h-prix">Vous prenez quoi&nbsp;?</h2>
+        <p class="lead">Touchez ce que vous voulez. Le total se fait tout seul.</p>
+        <picture class="tools"><source media="(max-width:800px)" srcset="images/tools.webp?v=1"><img src="images/tools-m.webp?v=1" alt="Rasoir et ciseaux de coiffeur posés sur un plan noir" width="900" height="1350" loading="lazy"></picture>
+      </div>
+      <div>
+        <ul class="menu" id="menu"></ul>
+        <p class="total"><span id="tDur"></span><b id="tSum" aria-live="polite"></b></p>
+        <p class="fine">Prix d’exemple, à remplacer par ceux du salon.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cuts" id="coupes" aria-labelledby="h-cuts">
+    <div class="wrap">
+      <h2 id="h-cuts">Montrez la coupe.</h2>
+      <p class="lead">Choisissez une photo, elle part avec votre demande.</p>
+    </div>
+    <div class="rail" id="rail" tabindex="0" role="group" aria-label="Photos de coupes"></div>
+    <p class="wrap fine">Photos d’exemple. Ici, on mettra les vraies coupes faites chez Sellam.</p>
+  </section>
+  <div class="stripes" aria-hidden="true"></div>
+
+  <section class="booking" id="reserver" aria-labelledby="h-book">
+    <div class="wrap split">
+      <div>
+        <h2 id="h-book">Votre heure.</h2>
+        <p class="lead">Vous proposez, le salon confirme sur WhatsApp.</p>
+        <div class="chat" aria-live="off">
+          <p class="chat-t">Le message que le salon va recevoir</p>
+          <p class="bubble" id="bubble"></p>
+        </div>
+      </div>
+      <form class="desk" id="desk" novalidate>
+        <fieldset><legend>Prestation</legend><div class="chips" id="fServ"></div></fieldset>
+        <fieldset><legend>Jour</legend><div class="days" id="fDay"></div></fieldset>
+        <fieldset><legend>Heure</legend><div class="times" id="fTime"></div></fieldset>
+        <label for="who">Votre prénom</label>
+        <input id="who" name="who" type="text" autocomplete="given-name" maxlength="40">
+        <p id="msg" role="status"></p>
+        <button class="btn wa" type="submit">Envoyer sur WhatsApp</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="word" aria-hidden="true">SELLAM</p>
+  <div class="wrap foot"><p>226 Bd Prince Héritier Moulay El Hassan, Oujda</p><p>Photos : Pexels. Site proposé par ilyas codes.</p></div>
+</footer>
+
+<div class="bar" id="bar"><p id="barT"></p><a class="btn small" href="#reserver" id="barB">Réserver</a></div>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/film.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
