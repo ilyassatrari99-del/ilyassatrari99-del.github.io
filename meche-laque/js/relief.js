@@ -9,17 +9,17 @@
   "use strict";
   var NX = 170, NY = 212;
   var VS = "precision highp float;attribute vec2 a;uniform sampler2D uDepth;uniform vec2 uRes,uAt,uSize;uniform vec3 uRot;uniform float uZ,uRel,uF,uNail,uBend;varying vec2 v;" +
-    "void main(){v=a;vec2 q=a-.5;float d;if(uNail>.5){d=sqrt(max(0.,1.-4.*q.x*q.x))*.3*uSize.x-q.y*q.y*uSize.y*.22;}else d=(texture2D(uDepth,a).r-.5)*uRel*uSize.x;" +
+    "void main(){v=a;vec2 q=a-.5;float d;if(uNail>.5){d=sqrt(max(0.,1.-4.*q.x*q.x))*.3*uSize.x-q.y*q.y*uSize.y*.22;}else d=(texture2D(uDepth,a).r-.5)*uRel*abs(uSize.x);" +
     "vec3 p=vec3(q*uSize,d);float c=cos(uRot.z),s=sin(uRot.z);p.xy=vec2(c*p.x-s*p.y,s*p.x+c*p.y);" +
     "c=cos(uRot.y);s=sin(uRot.y);p.xz=vec2(c*p.x+s*p.z,-s*p.x+c*p.z);c=cos(uRot.x);s=sin(uRot.x);p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);" +
     "p.xy+=uAt;p.z+=uZ;float k=uF/(uF-p.z);vec2 m=uRes*.5,o=(m+(p.xy-m)*k)/uRes*2.-1.;gl_Position=vec4(o.x,-o.y,clamp(-p.z/4000.,-.99,.99),1.);}";
-  var FS = "precision highp float;varying vec2 v;uniform sampler2D uPic,uData;uniform vec4 uBox;uniform vec2 uLight,uFade;uniform vec3 uFog;uniform float uNail,uAlpha,uDim,uHas,uSweep;uniform float uA,uB;" +
+  var FS = "precision highp float;varying vec2 v;uniform sampler2D uPic,uData;uniform vec4 uBox;uniform vec2 uLight,uFade;uniform vec3 uFog,uRim;uniform float uNail,uAlpha,uDim,uHas,uSweep;uniform float uA,uB;" +
     "float bell(float x,float m,float s){x=(x-m)/s;return exp(-x*x);}" +
     "vec2 hash(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}" +
     "vec3 paint(float n,vec3 A,vec3 B,vec3 C){" +
     " float D=A.r*1.25,S=A.g,T=A.b,U=B.g,E=B.b*.25,V=T*C.g*8.;vec3 o;float g=1.,L=uLight.x;" +
     " if(n<.5){float x=U+.25*(T-.5)-L*.42,b=bell(x,.5,.17),w=bell(x,.5,.42);o=vec3(.047,.353,.243)*(.22+.9*w+.9*b)+vec3(.72,1.,.85)*.32*b*b;g=.55;}" + /* velvet cat eye */
-    " else if(n<1.5){o=vec3(.40,.035,.115);}" + /* black cherry */
+    " else if(n<1.5){o=vec3(.66,.018,.085);}" + /* cherry */
     " else if(n<2.5){o=mix(vec3(.94,.77,.40)*(.72+.6*bell(U+T*.3,.5+L*.7,.22)),vec3(.66,.05,.12),smoothstep(.055,.085,E));}" + /* gold halo */
     " else if(n<3.5){float t=T+.62*(U-.5)*(U-.5);vec3 i=vec3(.74,.86,.96)*(.8+.42*bell(U,.32+L*.5,.18)+.25*bell(U,.8+L*.3,.12));o=mix(vec3(.92,.73,.65),i,smoothstep(.60,.65,t));}" + /* frosted tips */
     " else if(n<4.5){o=vec3(.265,.14,.10);}" + /* espresso */
@@ -31,7 +31,8 @@
     " float e=2.*U-1.;o*=D*(.72+.28*sqrt(max(0.,1.-.9*e*e)));" +
     " float s=U-.05*sin(T*3.)-L*.3,gl=.5*bell(s,.27,.055)*smoothstep(.12,.25,T)*smoothstep(.93,.75,T)+.12*bell(s,.78,.05)*smoothstep(.2,.4,T)*smoothstep(.9,.6,T);" +
     " return clamp(o+S*.6+gl*g,0.,1.);}" +
-    "void main(){vec4 c=vec4(0.);if(uNail<.5)c=texture2D(uPic,v);" +
+    "void main(){vec4 c=vec4(0.);if(uNail<.5){c=texture2D(uPic,v);if(uRim.r+uRim.b>.01&&c.a>.01){vec2 q=vec2(uLight.x*.05,-.012);float e=.8*max(0.,c.a-texture2D(uPic,v+q*.35,4.).a)+.75*max(0.,c.a-texture2D(uPic,v+q,5.6).a)+.4*max(0.,c.a-texture2D(uPic,v-q*.8,5.).a);" +
+    "float l=dot(c.rgb,vec3(.34));c.rgb=c.a-(c.a-c.rgb)*(1.-min(uRim*(.4+1.1*sqrt(l))*e*1.1,vec3(1.)));}}" + /* coloured light on the outline, it follows the pointer */
     " if(uHas>.5){vec2 q=(v-uBox.xy)/uBox.zw;if(q.x>.002&&q.x<.998&&q.y>.002&&q.y<.998){" +
     "  vec3 B=texture2D(uData,vec2((q.x+1.)/3.,q.y)).rgb;if(B.r>.004){vec3 A=texture2D(uData,vec2(q.x/3.,q.y)).rgb,C=texture2D(uData,vec2((q.x+2.)/3.,q.y)).rgb;" +
     "   vec3 n=paint(uB,A,B,C);if(uSweep<1.){float k=clamp((uSweep*1.18-A.b)/.16,0.,1.);n=mix(paint(uA,A,B,C),n,k);}" +
@@ -84,13 +85,13 @@
     var g = this.g, u = this.u; g.viewport(0, 0, this.c.width, this.c.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.uniform2f(u.uRes, this.w, this.h); g.uniform1f(u.uF, focal || Math.max(this.w, this.h) * 1.25); g.uniform3fv(u.uFog, fog || [0, 0, 0]);
   };
-  /* s: what load() gave. d: x, y (middle), h, z, rx, ry, rz, rel, alpha, dim, light, from, to, sweep, fade */
+  /* s: what load() gave. d: x, y (middle), h, z, rx, ry, rz, rel, alpha, dim, light, rim, flip, from, to, sweep, fade */
   Relief.prototype.draw = function (s, d) {
     if (!s || d.alpha < .01) return; var g = this.g, u = this.u;
     g.clear(g.DEPTH_BUFFER_BIT);
     g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, s.pic); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, s.depth); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, s.data);
-    g.uniform2f(u.uAt, d.x, d.y); g.uniform2f(u.uSize, d.h * (d.ratio || s.ratio), d.h); g.uniform3f(u.uRot, d.rx || 0, d.ry || 0, d.rz || 0); g.uniform1f(u.uZ, d.z || 0); g.uniform1f(u.uRel, d.rel || 0);
-    g.uniform1f(u.uNail, s.nail ? 1 : 0); g.uniform1f(u.uHas, s.data ? 1 : 0); g.uniform4fv(u.uBox, s.box); g.uniform1f(u.uAlpha, d.alpha == null ? 1 : d.alpha); g.uniform1f(u.uDim, d.dim || 0);
+    g.uniform2f(u.uAt, d.x, d.y); g.uniform2f(u.uSize, d.h * (d.ratio || s.ratio) * (d.flip ? -1 : 1), d.h); g.uniform3f(u.uRot, d.rx || 0, d.ry || 0, d.rz || 0); g.uniform1f(u.uZ, d.z || 0); g.uniform1f(u.uRel, d.rel || 0);
+    g.uniform1f(u.uNail, s.nail ? 1 : 0); g.uniform1f(u.uHas, s.data ? 1 : 0); g.uniform4fv(u.uBox, s.box); var rim = d.rim || [0, 0, 0]; g.uniform3f(u.uRim, rim[0], rim[1], rim[2]); g.uniform1f(u.uAlpha, d.alpha == null ? 1 : d.alpha); g.uniform1f(u.uDim, d.dim || 0);
     g.uniform2f(u.uLight, d.light || 0, 0); g.uniform2f(u.uFade, d.fade ? d.fade[0] : 2, d.fade ? d.fade[1] : 3);
     g.uniform1f(u.uA, d.from || 0); g.uniform1f(u.uB, d.to || 0); g.uniform1f(u.uSweep, d.sweep == null ? 1 : d.sweep);
     g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_SHORT, 0);
