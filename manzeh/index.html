@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manzeh, 18 appartements face à la mer à Tanger | Exemple de site par ilyas codes</title>
+<meta name="description" content="Choisissez une fenêtre allumée, ouvrez l’étage et entrez dans l’appartement. Surfaces, prix et demande de visite sur WhatsApp. Exemple de site par ilyas codes.">
+<meta property="og:title" content="Manzeh, les fenêtres allumées sont à vendre">
+<meta property="og:description" content="Choisissez une fenêtre, ouvrez l’étage, entrez.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ilyassatrari99-del.github.io/manzeh/">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/manzeh/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ilyassatrari99-del.github.io/manzeh/">
+<meta name="theme-color" content="#1b1620">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="building">
+<a class="skip" href="#homes" data-t="listh">Tous les appartements à vendre</a>
+<main>
+<section class="stage" id="stage" aria-label="Manzeh">
+  <picture><source media="(max-aspect-ratio:1/1)" srcset="img/lit-2200.webp"><img class="poster" id="poster" src="img/lit-2200.webp" width="2200" height="1448" alt="Façade d’une résidence de cinq étages au crépuscule, neuf appartements aux fenêtres allumées" fetchpriority="high"></picture>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div class="tags" id="tags"></div>
+  <header class="bar"><a class="logo" href="#stage" id="logo">Manzeh</a><p class="place" data-t="place"></p><a class="lang" id="lang" href="?lang=en" hreflang="en" data-t="other">English</a><button class="key" id="visit0" type="button" data-t="visit">Visiter</button></header>
+  <div class="say"><h1 data-t="h1">Les fenêtres allumées sont à vendre.</h1><p data-t="lead">Touchez-en une pour ouvrir l’étage, puis entrez.</p></div>
+  <form class="find" id="find" onsubmit="return false">
+    <fieldset><legend data-t="beds">Chambres</legend><div class="seg" id="beds"></div></fieldset>
+    <label class="range"><span><span data-t="budget">Budget</span> <b id="bud"></b></span><input type="range" id="budget" min="1600000" max="4900000" step="50000" value="4900000"></label>
+    <output id="count" aria-live="polite"></output>
+  </form>
+  <nav class="lift" id="lift"></nav>
+  <label class="hour"><span data-t="day">Jour</span><input type="range" id="hour" min="-100" max="100" value="0"><span data-t="night">Nuit</span></label>
+  <div class="card" id="floorcard"><h2 id="fh"></h2><p id="fp"></p><button type="button" class="ghost" id="fclose" data-t="back"></button></div>
+  <div class="card room" id="roomcard" aria-live="polite"><p class="no" id="rid"></p><div><h2 id="rh"></h2><p id="rp"></p></div>
+    <div class="doors" id="doors"></div><div class="act"><button type="button" class="key" id="rvisit"></button><button type="button" class="ghost" id="rout" data-t="out"></button></div></div>
+  <button type="button" class="arrow l" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button type="button" class="arrow r" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+  <p class="toast" id="toast" role="status"></p>
+</section>
+<section class="list" id="homes"><h2 data-t="listh"></h2><table><thead><tr id="lhead"></tr></thead><tbody id="rows"></tbody></table></section>
+<section class="pay"><h2 data-t="payh"></h2><ol id="pays"></ol><p data-t="payn"></p></section>
+</main>
+<footer><p data-t="foot"></p><a href="../" data-t="home"></a></footer>
+<dialog id="book" aria-labelledby="bh"><form id="bf" novalidate><h2 id="bh" data-t="dh"></h2>
+  <label><span data-t="dw"></span><select id="bw"></select></label><label><span data-t="dn"></span><input id="bn" autocomplete="name" maxlength="60"></label>
+  <div class="two"><label><span data-t="dd"></span><input id="bd" type="date"></label><label><span data-t="dt"></span><select id="bt"></select></label></div>
+  <p class="err" id="be" role="alert"></p><button class="key" data-t="send"></button><button type="button" class="ghost" id="bx" data-t="close"></button><div class="sent" id="bs" hidden><p data-t="demo"></p><blockquote id="bm"></blockquote></div></form></dialog>
+<noscript><p>JavaScript est nécessaire pour ouvrir la résidence.</p></noscript>
+<script src="js/config.js"></script><script src="js/engine.js"></script><script src="js/main.js"></script>
+</body>
+</html>
