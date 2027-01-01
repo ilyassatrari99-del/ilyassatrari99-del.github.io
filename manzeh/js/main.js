@@ -38,7 +38,8 @@
 
   function drawRoom(h, i, cam, diving) {
     const b = bayOf(h, i), r = h.rooms[i][0], big = diving && eng.get(src(r, 'l'), true), tx = big || eng.get(src(r, 's'), true), dp = eng.get(src(r, 'd')); if (!tx || !dp) return;
-    const zs = OUT * S.o, v = diving ? S.v : 0, c = cam.z - zs, H = bh(b), W = (b[2] - b[0]) / 100, ratio = C.ratio[r] || 1.499, s = (last(b) + .12) * sm(v), D = c + s, cc = Math.max(c, .05), a = asp();
+    const zs = OUT * S.o, v = diving ? S.v : 0, c = cam.z - zs; if (!diving && c < .06) return;   /* the camera is already past the openings of the other rooms */
+    const H = bh(b), W = (b[2] - b[0]) / 100, ratio = C.ratio[r] || 1.499, s = (last(b) + .12) * sm(v), D = c + s, cc = Math.max(c, .05), a = asp();
     const ex = bx(b) + (cam.x - bx(b)) * .78 * (1 - v), ey = mix(cam.y, by(b), v), w = sm((c - .15) / .5), qx = mix(bx(b), ex + (bx(b) - ex) * D / cc, w), qy = mix(by(b), ey + (by(b) - ey) * D / cc, w);
     const nw = Math.min(W * D / cc, 2 * TAN * a * D), nh = Math.min(H * D / cc, 2 * TAN * D), k = Math.max(nw / (ratio * H), nh / H) * 1.05;
     const R = mix(1.7, D * 1.15, v), e = c > .2 ? clip(b, zs) : null; if (e === false) return;
