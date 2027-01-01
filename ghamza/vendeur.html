@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghamza, côté vendeur</title>
+<meta name="description" content="Ce que le vendeur reçoit : commandes, confirmation WhatsApp et bénéfice par publicité. Exemple.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/vendeur.css">
+</head>
+<body class="desk">
+<header class="top">
+  <a class="brand" href="./" id="brandL"><span id="brandT">Ghamza</span></a>
+  <nav><a class="sell" id="back" href="./" data-t="back">Voir la boutique</a><div class="langs" id="langs"><a href="?lang=fr" lang="fr">FR</a><a href="?lang=ar" lang="ar">عربية</a><a href="?lang=en" lang="en">EN</a></div></nav>
+</header>
+<main>
+  <section class="head"><h1 data-t="h1">Vos commandes</h1><p id="lead"></p></section>
+  <section class="nums" id="nums"></section>
+
+  <section class="list">
+    <div class="tools"><div class="tabs" id="tabs" role="group"></div><button class="plain" id="csv" type="button" data-t="csv">Télécharger pour Excel</button></div>
+    <ul id="orders"></ul>
+    <p class="none" id="none" hidden data-t="none">Aucune commande ici pour le moment.</p>
+  </section>
+
+  <section class="ads">
+    <div class="ads-h"><h2 data-t="adsH">Quelle publicité vous rapporte vraiment&nbsp;?</h2><p data-t="adsP">Écrivez ce que chaque publicité a coûté. Seules les commandes livrées et payées comptent comme argent gagné.</p></div>
+    <div class="costs"><label><span data-t="cPair">Achat d’une paire</span><input id="cPair" type="number" min="0" inputmode="decimal"><i>DH</i></label><label><span data-t="cShip">Transport d’un colis</span><input id="cShip" type="number" min="0" inputmode="decimal"><i>DH</i></label></div>
+    <div class="scroll" tabindex="0"><table><thead><tr><th data-t="thSrc">Publicité</th><th data-t="thOrders">Commandes</th><th data-t="thConf">Confirmées</th><th data-t="thDel">Livrées</th><th data-t="thSpend">Dépense pub</th><th data-t="thCpd">Pub par livrée</th><th data-t="thNet">Bénéfice</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <p class="foot" data-t="foot">Exemple : les clients marqués « exemple » sont inventés. Les commandes que vous passez ici restent dans ce navigateur. Dans une vraie boutique, cette page est protégée par un mot de passe.</p>
+</main>
+<script src="js/config.js" defer></script><script src="js/orders.js" defer></script><script src="js/vendeur.js" defer></script>
+</body>
+</html>

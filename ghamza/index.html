@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghamza, lunettes de soleil livrées partout au Maroc</title>
+<meta name="description" content="Six paires de lunettes de soleil, une commande en quatre champs, paiement à la livraison partout au Maroc. Boutique d’exemple.">
+<link rel="canonical" href="https://ilyassatrari99-del.github.io/ghamza/">
+<meta property="og:title" content="Ghamza, un clin d’œil suffit">
+<meta property="og:description" content="Six paires de lunettes. Vous payez quand elles arrivent.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/ghamza/images/share.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dc2318">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lalezar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/kohl.webp" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#commande" data-t="skip">Aller à la commande</a>
+<header class="top">
+  <a class="brand" href="#haut" id="brand" aria-label="Ghamza"><span id="brandT">Ghamza</span></a>
+  <nav>
+    <a class="sell" href="vendeur.html" data-t="seller">Côté vendeur</a>
+    <div class="langs" id="langs"><a href="?lang=fr" lang="fr" hreflang="fr">FR</a><a href="?lang=ar" lang="ar" hreflang="ar">عربية</a><a href="?lang=en" lang="en" hreflang="en">EN</a></div>
+  </nav>
+</header>
+
+<main id="haut">
+<section class="looks" id="looks" aria-labelledby="h1">
+  <div class="claim" id="claim"><h1 id="h1" data-t="h1">Un clin d’œil suffit.</h1><p data-t="sub">Six paires de lunettes. Vous payez quand elles arrivent.</p></div>
+  <div class="stage" id="stage"></div>
+</section>
+
+<section class="lens" id="lens" aria-labelledby="lh">
+  <div class="lens-in">
+    <div class="lens-t"><h2 id="lh" data-t="lensH">Regardez à travers avant d’acheter</h2><p data-t="lensP">Descendez pour les mettre, puis changez de verre. La mer à Agadir, vers midi.</p></div>
+    <div class="view" id="view">
+      <img class="raw" src="images/plage.webp" width="1800" height="1200" alt="Plage d’Agadir en plein soleil" loading="lazy">
+      <div class="seen" id="seen" aria-hidden="true"><img src="images/plage.webp" width="1800" height="1200" alt="" loading="lazy"><i></i></div>
+      <svg id="rims" aria-hidden="true"><defs><clipPath id="holes" clipPathUnits="userSpaceOnUse"><path id="hole"/></clipPath></defs><path id="rim"/></svg>
+    </div>
+    <div class="tints" id="tints"></div>
+  </div>
+</section>
+
+<section class="order" id="commande" aria-labelledby="oh">
+  <div class="order-h"><h2 id="oh" data-t="orderH">Choisissez, payez à la porte</h2><p data-t="orderP">Jusqu’à trois paires par commande. Dès deux paires, la livraison est offerte.</p></div>
+  <div class="picks" id="picks"></div>
+  <form class="slip" id="form" novalidate>
+    <div class="slip-top"><b data-t="slip">Bordereau d’envoi</b><span id="slipCity"></span></div>
+    <ul class="lines" id="lines" aria-live="polite"></ul>
+    <p class="nudge" id="nudge"></p>
+    <fieldset>
+      <legend data-t="to">Destinataire</legend>
+      <div class="f"><label for="name" data-t="lName">Nom complet</label><input id="name" name="name" autocomplete="name" required aria-describedby="e-name"><small id="e-name"></small></div>
+      <div class="f"><label for="phone" data-t="lPhone">Téléphone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="06 12 34 56 78" required aria-describedby="e-phone"><small id="e-phone"></small></div>
+      <div class="f"><label for="city" data-t="lCity">Ville</label><select id="city" name="city" required aria-describedby="e-city"></select><small id="e-city"></small></div>
+      <div class="f"><label for="addr" data-t="lAddr">Adresse</label><input id="addr" name="addr" autocomplete="street-address" required aria-describedby="e-addr h-addr"><small id="e-addr"></small><em id="h-addr" data-t="hAddr">Quartier, rue, numéro</em></div>
+    </fieldset>
+    <dl class="sum"><div><dt data-t="sumPairs">Lunettes</dt><dd id="sPairs"></dd></div><div><dt data-t="sumShip">Livraison</dt><dd id="sShip"></dd></div></dl>
+    <p class="cash"><span data-t="cash">À payer au livreur</span><b><span id="sTotal"></span> <small>DH</small></b></p>
+    <p class="err" id="formErr" role="alert"></p>
+    <button class="go" id="send" type="submit">Envoyer la commande</button>
+    <p class="note" data-t="note">On vous appelle pour confirmer avant l’envoi. Vous ne payez rien maintenant.</p>
+  </form>
+  <div class="slip done" id="done" hidden tabindex="-1">
+    <div class="slip-top"><b data-t="code">Commande</b><span id="dId" dir="ltr"></span></div>
+    <h3 id="dH"></h3>
+    <ol><li data-t="next1">On vous appelle ou on vous écrit sur WhatsApp pour confirmer l’adresse.</li><li data-t="next2">Le livreur vous appelle avant d’arriver.</li><li data-t="next3">Vous ouvrez le colis, vous essayez, puis vous payez.</li></ol>
+    <p class="cash"><span data-t="cash">À payer au livreur</span><b><span id="dTotal"></span> <small>DH</small></b></p>
+    <a class="go" id="dWa" target="_blank" rel="noopener" data-t="waBtn">Confirmer sur WhatsApp</a>
+    <a class="go alt" id="dSeller" href="vendeur.html" data-t="sellerBtn">Voir ce que le vendeur reçoit</a>
+    <button class="plain" id="again" type="button" data-t="again">Commander encore</button>
+  </div>
+</section>
+
+<section class="rules">
+  <div><h3 data-t="r1">Ouvrez avant de payer</h3><p data-t="r1p">Le livreur attend pendant l’essayage. Elles ne vous vont pas ? Vous les rendez et vous ne payez rien.</p></div>
+  <div><h3 data-t="r2">7 jours pour échanger</h3><p data-t="r2p">Non portées, dans leur étui. Le premier échange est pour nous.</p></div>
+  <div><h3 data-t="r3">Étui et chiffon compris</h3><p data-t="r3p">Chaque paire arrive dans un étui rigide, avec son chiffon.</p></div>
+  <div><h3 data-t="r4">Verres UV400</h3><p data-t="r4p">Ils arrêtent les UVA et les UVB. Catégorie 3 pour le grand soleil, 1 et 2 pour le style et le soir.</p></div>
+</section>
+</main>
+
+<footer><p><span data-t="demo">Boutique d’exemple par</span> <a href="https://ilyassatrari99-del.github.io/">ilyas codes</a>. <span data-t="demo2">La marque, les prix et les conditions sont inventés. Photos : Pexels.</span></p></footer>
+<a class="bar" id="bar" href="#commande" hidden><span id="barT"></span><b id="barB">Commander</b></a>
+<noscript><p class="nojs">Activez JavaScript pour commander en ligne.</p></noscript>
+<script src="js/config.js" defer></script><script src="js/text.js" defer></script><script src="js/orders.js" defer></script><script src="js/main.js" defer></script>
+</body>
+</html>
