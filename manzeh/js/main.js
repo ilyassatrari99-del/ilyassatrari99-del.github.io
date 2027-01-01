@@ -61,7 +61,7 @@
     const dusk = eng.get(`img/dusk-${skin}.webp`) || eng.get('img/dusk-2200.webp'), lit = eng.get(`img/lit-${skin}.webp`) || eng.get('img/lit-2200.webp');
     if (!dusk || !lit || S.v >= 1 && !side || S.r >= 1) { if (S.v >= 1 && home) inner(cam); return; }
     const o = S.o, dim = 1 - .55 * sm(o * 1.4), back = -.7 * o, up = GAP * o * (F === 5 ? .6 : 1), dn = -GAP * o, list = [quad(0, 0, P.w, C.floors[5].top, back, F ? up : 0, 0, dim)];
-    for (const f of [5, 4, 3, 2, 1]) if (f !== F || !o) list.push(...cells(f, !F ? 0 : back, !F ? 0 : f > F ? up : dn, F ? dim : 1));
+    for (const f of [5, 4, 3, 2, 1]) if (f !== F || o <= .005) list.push(...cells(f, !F ? 0 : back, !F ? 0 : f > F ? up : dn, F ? dim : 1));
     list.push(quad(0, C.floors[1].bottom, P.w, P.h, back, F ? dn : 0, 0, dim)); eng.facade(list, dusk, lit, P, hour);
     if (o > .005 && F) {
       const { top, bottom } = C.floors[F], yu = Yp(top) + up, yl = Yp(bottom) + dn, s = [], x = X(0), xx = X(P.w), slab = (y, z0, z1, b0, b1, v) => s.push([[x, y, z0, 0, v, 0, b0], [xx, y, z0, P.w, v, 0, b0], [xx, y, z1, P.w, v + 14, 0, b1], [x, y, z1, 0, v + 14, 0, b1]]);
