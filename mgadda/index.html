@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mgadda, la clôture de caisse en photo</title>
+<meta name="description" content="L'employé photographie le ticket et compte le tiroir. Le patron reçoit les ventes, l'écart de caisse et la liste des achats du lendemain.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#244f8a">
+<meta property="og:title" content="Mgadda, la clôture de caisse en photo">
+<meta property="og:description" content="Une photo du ticket, un comptage du tiroir, et le patron reçoit son rapport.">
+<meta property="og:image" content="https://ilyassatrari99-del.github.io/mgadda/images/ticket-cafe.jpg">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/alexandria-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body data-view="close">
+<header class="top">
+  <p class="brand"><svg viewBox="0 0 44 20" aria-hidden="true"><rect width="44" height="20" rx="10" fill="#d5e05c"/><ellipse cx="22" cy="9" rx="7" ry="5.5" fill="#f8fbd9"/><path d="M13 0v20M31 0v20" stroke="#1b2b36" stroke-width="1.6"/></svg> Mgadda</p>
+  <p class="demo-note" data-t="demoNote"></p>
+  <button type="button" class="lang" id="lang" lang="ar">الدارجة</button>
+</header>
+
+<main>
+  <section class="close" id="panel-close" aria-labelledby="h-close">
+    <h1 id="h-close" data-t="title"></h1>
+    <p class="intro" data-t="intro"></p>
+
+    <section class="step" id="step-ticket" aria-labelledby="h1">
+      <h2 id="h1"><b>1</b> <span data-t="s1"></span></h2>
+      <div id="pick">
+        <div class="samples" id="samples"></div>
+        <label class="btn ghost" for="file"><span data-t="ownPhoto"></span></label>
+        <input type="file" id="file" accept="image/*" class="sr">
+        <p class="hint" data-t="privacy"></p>
+      </div>
+      <div id="reading" hidden>
+        <div class="photo" id="photo"><img id="photo-img" alt=""><i class="beam"></i></div>
+        <p class="status" id="read-status" role="status"></p>
+        <div id="read-result" hidden>
+          <div class="fields">
+            <label><span data-t="total"></span><input id="f-total" inputmode="decimal" autocomplete="off"></label>
+            <label><span data-t="cash"></span><input id="f-cash" inputmode="decimal" autocomplete="off"></label>
+            <label><span data-t="card"></span><input id="f-card" inputmode="decimal" autocomplete="off"></label>
+            <label><span data-t="tickets"></span><input id="f-tickets" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <p class="hint" data-t="editHint"></p>
+        </div>
+        <button type="button" class="link" id="restart" data-t="otherTicket"></button>
+      </div>
+    </section>
+
+    <section class="step" id="step-count" aria-labelledby="h2" hidden>
+      <h2 id="h2"><b>2</b> <span data-t="s2"></span></h2>
+      <button type="button" class="btn ghost" id="fill" data-t="fill"></button>
+      <ul class="notes" id="notes"></ul>
+      <p class="sum"><span data-t="inDrawer"></span> <strong id="counted"></strong></p>
+      <label class="inline"><span data-t="float"></span><input id="f-float" inputmode="decimal" autocomplete="off"></label>
+    </section>
+
+    <section class="step" id="step-outs" aria-labelledby="h3" hidden>
+      <h2 id="h3"><b>3</b> <span data-t="s3"></span></h2>
+      <p class="hint" id="outs-hint"></p>
+      <div class="chips" id="chips"></div>
+      <form id="out-form" class="out-form">
+        <input id="out-name" data-tp="outName" autocomplete="off" maxlength="30">
+        <input id="out-amount" data-tp="outAmount" inputmode="decimal" autocomplete="off">
+        <button class="btn small" data-t="add"></button>
+      </form>
+      <ul class="outs" id="outs"></ul>
+    </section>
+
+    <section class="step" id="step-send" aria-labelledby="h4" hidden>
+      <h2 id="h4"><b>4</b> <span data-t="s4"></span></h2>
+      <div id="ask" hidden>
+        <label for="why" id="ask-label"></label>
+        <textarea id="why" rows="2" maxlength="200" data-tp="whyHolder"></textarea>
+      </div>
+      <pre class="message" id="message"></pre>
+      <div class="actions">
+        <a class="btn wa" id="send" target="_blank" rel="noopener" data-t="send"></a>
+        <button type="button" class="btn ghost" id="copy" data-t="copy"></button>
+      </div>
+      <p class="hint" data-t="sendHint"></p>
+    </section>
+  </section>
+
+  <section class="report" id="panel-report" aria-labelledby="h-report">
+    <div class="level-box">
+      <div class="level-head"><h2 id="h-report" data-t="report"></h2><p id="shop"></p></div>
+      <p class="verdict" id="verdict" role="status"></p>
+      <div class="level" aria-hidden="true"><div class="vial"><i class="bubble" id="bubble"></i><i class="mark a"></i><i class="mark b"></i></div></div>
+      <div class="level-ends" aria-hidden="true"><span data-t="short"></span><span data-t="over"></span></div>
+    </div>
+
+    <p class="empty" id="empty" data-t="empty"></p>
+
+    <div id="filled" hidden>
+      <section class="block" id="b-math" hidden>
+        <h3 data-t="mathTitle"></h3>
+        <dl class="math" id="math"></dl>
+      </section>
+
+      <section class="block">
+        <h3 data-t="salesTitle"></h3>
+        <p class="big" id="sales"></p>
+        <p id="sales-more"></p>
+        <div class="bars" id="bars"></div>
+      </section>
+
+      <section class="block" id="b-stock">
+        <h3 data-t="stockTitle"></h3>
+        <p id="stock-note"></p>
+        <ul class="stock" id="stock"></ul>
+      </section>
+
+      <section class="block" id="b-days">
+        <h3 data-t="daysTitle"></h3>
+        <p id="days-note"></p>
+        <div class="days" id="days"></div>
+        <details><summary data-t="table"></summary><table id="days-table"></table></details>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <h2 data-t="truthTitle"></h2>
+    <p data-t="truthReal"></p>
+    <p data-t="truthFake"></p>
+  </div>
+  <p><a class="btn" href="https://wa.me/212621183233" target="_blank" rel="noopener" data-t="contact"></a></p>
+</footer>
+
+<nav class="tabs">
+  <button type="button" data-go="close" aria-pressed="true" data-t="tabClose"></button>
+  <button type="button" data-go="report" aria-pressed="false"><span data-t="tabReport"></span><i id="dot" hidden></i></button>
+</nav>
+<div class="tip" id="tip" hidden></div>
+<noscript><p style="padding:2rem">Cette démo a besoin de JavaScript.</p></noscript>
+<script src="reader/tesseract.min.js" defer></script>
+<script src="js/reader.js?v=1" defer></script>
+<script src="js/data.js?v=1" defer></script>
+<script src="js/text.js?v=1" defer></script>
+<script src="js/app.js?v=1" defer></script>
+</body>
+</html>
