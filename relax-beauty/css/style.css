@@ -60,6 +60,13 @@ fieldset{border:0;padding:0;min-width:0}
 .occ p{margin:8px 0 18px;font-size:1.125rem;max-width:26ch}
 .note{padding:18px var(--marge) 0;color:var(--creme2);font-size:.9375rem;max-width:60ch}
 
+.tarifs{padding:clamp(80px,14vh,140px) var(--marge) 30px;max-width:1224px;margin:auto}
+.tarifs[hidden]{display:none}
+.tarifs ul{list-style:none;padding:0;margin-top:26px}
+.tarifs li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:20px 0;border-top:1px solid #5a3412}
+.tarifs li:last-child{border-bottom:1px solid #5a3412}
+.tarifs h3{font:400 clamp(1.5rem,6vw,2.3rem)/1.1 Belleza,serif}.tarifs p{color:var(--creme2);margin-top:4px}
+.tarifs strong{font:400 clamp(1.8rem,7.4vw,3rem)/1 Belleza,serif;color:var(--or);white-space:nowrap}.tarifs small{font:500 1rem Hanken,sans-serif}
 .rdv{background:var(--cuivre) url(../images/or-clair.webp) 50% 50%/cover;color:var(--encre);padding:clamp(72px,12vh,130px) var(--marge);margin-top:56px}
 .rdv-in{max-width:1080px;margin:auto;display:grid;gap:30px}
 .rdv-t>p{font-size:1.1875rem;max-width:32ch;margin-top:14px;font-weight:500}

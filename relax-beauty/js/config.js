@@ -18,6 +18,11 @@ const SALON = {
     { nom: "Rose", c: [0.86, 0.42, 0.45] },
     { nom: "Émeraude", c: [0.05, 0.42, 0.29] },
   ],
+  /* Prix du salon. Liste vide = la partie "Tarifs" n'apparaît pas.
+     Une ligne par prestation, par exemple :
+     { nom: "Maquillage mariée", prix: 0, detail: "Essai compris", des: true },
+     prix en DH ; des: true écrit "dès" devant le prix ; detail et des sont facultatifs. */
+  tarifs: [],
   occasions: [
     { nom: "Mariée", texte: "Le jour où tout le monde vous regarde.", img: "mariee", alt: "Mariée en caftan ivoire brodé d’or, couronne dorée" },
     { nom: "Fiançailles", texte: "Caftan, bijoux, et un teint qui tient.", img: "fiancailles", alt: "Femme en caftan mauve brodé, diadème" },
